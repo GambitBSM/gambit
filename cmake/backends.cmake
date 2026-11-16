@@ -226,7 +226,7 @@ set(dir "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}")
 set(examples_dir "${PROJECT_SOURCE_DIR}/Backends/examples/${name}/${ver}")
 check_ditch_status(${name} ${ver} "none" ${ditch_if_absent})
 # Ditch if Python version < v3.6 (required for pyhf)
-if(PYTHON_VERSION VERSION_LESS 3.6)
+if(Python3_VERSION VERSION_LESS 3.6)
   message("${BoldCyan} X Excluding ATLAS FullLikes from GAMBIT configuration. Configure with Python >= v3.6 to activate ATLAS FullLikes: ${ColourReset}")
   set(ditched_${name}_${ver} true)
 endif()
@@ -2131,9 +2131,11 @@ set(yoda_name "yoda")
 set(yoda_dir "${YODA_PATH}/local")
 set(hepmc_name "hepmc")
 set(hepmc_dir "${HEPMC_PATH}/local")
+# ColliderBit and Rivet use the same FastJet and fjcontrib installation.
 set(fastjet_dir "${fastjet_DIR}")
-#set(Rivet_CXX_FLAGS "${BACKEND_CXX_FLAGS} -I${dir}/include/Rivet -faligned-new -O3")
-set(Rivet_CXX_FLAGS "${FJ_CXX_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR} -O3 -std=c++17")
+# Rivet requires C++17; remove GAMBIT's standard flag before selecting it.
+string(REGEX REPLACE "-std=c\\+\\+[^ \t]+" "" Rivet_CXX_FLAGS "${FASTJET_CXX_FLAGS}")
+set(Rivet_CXX_FLAGS "${Rivet_CXX_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR} -O3 -std=c++17")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   # Rivet headers rely on transitive inclusion of <algorithm>.
   set(Rivet_CXX_FLAGS "${Rivet_CXX_FLAGS} -include algorithm")
@@ -2143,10 +2145,10 @@ set_compiler_warning("no-deprecated-copy" Rivet_CXX_FLAGS)
 set_compiler_warning("no-type-limits" Rivet_CXX_FLAGS)
 set_compiler_warning("no-unused-parameter" Rivet_CXX_FLAGS)
 set_compiler_warning("no-ignored-qualifiers" Rivet_CXX_FLAGS)
-#set(Rivet_C_FLAGS "${BACKEND_C_FLAGS} -I${dir}/include/Rivet")
-set(Rivet_C_FLAGS "${FJ_C_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR}")
-# --with-hepmc3 already supplies the HepMC include and library directories
-set(Rivet_LD_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NO_FIXUP_CHAINS}")
+set(Rivet_C_FLAGS "${FASTJET_C_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR}")
+
+# TODO: Separate the library and linker flags to avoid compiler complaints
+set(Rivet_LD_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NO_FIXUP_CHAINS} -L${HEPMC_PATH}/local/lib -Wl,-rpath,${HEPMC_PATH}/local/lib")
 set(Rivet_dirs "${dir}/src/Core" "${dir}/src/Projections" "${dir}/src/Tools" "${dir}/src/AnalysisTools" "${dir}/src")
 
 # For MacOS we need to specify the (weird) root directory for headers (isysroot)
@@ -2165,8 +2167,8 @@ gambit_find_python_module(cython)
 if(PY_cython_FOUND)
   set(pyext yes)
   #Note weird extra pypath due to weird behaviour of 3.1.8 on some operating systems.
-  set(Rivet_PY_PATH "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}/local/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages")
-  set(Rivet_alt_PY_PATH "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}/local/local/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/dist-packages")
+  set(Rivet_PY_PATH "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}/local/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
+  set(Rivet_alt_PY_PATH "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}/local/local/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/dist-packages")
   set(Rivet_LIB "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}/local/lib/libRivet.so")
   message("   Backends depending on Rivet's python extension will be enabled.")
 else()
@@ -2204,6 +2206,19 @@ if(NOT ditched_${name}_${ver})
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     COMMENT "Preparing pristine Rivet ${ver} sources"
   )
+  # On macOS, Rivet's python extension (core.so) is linked against the build-tree
+  # src/.libs/libRivet.dylib, while GAMBIT (and Contur's init_by_GAMBIT.py) load the
+  # identical copy at local/lib/libRivet.so. dyld treats these as two separate images,
+  # so the analysis plugins register with one copy and the python AnalysisLoader looks
+  # in the other (empty) one. Point core.so at local/lib/libRivet.so so only one is loaded.
+  if(pyext AND ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    ExternalProject_Add_Step(${name}_${ver} fix-pyext-libRivet-path
+      COMMENT "Pointing Rivet python extension at ${dir}/local/lib/libRivet.so"
+      COMMAND install_name_tool -change ${dir}/src/.libs/libRivet.dylib ${dir}/local/lib/libRivet.so ${Rivet_PY_PATH}/rivet/core.so
+      DEPENDEES build
+      DEPENDERS install
+    )
+  endif()
   # Pass each HDF5 include directory to BOSS as a separate option
   set(Rivet_BOSS_INCLUDES "")
   foreach(hdf5_include_dir IN LISTS HDF5_INCLUDE_DIR HDF5_INCLUDE_DIRS HDF5_C_INCLUDE_DIRS)

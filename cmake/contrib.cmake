@@ -235,7 +235,7 @@ endif()
 if(NOT EXCLUDE_HEPMC)
   set(lib "HepMC3")
   set(md5 "d3079a7ffcc926b34c5ad2868ed6d8f0")
-  set(dl "https://gitlab.cern.ch/hepmc/HepMC3/-/archive/${ver}/HepMC3-${ver}.tar.gz")
+  set(dl "https://github.com/GambitBSM/archived_backends/raw/refs/heads/main/hepmc_3.2.5.tar.gz")
   set(patch "${PROJECT_SOURCE_DIR}/contrib/patches/hepmc/${ver}/patch_hepmc_${ver}.dif")
   include_directories("${HEPMC_PATH}/local/include")
 
@@ -362,7 +362,9 @@ if(NOT EXCLUDE_YODA)
   set_compiler_warning("no-unused-parameter" YODA_CXX_FLAGS)
   set_compiler_warning("no-deprecated-copy" YODA_CXX_FLAGS)
   set_compiler_warning("no-implicit-fallthrough" YODA_CXX_FLAGS)
-  set(YODA_PY_PATH "${dir}/local/lib/python${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}/site-packages")
+  set(YODA_PY_PATH "${dir}/local/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
+  #TODO (TP Dec 23): Bodge to cover different forms of python install: would be good to be able to autodetect
+  set(YODA_ALT_PY_PATH "${dir}/local/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/dist-packages")
   set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH};${YODA_LIB}")
   # Let YODA's configure accept the semicolon-separated library list reported by HDF5 2.x
   set(patch "${PROJECT_SOURCE_DIR}/contrib/patches/${name}/${ver}/patch_${name}_${ver}.dif")
@@ -410,14 +412,14 @@ endif()
 #                          HEADERS ${PROJECT_SOURCE_DIR}/contrib/fjcore-3.2.0/fjcore.hh)
 #set(GAMBIT_BASIC_COMMON_OBJECTS "${GAMBIT_BASIC_COMMON_OBJECTS}" $<TARGET_OBJECTS:fjcore>)
 
-#contrib/fastjet-3.5.1; include only if ColliderBit is in use.
+#contrib/fastjet-3.5.3; include only if ColliderBit is in use.
 if(";${GAMBIT_BITS};" MATCHES ";ColliderBit;")
   message("   ColliderBit included, include fastjet too")
   set(EXCLUDE_FASTJET FALSE)
   set(name "fastjet")
-  set(ver "3.5.1")
+  set(ver "3.5.3")
   set(dl "https://fastjet.fr/repo/fastjet-${ver}.tar.gz")
-  set(md5 "bfefd2ce16232cbd571b6d9d68f702d6")
+  set(md5 "ba89ba3f34bd93aea8ba39651b0cbeb3")
   set(fastjet_path "${PROJECT_SOURCE_DIR}/contrib/fastjet-${ver}")
   set(fastjet_DIR "${fastjet_path}/local")
   include_directories("${fastjet_DIR}/include")
@@ -431,12 +433,13 @@ if(";${GAMBIT_BITS};" MATCHES ";ColliderBit;")
   set_compiler_warning("no-deprecated-copy" FASTJET_CXX_FLAGS)
   # Newer libc++ no longer includes <algorithm> transitively; FastJet and fjcontrib need it.
   set(FASTJET_CXX_FLAGS "${FASTJET_CXX_FLAGS} -include algorithm")
+  set(FASTJET_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NO_FIXUP_CHAINS}")
   # Rivet 4 needs the C++ plugins
   ExternalProject_Add(${name}
     DOWNLOAD_COMMAND ${DL_CONTRIB} ${dl} ${md5} ${fastjet_path} ${name} ${ver}
     SOURCE_DIR ${fastjet_path}
     BUILD_IN_SOURCE 1
-    CONFIGURE_COMMAND ./configure FC=${CMAKE_Fortran_COMPILER} FCFLAGS=${BACKEND_Fortran_FLAGS} FFLAGS=${BACKEND_Fortran_FLAGS} CC=${CMAKE_C_COMPILER} CFLAGS=${FASTJET_C_FLAGS} CXX=${CMAKE_CXX_COMPILER} CXXFLAGS=${FASTJET_CXX_FLAGS} --prefix=${fastjet_DIR} --enable-silent-rules --enable-shared --disable-auto-ptr --enable-allcxxplugins
+    CONFIGURE_COMMAND ./configure FC=${CMAKE_Fortran_COMPILER} FCFLAGS=${BACKEND_Fortran_FLAGS} FFLAGS=${BACKEND_Fortran_FLAGS} CC=${CMAKE_C_COMPILER} CFLAGS=${FASTJET_C_FLAGS} CXX=${CMAKE_CXX_COMPILER} CXXFLAGS=${FASTJET_CXX_FLAGS} LIBS=${FASTJET_LINKER_FLAGS} --prefix=${fastjet_DIR} --enable-silent-rules --enable-shared --disable-auto-ptr --enable-allcxxplugins
     BUILD_COMMAND ${MAKE_PARALLEL}
     INSTALL_COMMAND ${MAKE_INSTALL_PARALLEL}
   )
@@ -446,14 +449,14 @@ else()
   set(EXCLUDE_FASTJET TRUE)
 endif()
 
-#contrib/fjcontrib-1.101; include only if ColliderBit is in use.
+#contrib/fjcontrib-1.105; include only if ColliderBit is in use.
 if(";${GAMBIT_BITS};" MATCHES ";ColliderBit;")
   message("   ColliderBit included, include fjcontrib too")
   set(EXCLUDE_FJCONTRIB FALSE)
   set(name "fjcontrib")
-  set(ver "1.101")
+  set(ver "1.105")
   set(dl "https://fastjet.fr/contrib/downloads/fjcontrib-${ver}.tar.gz")
-  set(md5 "7397da82cf31a719e56cec0035d8072b")
+  set(md5 "6b888ad192c1ed1285448d68b670808c")
   set(fjcontrib_path "${PROJECT_SOURCE_DIR}/contrib/fjcontrib-${ver}")
   # Link the fjcontrib libraries needed by ColliderBit analyses
   # RecursiveTools provides SoftDrop and related jet grooming tools
@@ -464,14 +467,10 @@ if(";${GAMBIT_BITS};" MATCHES ";ColliderBit;")
   if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     set(FJCONTRIB_FRAGILE_CXX_FLAGS "${FJCONTRIB_FRAGILE_CXX_FLAGS} -Wl,-headerpad_max_install_names")
   endif()
-  set(patch "${PROJECT_SOURCE_DIR}/contrib/patches/${name}/${ver}/patch_${name}_${ver}.dif")
-  # Patch the freshly extracted archive files during the download step.
   ExternalProject_Add(${name}
     DEPENDS fastjet
     DOWNLOAD_COMMAND ${DL_CONTRIB} ${dl} ${md5} ${fjcontrib_path} ${name} ${ver}
-             COMMAND ${CMAKE_COMMAND} -E chdir "<SOURCE_DIR>" patch --batch --forward -p1 -i "${patch}"
     SOURCE_DIR ${fjcontrib_path}
-    PATCH_COMMAND ""
     BUILD_IN_SOURCE 1
     CONFIGURE_COMMAND ./configure CXX=${CMAKE_CXX_COMPILER} CXXFLAGS=${FASTJET_CXX_FLAGS} --fastjet-config=${fastjet_DIR}/bin/fastjet-config --prefix=${fastjet_DIR} --only=Nsubjettiness,RecursiveTools,LundPlane,EnergyCorrelator,VariableR
     BUILD_COMMAND ${MAKE_PARALLEL} CXX="${CMAKE_CXX_COMPILER}"
