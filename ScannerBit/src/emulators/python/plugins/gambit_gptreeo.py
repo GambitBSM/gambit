@@ -1116,8 +1116,11 @@ spent in predict (including any reload of the model file).
         # Reload the tree if the trainer has written a newer one. With reload_idle_gap > 0 the load waits for a
         # lull in the requests (it blocks this rank for the whole load), unless the newer file has already
         # waited max_model_age_seconds.
+        # A rank that also trains (a single egg rank) holds the newest tree itself and must not replace it
+        # by the older file it wrote: that would lose points not yet saved (save_interval) and, with
+        # release_before_load, could leave the trainer without a tree.
         reload_dt = 0.0
-        if os.path.exists(self.tree_filename):
+        if not self.is_trainer and os.path.exists(self.tree_filename):
             current_mtime = os.path.getmtime(self.tree_filename)
             if current_mtime != self.last_mtime:
                 if self._reload_pending_since is None:
