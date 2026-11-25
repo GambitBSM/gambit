@@ -205,6 +205,14 @@ YAML options:
         before and after, available memory and 1-minute load average of the node,
         gc_enabled, fallback (joblib was needed) and n_leaves. For finding out why
         a reload sometimes takes much longer than usual. Defaults to false.
+    release_old_tree: (predictors) When a new model file is loaded, break the reference loops of the old tree
+        (GPTree.release) so that it is freed at once and the garbage collector has nothing to clean up, which
+        removes most of the periodic slow reloads. Needs a pygptreeo with GPTree.release (a warning is printed
+        once if it is missing). Defaults to true.
+    release_before_load: (predictors) Release the old tree BEFORE the new one is loaded, so that a rank holds
+        one tree instead of two while loading. The price: if the load fails, the rank has no tree. It is then
+        retried once at once, and if that fails too, again at every request; those requests are answered as
+        not valid, so the real calculation is used. Defaults to false.
     reload_canary_mb: (with reload_diagnostics) Size in MB of a dummy file that is
         read and unpickled at every reload, right before or after the model
         (in alternating order), and timed separately: c_read, c_unpickle and
@@ -373,6 +381,11 @@ spent in predict (including any reload of the model file).
         self.max_queued_batches = max(1, int(kwargs.get('max_queued_batches', 20)))
         self.max_in_flight_batches = max(1, int(kwargs.get('max_in_flight_batches', 2)))
         self.release_order = kwargs.get('release_order', 'newest')
+        self.release_old_tree = bool(kwargs.get('release_old_tree', True))
+        # Release the old tree BEFORE the new one is loaded (peak memory of one tree instead of two). If the
+        # load then fails, the rank has no tree until a load works: it is retried once at once, and then at
+        # every request, which meanwhile is answered as not valid (so the real calculation is used).
+        self.release_before_load = bool(kwargs.get('release_before_load', False))
         if self.release_order not in ('newest', 'oldest'):
             raise ValueError(f"Unknown release_order '{self.release_order}'. Use 'newest' or 'oldest'.")
         self.master_status_interval = float(kwargs.get('master_status_interval', 60))
@@ -667,6 +680,49 @@ spent in predict (including any reload of the model file).
             row['c_mb'] = round(os.path.getsize(self._canary_path) / 1e6, 1)
         except Exception as e:
             print(f"[pygptreeo] reload canary failed: {e!r}", flush=True)
+
+    def _release_tree(self, old):
+        """GPTree.release breaks the reference loops between the nodes of a tree that is dropped, so that it
+        is freed by reference counting at once and the garbage collector has nothing to clean up. The tree
+        cannot be used afterwards."""
+        release = getattr(old, 'release', None)
+        if release is None:
+            if not getattr(self, '_warned_no_release', False):
+                self._warned_no_release = True
+                print("[pygptreeo] release_old_tree is on, but this pygptreeo has no GPTree.release(): "
+                      "old trees are NOT released (update pygptreeo)", flush=True)
+            return
+        try:
+            release()
+        except Exception as e:
+            print(f"[pygptreeo] could not release the old tree: {e}", flush=True)
+
+    def _swap_tree(self, new_tree):
+        """Replace the tree by a newly loaded one and release the old one (option release_old_tree, default
+        true). With release_before_load the old one is already gone and self.gpt is None here."""
+        old = self.gpt
+        self.gpt = new_tree
+        if self.release_old_tree and old is not None and old is not new_tree:
+            self._release_tree(old)
+
+    def _release_before_load(self):
+        """release_before_load: drop and release the current tree. Returns the seconds it took."""
+        t = time.perf_counter()
+        old, self.gpt = self.gpt, None
+        if old is not None:
+            self._release_tree(old)
+        return time.perf_counter() - t
+
+    def _load_retrying(self, loader):
+        """Call loader(). If release_before_load has left this rank without a tree and the load fails, try
+        once more at once; if that fails too the error goes on and the next request tries again."""
+        try:
+            return loader()
+        except Exception as e:
+            if self.gpt is not None:
+                raise
+            print(f"[pygptreeo] reload failed with no tree in place ({e}); trying once more", flush=True)
+            return loader()
 
     def _reload_with_diagnostics(self, reason):
         """Load the model file as the reload does, in two timed steps, and collect the diagnostics.
@@ -1077,19 +1133,23 @@ spent in predict (including any reload of the model file).
                         reason = 'forced'
                     else:
                         pt['n_deferred'] += 1
+                if self.gpt is None and reason is None:
+                    reason = 'retry'          # no tree (a failed release_before_load): do not wait for a lull
                 if self.reload_idle_gap <= 0 or reason is not None:
                     try:
+                        pcr = time.perf_counter()
+                        t_rel = self._release_before_load() if (self.release_before_load and self.gpt is not None) else 0.0
                         if self.reload_diagnostics:
-                            new_tree, detail = self._reload_with_diagnostics(reason)
-                            pcr = time.perf_counter()     # the reload time counts from here, as without diagnostics
+                            new_tree, detail = self._load_retrying(lambda: self._reload_with_diagnostics(reason))
+                            if not t_rel:
+                                pcr = time.perf_counter()     # the reload time counts from here, as without diagnostics
                             t_sw = time.perf_counter()
-                            self.gpt = new_tree           # drops the old tree
-                            t_swap = time.perf_counter() - t_sw
+                            self._swap_tree(new_tree)     # drops the old tree
+                            t_swap = t_rel + time.perf_counter() - t_sw
                             del new_tree
                             reload_dt = detail['t_load'] + t_swap
                         else:
-                            pcr = time.perf_counter()
-                            self.gpt = self._load_tree(self.tree_filename)
+                            self._swap_tree(self._load_retrying(lambda: self._load_tree(self.tree_filename)))
                             reload_dt = time.perf_counter() - pcr
                         self.last_mtime = current_mtime
                         pt['n_reloads'] += 1
@@ -1109,8 +1169,14 @@ spent in predict (including any reload of the model file).
                         if self.reload_diagnostics:
                             self._finish_reload_diagnostics(detail, t_swap)
                     except Exception as e:
-                        # A load can fail if the file is replaced mid-read; keep the old tree.
+                        # A load can fail if the file is replaced mid-read; keep the old tree (with
+                        # release_before_load there is none: the request is answered as not valid below,
+                        # and the next request loads again, as last_mtime is not updated).
                         print(f"[pygptreeo] could not reload model file: {e}", flush=True)
+
+        if self.gpt is None:
+            flag.not_valid = True
+            return (np.array([0.0]), np.array([0.0]))
 
         x = np.array(x, dtype=float).reshape(-1)
         X_test = x.reshape(1, -1)
