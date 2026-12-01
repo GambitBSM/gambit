@@ -113,7 +113,8 @@
 #
 #  \author Pengxuan Zhu
 #          (pengxuan.zhu@adelaide.edu.au)
-#  \date 2026 Oct 24
+#  \date 2026 Aug, Oct
+#  \date 2026 Oct 23
 #
 #************************************************
 
@@ -1272,15 +1273,28 @@ if(NOT ditched_${name}_${ver})
   ExternalProject_Add(${name}_${ver}
     DEPENDS castxml
     DEPENDS ${pythia_depends_on}
-    DOWNLOAD_COMMAND ${DL_BACKEND} ${dl} ${md5} ${dir} ${name} ${ver}
+    DOWNLOAD_COMMAND ""
     SOURCE_DIR ${dir}
     BUILD_IN_SOURCE 1
-    PATCH_COMMAND patch -p1 < ${patch}
+    PATCH_COMMAND patch --batch --forward -p1 -i "${patch}"
     CONFIGURE_COMMAND ./configure ${EXTRA_CONFIG} --cxx="${CMAKE_CXX_COMPILER}" --cxx-common="${pythia_CXXFLAGS}" --cxx-shared="${pythia_CXX_SHARED_FLAGS}" --cxx-soname="${pythia_CXX_SONAME_FLAGS}" --lib-suffix=".so"
     BUILD_COMMAND ${MAKE_PARALLEL} CXX="${CMAKE_CXX_COMPILER}" lib/${lib}.so
     INSTALL_COMMAND ""
   )
+  # BOSS modifies the Pythia sources. Recreate them before applying a patch
+  # so a retained old BOSS marker cannot hide missing generated output.
+  ExternalProject_Add_Step(${name}_${ver} prepare_source
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "<SOURCE_DIR>"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "<SOURCE_DIR>"
+    COMMAND ${DL_BACKEND} ${dl} ${md5} ${dir} ${name} ${ver}
+    DEPENDEES update
+    DEPENDERS patch
+    DEPENDS "${patch}"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    COMMENT "Preparing pristine Pythia ${ver} sources"
+  )
   BOSS_backend(${name} ${ver} ${BOSS_suffix})
+  ExternalProject_Add_StepDependencies(${name}_${ver} BOSS castxml ${pythia_depends_on})
   add_extra_targets("backend" ${name} ${ver} ${dir} ${dl} distclean)
   set_as_default_version("backend" ${name} ${ver})
 endif()
@@ -2100,6 +2114,12 @@ if(NOT ditched_${name}_${ver})
 endif()
 
 
+# OpenMP flags don't play nicely with clang and FastJet's libtoolized build system.
+set(FJ_C_FLAGS "${AUTOTOOLS_C_FLAGS}")
+set(FJ_CXX_FLAGS "${AUTOTOOLS_CXX_FLAGS}")
+set_compiler_warning("no-deprecated-declarations" FJ_CXX_FLAGS)
+set_compiler_warning("no-deprecated-copy" FJ_CXX_FLAGS)
+
 # Rivet
 set(name "rivet")
 set(ver "4.1.0")
@@ -2116,6 +2136,10 @@ set(fastjet_dir "${fastjet_DIR}")
 # Rivet requires C++17; remove GAMBIT's standard flag before selecting it.
 string(REGEX REPLACE "-std=c\\+\\+[^ \t]+" "" Rivet_CXX_FLAGS "${FASTJET_CXX_FLAGS}")
 set(Rivet_CXX_FLAGS "${Rivet_CXX_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR} -O3 -std=c++17")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  # Rivet headers rely on transitive inclusion of <algorithm>.
+  set(Rivet_CXX_FLAGS "${Rivet_CXX_FLAGS} -include algorithm")
+endif()
 set_compiler_warning("no-deprecated-declarations" Rivet_CXX_FLAGS)
 set_compiler_warning("no-deprecated-copy" Rivet_CXX_FLAGS)
 set_compiler_warning("no-type-limits" Rivet_CXX_FLAGS)
@@ -2124,7 +2148,7 @@ set_compiler_warning("no-ignored-qualifiers" Rivet_CXX_FLAGS)
 set(Rivet_C_FLAGS "${FASTJET_C_FLAGS} -I${dir}/include/Rivet -I${EIGEN3_INCLUDE_DIR}")
 
 # TODO: Separate the library and linker flags to avoid compiler complaints
-set(Rivet_LD_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NO_FIXUP_CHAINS} -L${dir}/include/Rivet -L${HEPMC_PATH}/local/lib -Wl,-rpath,${HEPMC_PATH}/local/lib")
+set(Rivet_LD_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${NO_FIXUP_CHAINS} -L${HEPMC_PATH}/local/lib -Wl,-rpath,${HEPMC_PATH}/local/lib")
 set(Rivet_dirs "${dir}/src/Core" "${dir}/src/Projections" "${dir}/src/Tools" "${dir}/src/AnalysisTools" "${dir}/src")
 
 # For MacOS we need to specify the (weird) root directory for headers (isysroot)
@@ -2137,7 +2161,7 @@ endif()
 set(patch_dir "${PROJECT_SOURCE_DIR}/Backends/patches/${name}/${ver}")
 set(patch "${patch_dir}/patch_${name}_${ver}.dif")
 ## Rivet needs to be compiled c++17, otherwise it will fail to compile
-set(ditch_if_absent "HepMC;YODA;c++17")
+set(ditch_if_absent "HepMC;YODA;FastJet;c++17")
 ## If cython is not installed disable the python extension
 gambit_find_python_module(cython)
 if(PY_cython_FOUND)
@@ -2157,17 +2181,30 @@ if(NOT ditched_${name}_${ver})
   set(Rivet_BUILD_DEPENDENCIES castxml ${yoda_name} ${hepmc_name} fastjet fjcontrib)
   ExternalProject_Add(${name}_${ver}
     DEPENDS ${Rivet_BUILD_DEPENDENCIES}
-    DOWNLOAD_COMMAND ${DL_BACKEND} ${dl} ${md5} ${dir} ${name} ${ver}
+    DOWNLOAD_COMMAND ""
     SOURCE_DIR ${dir}
     BUILD_IN_SOURCE 1
-    PATCH_COMMAND patch -p1 < ${patch}
+    PATCH_COMMAND patch --batch --forward -p1 -i "${patch}"
     CONFIGURE_COMMAND ./configure CC=${CMAKE_C_COMPILER} CFLAGS=${Rivet_C_FLAGS} CXX=${CMAKE_CXX_COMPILER} CXXFLAGS=${Rivet_CXX_FLAGS} LDFLAGS=${Rivet_LD_FLAGS} CPPFLAGS=${Rivet_CPP_FLAGS} PYTHON=${Python3_EXECUTABLE} --with-yoda=${yoda_dir} --with-hepmc3=${hepmc_dir} --with-fastjet=${fastjet_dir} --prefix=${dir}/local --enable-shared=yes --enable-static=no --libdir=${dir}/local/lib --enable-pyext=${pyext}
           COMMAND ${CMAKE_COMMAND} -E echo "Rivet_dirs=\"${Rivet_dirs}\"" > touch_files.sh
           COMMAND sh -c "cat ${patch_dir}/touch_files.sh" >> touch_files.sh
           COMMAND chmod u+x touch_files.sh
           COMMAND ./touch_files.sh
-    BUILD_COMMAND ${MAKE_PARALLEL} libRivet.so
+    # This target needs no documentation index, which Rivet reads at parse time.
+    BUILD_COMMAND ${MAKE_PARALLEL} ANASOURCES= libRivet.so
     INSTALL_COMMAND ""
+  )
+  # Overlay extraction leaves old BOSS-generated files in the source tree.
+  # Recreate it before patching, as in the cbs-presets Rivet recipe.
+  ExternalProject_Add_Step(${name}_${ver} prepare_source
+    COMMAND ${CMAKE_COMMAND} -E remove_directory "<SOURCE_DIR>"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "<SOURCE_DIR>"
+    COMMAND ${DL_BACKEND} ${dl} ${md5} ${dir} ${name} ${ver}
+    DEPENDEES update
+    DEPENDERS patch
+    DEPENDS "${patch}"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    COMMENT "Preparing pristine Rivet ${ver} sources"
   )
   # On macOS, Rivet's python extension (core.so) is linked against the build-tree
   # src/.libs/libRivet.dylib, while GAMBIT (and Contur's init_by_GAMBIT.py) load the
@@ -2182,17 +2219,16 @@ if(NOT ditched_${name}_${ver})
       DEPENDERS install
     )
   endif()
-  # HDF5_INCLUDE_DIR(S) may be multi-item lists (e.g. hdf5 + libaec on Homebrew),
-  # so build one -I flag per directory instead of embedding the list in a string.
-  set(BOSS_includes_HDF5 "")
-  foreach(hdf5_dir ${HDF5_INCLUDE_DIR} ${HDF5_INCLUDE_DIRS})
-    list(APPEND BOSS_includes_HDF5 "-I${hdf5_dir}")
+  # Pass each HDF5 include directory to BOSS as a separate option
+  set(Rivet_BOSS_INCLUDES "")
+  foreach(hdf5_include_dir IN LISTS HDF5_INCLUDE_DIR HDF5_INCLUDE_DIRS HDF5_C_INCLUDE_DIRS)
+    if(NOT "${hdf5_include_dir}" STREQUAL "")
+      list(APPEND Rivet_BOSS_INCLUDES "-I${hdf5_include_dir}")
+    endif()
   endforeach()
-  if(BOSS_includes_HDF5)
-    list(REMOVE_DUPLICATES BOSS_includes_HDF5)
-  endif()
-  BOSS_backend(${name} ${ver} ${BOSS_includes_HDF5})
-  # BOSS also needs the installed FastJet/fjcontrib headers when built separately.
+  list(REMOVE_DUPLICATES Rivet_BOSS_INCLUDES)
+  BOSS_backend(${name} ${ver} ${Rivet_BOSS_INCLUDES})
+  # BOSS can be requested independently of the complete backend target.
   ExternalProject_Add_StepDependencies(${name}_${ver} BOSS ${Rivet_BUILD_DEPENDENCIES})
   add_extra_targets("backend" ${name} ${ver} ${dir} ${dl} clean)
   set_as_default_version("backend" ${name} ${ver})
@@ -2207,8 +2243,8 @@ set(dir "${PROJECT_SOURCE_DIR}/Backends/installed/${name}/${ver}")
 set(contur_dir "${dir}/contur")
 set(init_file ${contur_dir}/init_by_GAMBIT.py)
 set(Rivet_name "rivet")
-set(ditch_if_absent "Python;SQLITE3;YODA;HepMC;Rivet")
-set(required_modules "cython;configobj;pandas;matplotlib;pathos;joblib")
+set(ditch_if_absent "Python;SQLITE3;SQLite3CLI;YODA;HepMC;Rivet")
+set(required_modules "cython;configobj;pandas;matplotlib;")
 # Contur 3.0.0 shouldn't need a patch. Leave command commented in case subsequent versions do.
 #set(patch "${PROJECT_SOURCE_DIR}/Backends/patches/${name}/${ver}/patch_${name}_${ver}.dif")
 check_ditch_status(${name} ${ver} ${dir} ${ditch_if_absent})
@@ -2227,24 +2263,26 @@ if(NOT ditched_${name}_${ver})
       CONFIGURE_COMMAND ${CMAKE_COMMAND} -E echo "import sys" > ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "import os" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "sys.path.append('${YODA_PY_PATH}')" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "sys.path.append('${YODA_ALT_PY_PATH}')" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "sys.path.append('${Rivet_PY_PATH}')" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "sys.path.append('${Rivet_alt_PY_PATH}')" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "sys.path.append('${dir}')" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "os.environ[\"CONTUR_ROOT\"]='${dir}'" >> ${init_file}
+                # Contur 3 needs both path variables before importing its modules.
                 COMMAND ${CMAKE_COMMAND} -E echo "os.environ[\"CONTUR_DATA_PATH\"]='${dir}'" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "os.environ[\"CONTUR_USER_DIR\"]='${dir}/data/DB'" >> ${init_file}
+                COMMAND ${CMAKE_COMMAND} -E echo "os.environ[\"CONTUR_USER_DIR\"]='${dir}/contur_user'" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "from ctypes import *" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "cdll.LoadLibrary(\"${Rivet_LIB}\")" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "from run import run_analysis" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "from run import arg_utils" >> ${init_file}
-                COMMAND ${CMAKE_COMMAND} -E echo "from data import static_db" >> ${init_file}
+                COMMAND ${CMAKE_COMMAND} -E echo "from contur.run import run_analysis" >> ${init_file}
+                COMMAND ${CMAKE_COMMAND} -E echo "from contur.run import arg_utils" >> ${init_file}
+                COMMAND ${CMAKE_COMMAND} -E echo "from contur.data import static_db" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "from io import StringIO" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "from rivet import addAnalysisLibPath, addAnalysisDataPath" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "addAnalysisLibPath(\"${dir}/data/Rivet\")" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "addAnalysisDataPath(\"${dir}/data/Rivet\")" >> ${init_file}
                 COMMAND ${CMAKE_COMMAND} -E echo "addAnalysisDataPath(\"${dir}/data/Theory\")" >> ${init_file}
-      BUILD_COMMAND cd ${dir}/data/DB  && ${MAKE_PARALLEL} "analyses.db" && cd -
+      # Contur 3 reads analyses.db from CONTUR_USER_DIR at runtime.
+      BUILD_COMMAND ${MAKE_PARALLEL} -C data/DB analyses.db
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${dir}/contur_user"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${dir}/data/DB/analyses.db" "${dir}/contur_user/analyses.db"
       INSTALL_COMMAND ""
     )
   endif()
