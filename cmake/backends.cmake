@@ -2244,7 +2244,7 @@ set(contur_dir "${dir}/contur")
 set(init_file ${contur_dir}/init_by_GAMBIT.py)
 set(Rivet_name "rivet")
 set(ditch_if_absent "Python;SQLITE3;SQLite3CLI;YODA;HepMC;Rivet")
-set(required_modules "cython;configobj;pandas;matplotlib;")
+set(required_modules "cython;configobj;pandas;matplotlib;pathos;joblib")
 # Contur 3.0.0 shouldn't need a patch. Leave command commented in case subsequent versions do.
 #set(patch "${PROJECT_SOURCE_DIR}/Backends/patches/${name}/${ver}/patch_${name}_${ver}.dif")
 check_ditch_status(${name} ${ver} ${dir} ${ditch_if_absent})
