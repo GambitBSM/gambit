@@ -391,6 +391,8 @@ if(NOT EXCLUDE_YODA)
   ExternalProject_Add(${name}
     DOWNLOAD_COMMAND ${DL_CONTRIB} ${dl} ${md5} ${dir} ${name} ${ver}
              COMMAND ${CMAKE_COMMAND} -E chdir "<SOURCE_DIR>" patch --batch --forward -p1 -i "${patch}"
+             # Re-extraction replaces declarations.pxd but can leave the Cython template stamp behind.
+             COMMAND ${CMAKE_COMMAND} -E remove -f "<SOURCE_DIR>/pyext/yoda/.made_pyx_templates"
     SOURCE_DIR ${dir}
     BUILD_IN_SOURCE 1
     PATCH_COMMAND ""
