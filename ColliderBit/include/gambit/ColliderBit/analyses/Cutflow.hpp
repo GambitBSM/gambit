@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <sstream>
@@ -38,16 +39,27 @@ namespace Gambit
     struct Cutflow
     {
 
-      /// Runtime switch for enabling/disabling cutflow filling.
-      /// This allows standalone CBS to control cutflow checks via YAML.
+      // GAMBIT follows the build setting. CBS can opt out before the event loop.
+      #ifdef CHECK_CUTFLOW
+        static constexpr bool compiled = true;
+      #else
+        static constexpr bool compiled = false;
+      #endif
+
       static void set_check_cutflow(bool enabled)
       {
-        check_cutflow_flag() = enabled;
+        requested = enabled;
       }
 
       static bool check_cutflow()
       {
-        return check_cutflow_flag();
+        return compiled && requested;
+      }
+
+      // Callers can use the return value for event selection even without diagnostics.
+      static bool all_cuts_pass(const vector<bool>& cutresults)
+      {
+        return std::find(cutresults.begin(), cutresults.end(), false) == cutresults.end();
       }
 
       /// @brief Default constructor
@@ -68,11 +80,7 @@ namespace Gambit
       /// @brief Fill the pre-cut counter
       void fillinit(double weight=1.)
       {
-        if (!check_cutflow())
-        {
-          icurr[omp_get_thread_num()] = 1;
-          return;
-        }
+        if (!check_cutflow()) return;
         counts[0] += weight;
         icurr[omp_get_thread_num()] = 1;
       }
@@ -82,11 +90,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fill(size_t icut, bool cutresult=true, double weight=1.)
       {
-        if (!check_cutflow())
-        {
-          icurr[omp_get_thread_num()] = icut + 1;
-          return cutresult;
-        }
+        if (!check_cutflow()) return cutresult;
         // if (icut == 0)
         //   throw RangeError("Cut number must be greater than 0");
         if (cutresult) counts.at(icut) += weight;
@@ -110,6 +114,7 @@ namespace Gambit
       /// @note Returns the overall cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fill(size_t icut, const vector<bool>& cutresults, double weight=1.)
       {
+        if (!check_cutflow()) return all_cuts_pass(cutresults);
         //   throw RangeError("Cut number must be greater than 0");
         // if (cutresults.size() > ncuts-icut)
         //   throw RangeError("Number of filled cut results needs to match the Cutflow construction");
@@ -135,6 +140,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(bool cutresult, double weight=1.)
       {
+        if (!check_cutflow()) return cutresult;
         return fill(icurr[omp_get_thread_num()], cutresult, weight);
       }
 
@@ -143,7 +149,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(double weight=1.)
       {
-        return fill(icurr[omp_get_thread_num()], true, weight);
+        return fillnext(true, weight);
       }
 
       /// @brief Fill the next cut-state counters from an n-element results vector
@@ -151,6 +157,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(const vector<bool>& cutresults, double weight=1.)
       {
+        if (!check_cutflow()) return all_cuts_pass(cutresults);
         return fill(icurr[omp_get_thread_num()], cutresults, weight);
       }
 
@@ -241,11 +248,7 @@ namespace Gambit
 
       private:
 
-      static bool& check_cutflow_flag()
-      {
-        static bool enabled = true;
-        return enabled;
-      }
+      inline static bool requested = compiled;
 
     };
 
@@ -305,12 +308,14 @@ namespace Gambit
       /// Fill the pre-cuts state counter for all contained {Cutflow}s
       void fillinit(double weight=1.)
       {
+        if (!Cutflow::check_cutflow()) return;
         for (Cutflow& cf : cfs) cf.fillinit(weight);
       }
 
       /// @brief Fill the @a {icut}'th post-cut counter, starting at icut=1 for first cut, with the same result for all {Cutflow}s
       bool fill(size_t icut, bool cutresult=true, double weight=1.)
       {
+        if (!Cutflow::check_cutflow()) return cutresult;
         for (Cutflow& cf : cfs) cf.fill(icut, cutresult, weight);
         return cutresult;
       }
@@ -331,6 +336,7 @@ namespace Gambit
       /// @note Returns the overall cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fill(size_t icut, const vector<bool>& cutresults, double weight=1.)
       {
+        if (!Cutflow::check_cutflow()) return Cutflow::all_cuts_pass(cutresults);
         bool rtn = true;
         for (Cutflow& cf : cfs) rtn = cf.fill(icut, cutresults, weight);
         return rtn;
@@ -340,15 +346,14 @@ namespace Gambit
       /// @brief Fill all cut-state counters from an Ncut-element results vector, starting at icut=1
       bool fillall(const vector<bool>& cutresults, double weight=1.)
       {
-        bool rtn = true;
-        for (Cutflow& cf : cfs) rtn = cf.fillall(cutresults, weight);
-        return rtn;
+        return fill(1, cutresults, weight);
       }
 
       /// @brief Fill the next post-cut counter
       ///
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(bool cutresult, double weight=1.) {
+        if (!Cutflow::check_cutflow()) return cutresult;
         for (Cutflow& cf : cfs) cf.fillnext(cutresult, weight);
         return cutresult;
       }
@@ -358,8 +363,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(double weight=1.)
       {
-        for (Cutflow& cf : cfs) cf.fillnext(weight);
-        return true;
+        return fillnext(true, weight);
       }
 
       /// @brief Fill the next cut-state counters from an n-element results vector
@@ -367,6 +371,7 @@ namespace Gambit
       /// @note Returns the cut result to allow 'side-effect' cut-flow filling in an if-statement
       bool fillnext(const vector<bool>& cutresults, double weight=1.)
       {
+        if (!Cutflow::check_cutflow()) return Cutflow::all_cuts_pass(cutresults);
         bool rtn = true;
         for (Cutflow& cf : cfs) rtn = cf.fillnext(cutresults, weight);
         return rtn;
@@ -389,7 +394,7 @@ namespace Gambit
       /// Combine two cutflows
       void combine(const Cutflows &othercfs)
       {
-        if (othercfs.cfs.empty()) return;
+        if (!Cutflow::check_cutflow() || othercfs.cfs.empty()) return;
 
         if (cfs.empty())
         {

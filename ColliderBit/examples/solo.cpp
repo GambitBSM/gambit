@@ -424,22 +424,18 @@ int main(int argc, char* argv[])
     }
 
     bool use_lnpiln = settings.getValueOrDef<bool>(false, "use_lognormal_distribution_for_1d_systematic");
-    // Single runtime cutflow switch for CBS. Cutflow filling relies on extra
-    // per-event bookkeeping compiled only when CMake CUTFLOW is enabled.
+
+    // CBS opts into cutflow diagnostics only when requested in the YAML file.
     const bool requested_check_cutflow = settings.getValueOrDef<bool>(false, "check_cutflow");
-#ifdef CHECK_CUTFLOW
-    const bool check_cutflow = requested_check_cutflow;
-#else
-    const bool check_cutflow = false;
-    if (requested_check_cutflow)
+    ColliderBit::Cutflow::set_check_cutflow(requested_check_cutflow);
+    const bool check_cutflow = ColliderBit::Cutflow::check_cutflow();
+    if (requested_check_cutflow && !check_cutflow)
     {
       std::cerr
         << "WARNING: check_cutflow was requested, but this CBS binary was built "
         << "without CUTFLOW support. Reconfigure with -DCUTFLOW=ON to enable it."
         << std::endl;
     }
-#endif
-    ColliderBit::Cutflow::set_check_cutflow(check_cutflow);
 
     // Runtime histogram switch for CBS.
     const bool check_histogram = settings.getValueOrDef<bool>(false, "check_histogram");

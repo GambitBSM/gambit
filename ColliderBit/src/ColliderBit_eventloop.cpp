@@ -561,7 +561,7 @@ namespace Gambit
       }
 
       // Print cutflows of analyses
-      if(print_cutflows)
+      if (print_cutflows && Cutflow::check_cutflow())
       {
         std::cout << "Cutflows" << std::endl;
         std::cout << "========" << std::endl;

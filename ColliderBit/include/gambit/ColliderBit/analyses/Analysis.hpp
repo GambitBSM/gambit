@@ -132,6 +132,9 @@ namespace Gambit
         void defineSignalRegion(const std::string& name, Cuts&&... cuts)
         {
           _counters[name] = EventCounter(name);
+          // Compiled analyses may access a named cutflow even when CBS disables filling.
+          if (!Cutflow::compiled) return;
+
           std::vector<std::string> all = {"Preselection"};
           addCuts(all, std::forward<Cuts>(cuts)...);
           all.push_back("Final");

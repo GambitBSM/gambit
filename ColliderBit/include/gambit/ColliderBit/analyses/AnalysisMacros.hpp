@@ -364,10 +364,14 @@
 
 /// Preselection, at the start initialize cutflows, at the end fill preselection cutflow
 #define BEGIN_PRESELECTION                                                        \
-  _cutflows.fillinit(event->weight());
+  do {                                                                            \
+    if (Cutflow::check_cutflow()) _cutflows.fillinit(event->weight());            \
+  } while (0);
 
 #define END_PRESELECTION                                                          \
-  _cutflows.fillnext(event->weight());
+  do {                                                                            \
+    if (Cutflow::check_cutflow()) _cutflows.fillnext(event->weight());            \
+  } while (0);
 
 /// Log current event for one or more signal regions
 #define LOG_CUT_1(A)                      _cutflows[A].fillnext(event->weight());
@@ -380,16 +384,13 @@
 #define LOG_CUT_8(A,B,C,D,E,F,G,H)        LOG_CUT_1(A) LOG_CUT_7(B,C,D,E,F,G,H)
 #define LOG_CUT_9(A,B,C,D,E,F,G,H,I)      LOG_CUT_1(A) LOG_CUT_8(B,C,D,E,F,G,H,I)
 #define LOG_CUT_10(A,B,C,D,E,F,G,H,I,J)   LOG_CUT_1(A) LOG_CUT_9(B,C,D,E,F,G,H,I,J)
-#define LOG_CUT(...)                      VARARG(LOG_CUT, __VA_ARGS__)
+#define LOG_CUT(...)                                                              \
+  do {                                                                            \
+    if (Cutflow::check_cutflow()) { VARARG(LOG_CUT, __VA_ARGS__) }                \
+  } while (0);
 
 // Log specific cuts for a sequential list of signal regions
-#define LOG_CUT_N(SR, N)                                                          \
-  for(size_t i=1; i<=N; ++i)                                                      \
-  {                                                                               \
-    str basename(SR);                                                             \
-    str name = basename + std::to_string(i);                                      \
-    _cutflows[name].fillnext(event->weight());                                    \
-  }
+#define LOG_CUT_N(SR, N)                       LOG_CUTS_N(true, SR, N)
 
 
 // Log specific cuts for one or more signal region
@@ -403,24 +404,32 @@
 #define LOG_CUTS_9(CUTS,A,B,C,D,E,F,G,H)       LOG_CUTS_2(CUTS,A) LOG_CUTS_8(CUTS,B,C,D,E,F,G,H)
 #define LOG_CUTS_10(CUTS,A,B,C,D,E,F,G,H,I)    LOG_CUTS_2(CUTS,A) LOG_CUTS_9(CUTS,B,C,D,E,F,G,H,I)
 #define LOG_CUTS_11(CUTS,A,B,C,D,E,F,G,H,I,J)  LOG_CUTS_2(CUTS,A) LOG_CUTS_10(CUTS,B,C,D,E,F,G,H,I,J)
-#define LOG_CUTS(...)                          VARARG(LOG_CUTS, __VA_ARGS__)
+#define LOG_CUTS(...)                                                             \
+  do {                                                                            \
+    if (Cutflow::check_cutflow()) { VARARG(LOG_CUTS, __VA_ARGS__) }               \
+  } while (0);
 
 // Log specific cuts for a sequential list of signal regions
 #define LOG_CUTS_N(CUTS, SR, N)                                                   \
-  for(size_t i=1; i<=N; ++i)                                                      \
-  {                                                                               \
-    str basename(SR);                                                             \
-    str name = basename + std::to_string(i);                                      \
-    _cutflows[name].fillnext(CUTS,event->weight());                               \
-  }
+  do {                                                                            \
+    if (Cutflow::check_cutflow())                                                 \
+    {                                                                             \
+      const str basename(SR);                                                     \
+      for (size_t i = 1; i <= N; ++i)                                             \
+      {                                                                           \
+        const str name = basename + std::to_string(i);                            \
+        _cutflows[name].fillnext(CUTS, event->weight());                          \
+      }                                                                           \
+    }                                                                             \
+  } while (0);
 
 
 /// Fill signal region and cutflow
 #define FILL_SIGNAL_REGION(NAME)                                                  \
-  do {                                                                               \
-    _cutflows[NAME].fillnext(event->weight());                                      \
-    _counters.at(NAME).add_event(event);                                            \
-  } while(0)
+  do {                                                                            \
+    if (Cutflow::check_cutflow()) _cutflows[NAME].fillnext(event->weight());       \
+    _counters.at(NAME).add_event(event);                                          \
+  } while (0)
 
 /// Commit values for the signal region: predictions, observed and backgrounds
 #define COMMIT_SIGNAL_REGION(NAME, OBS, BKG_CENTRAL, BKG_ERR)                     \

@@ -50,6 +50,7 @@ namespace Gambit
       _is_scaled = false;
       _needs_collection = true;
       _results.clear();
+      _results.cutflows.cfs.clear();
       for (auto& counter : _counters) counter.second.reset();
       for (Cutflow& cutflow : _cutflows.cfs)
       {
@@ -159,7 +160,10 @@ namespace Gambit
     const Cutflows& Analysis::get_cutflows() { return _results.cutflows; }
 
     /// Add cutflows to the internal results list
-    void Analysis::add_cutflows(const Cutflows& cf) { _results.add_cutflows(cf); }
+    void Analysis::add_cutflows(const Cutflows& cf)
+    {
+      if (Cutflow::check_cutflow()) _results.add_cutflows(cf);
+    }
 
     /// Get the histograms
     const Histograms& Analysis::get_histograms() { return _results.histograms; }
