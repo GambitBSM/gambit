@@ -33,7 +33,7 @@ BE_NAMESPACE
       // An example of how to use sub-module variables and functions 'on the fly' (i.e. when they have not been declared in advance
       // to GAMBIT in a frontend header).  If this looks messy/confusing to you, consider just using the frontend declarations.
       // Actually, consider just using the frontend declarations anyway.
-      module sub_module = module::import("libthird_1_2.sub_module");
+      pybind11::module sub_module = pybind11::module::import("libthird_1_2.sub_module");
       dict sub_module_dict = sub_module.attr("__dict__");
       sub_module_dict["someOtherInt"] = a;
       cout << "someOtherInt in LibThird 1.2: " << cast<int>(sub_module_dict["someOtherInt"]) << endl;
