@@ -91,7 +91,9 @@ namespace Gambit
         {
           sr.n_sig_MC = 0;
           sr.n_sig_scaled = 0;
+          sr.zero_signal_scale = 1.0;
           sr.n_sig_MC_sys = 0;
+          sr.n_sig_MC_stat = 0;
         }
         srcov = Eigen::MatrixXd();
         bkgjson_path = "";
@@ -133,8 +135,10 @@ namespace Gambit
         }
         else
         {
-          // If it does, just update the signal count in the existing SignalRegionData object
+          // Refresh the signal and both uncertainties at each collection.
           srdata[loc->second].n_sig_MC = srd.n_sig_MC;
+          srdata[loc->second].n_sig_MC_stat = srd.n_sig_MC_stat;
+          srdata[loc->second].n_sig_MC_sys = srd.n_sig_MC_sys;
         }
         check();
       }

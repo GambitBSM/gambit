@@ -219,7 +219,7 @@ namespace Gambit
       assert(factor >= 0);
       for (SignalRegionData& sr : _results)
       {
-        sr.n_sig_scaled = factor * sr.n_sig_MC;
+        sr.scale_signal(factor);
       }
       _is_scaled = true;
     }
@@ -227,7 +227,8 @@ namespace Gambit
     /// Add the results of another analysis to this one. Argument is not const, because the other needs to be able to gather its results if necessary.
     void Analysis::add(Analysis* other)
     {
-      if (_results.empty()) collect_results();
+      // Collect the last batch once, before combining workers and scaling the result.
+      if (_needs_collection) get_results();
       if (this == other)
       {
         _cutflows.combine(other->get_cutflows());

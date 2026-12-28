@@ -55,6 +55,9 @@ namespace Gambit
       /// Number of events generated for each collider
       mutable std::map<str,int> event_count;
 
+      /// Working data shared by the nested detector functions for the current batch.
+      mutable MC_convergence_checker convergence;
+
       /// Convergence options for each collider
       std::map<str,convergence_settings> convergence_options;
 

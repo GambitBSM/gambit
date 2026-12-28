@@ -254,8 +254,13 @@ namespace Gambit
         #ifdef COLLIDERBIT_DEBUG
           cout << DEBUG_PREFIX << "operateLHCLoop: Will execute COLLIDER_INIT_OMP" << endl;
         #endif
+        int analysis_threads = 1;
         #pragma omp parallel
         {
+          #pragma omp master
+          {
+            analysis_threads = omp_get_num_threads();
+          }
           Loop::executeIteration(COLLIDER_INIT_OMP);
         }
         // Any problems during the COLLIDER_INIT_OMP step?
@@ -374,7 +379,8 @@ namespace Gambit
           // Only do this if we are using a fixed number of events.
           if (fixed_nEvents and result.current_event_count() >= min_nEvents_collider)
           {
-            #pragma omp parallel
+            result.convergence.begin_batch(analysis_threads);
+            #pragma omp parallel num_threads(analysis_threads)
             {
               Loop::executeIteration(COLLECT_CONVERGENCE_DATA);
             }
@@ -386,6 +392,10 @@ namespace Gambit
             // Any problems during the CHECK_CONVERGENCE step?
             piped_warnings.check(ColliderBit_warning());
             piped_errors.check(ColliderBit_error());
+
+            // All detectors share the event sample and therefore one stopping decision.
+            if (result.convergence.achieved(result.current_convergence_options(),
+                                            result.detector_analyses.at(collider))) break;
           }
 
         }

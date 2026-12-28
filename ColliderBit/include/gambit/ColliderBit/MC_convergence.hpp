@@ -22,7 +22,11 @@
 #ifndef __MC_convergence_hpp__
 #define __MC_convergence_hpp__
 
-#include "gambit/Utils/util_types.hpp"
+#include <cmath>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace Gambit
 {
@@ -31,6 +35,7 @@ namespace Gambit
 
     /// Forward declaration
     class AnalysisContainer;
+    struct AnalysisData;
 
     /// Type for holding Monte Carlo convergence settings
     struct convergence_settings
@@ -39,52 +44,43 @@ namespace Gambit
       bool stop_at_sys;
       bool all_analyses_must_converge;
       bool all_SR_must_converge;
+
+      /// Test the signal and variances summed over all workers for one SR.
+      bool sr_converged(double signal, double stat_variance, double sys_variance) const
+      {
+        if (!std::isfinite(signal) || !std::isfinite(stat_variance) || !std::isfinite(sys_variance)) return false;
+
+        // Preserve the empty-SR convention without treating signed cancellations as empty.
+        if (signal == 0.0) return stat_variance == 0.0 && target_stat >= 1.0;
+        if (stat_variance <= 0.0) return false;
+
+        const double relative_error = std::sqrt(stat_variance) / std::abs(signal);
+        return relative_error <= target_stat || (stop_at_sys && stat_variance <= sys_variance);
+      }
     };
 
-    /// Helper class for testing for convergence of analyses
+    /// Per-thread results for one convergence check of one collider.
     class MC_convergence_checker
     {
       private:
 
-        /// A pointer to the convergence settings to use
-        const convergence_settings* _settings;
-
-        /// Pointer to an array holding the signal counts on each thread
-        std::vector<int>* n_signals;
-
-        /// Total number of threads that the checker is configured to deal with
-        int n_threads;
-
-        /// Flag indicating if everything tracked by this instance is converged
-        bool converged;
-
-        /// A map containing pointers to all instances of this class
-        static std::map<const MC_convergence_checker* const, bool> convergence_map;
+        /// The analyses own the results until the next event batch.
+        using AnalysisKey = std::pair<std::string, std::string>;  // detector, analysis
+        using ThreadResults = std::map<AnalysisKey, const AnalysisData*>;
+        std::vector<ThreadResults> results;
 
       public:
 
-        /// Constructor
-        MC_convergence_checker();
+        /// Prepare one slot per event worker before collecting any detectors.
+        void begin_batch(int n_threads);
 
-        /// Destructor
-        ~MC_convergence_checker();
+        /// Each worker records its own analyses during COLLECT_CONVERGENCE_DATA.
+        void update(const std::string& detector, const AnalysisContainer& container);
 
-        /// Initialise (or re-initialise) the object
-        void init(const convergence_settings&);
-
-        /// Provide a pointer to the convergence settings
-        void set_settings(const convergence_settings&);
-
-        /// Clear all convergence data (for all threads)
-        void clear();
-
-        /// Update the convergence data.  This is the only routine meant to be called in parallel.
-        void update(const AnalysisContainer&);
-
-        /// Check if convergence has been achieved across threads, and across all instances of this class
-        bool achieved(const AnalysisContainer& ac);
+        /// Consume the collected results once, after all workers have finished.
+        bool achieved(const convergence_settings& settings,
+                      const std::map<std::string, std::vector<std::string>>& detector_analyses);
     };
-
 
   }
 }

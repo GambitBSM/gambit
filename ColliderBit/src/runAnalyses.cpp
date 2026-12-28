@@ -50,16 +50,11 @@ namespace Gambit
 
     /// Run all the analyses in a given container
     void runAnalyses(AnalysisDataPointers& result,
-                     #ifdef COLLIDERBIT_DEBUG
-                       const str& detname,
-                     #else
-                       const str&,
-                     #endif
+                     const str& detname,
                      const MCLoopInfo& RunMC,
                      const AnalysisContainer& Container,
                      const HEPUtils::Event& SmearedEvent,
-                     int iteration,
-                     void(*wrapup)())
+                     int iteration)
     {
       if (iteration == BASE_INIT)
       {
@@ -67,26 +62,12 @@ namespace Gambit
         return;
       }
 
-      static MC_convergence_checker convergence;
-      if (iteration == COLLIDER_INIT)
-      {
-        convergence.init(RunMC.current_convergence_options());
-        return;
-      }
-
       if (not Container.has_analyses()) return;
 
       if (iteration == COLLECT_CONVERGENCE_DATA)
       {
-        // Update the convergence tracker with the new results
-        convergence.update(Container);
-        return;
-      }
-
-      if (iteration == CHECK_CONVERGENCE)
-      {
-        // Call quits on the event loop if every analysis in every analysis container has sufficient statistics
-        if (convergence.achieved(Container)) wrapup();
+        if (Container.get_current_collider() == RunMC.current_collider())
+          RunMC.convergence.update(detname, Container);
         return;
       }
 
@@ -143,7 +124,7 @@ namespace Gambit
       using namespace Pipes::runATLASAnalyses;
       runAnalyses(result, "ATLAS", *Dep::RunMC,
        *Dep::ATLASAnalysisContainer, *Dep::ATLASSmearedEvent,
-       *Loop::iteration, Loop::wrapup);
+       *Loop::iteration);
     }
 
     void runCMSAnalyses(AnalysisDataPointers& result)
@@ -151,7 +132,7 @@ namespace Gambit
       using namespace Pipes::runCMSAnalyses;
       runAnalyses(result, "CMS", *Dep::RunMC,
        *Dep::CMSAnalysisContainer, *Dep::CMSSmearedEvent,
-       *Loop::iteration, Loop::wrapup);
+       *Loop::iteration);
     }
 
     void runIdentityAnalyses(AnalysisDataPointers& result)
@@ -159,7 +140,7 @@ namespace Gambit
       using namespace Pipes::runIdentityAnalyses;
       runAnalyses(result, "Identity", *Dep::RunMC,
        *Dep::IdentityAnalysisContainer, *Dep::CopiedEvent,
-       *Loop::iteration, Loop::wrapup);
+       *Loop::iteration);
     }
 
   }
