@@ -135,6 +135,8 @@ def prepare(directory, source, count, template):
         settings.update(nominal_weight_name="Weight", trace_input_events=True,
                         seed=12345, screen_output=False, hepmc_progress=False,
                         output=str(directory / (name + ".json")))
+        if name == "split":
+            settings["drop_accepted_events_file"] = True
         if batch_size is not None:
             settings["events_between_convergence_checks"] = batch_size
         if legacy:
@@ -282,6 +284,81 @@ def compare_predictions(left, right):
             close(value["loglike"], right["contur"]["pools"][pool]["loglike"], pool)
 
 
+def check_csv_recovery(executable, case, working, environment, checkpoint, result):
+    """Exercise recovery in the generated split case's private run directory."""
+    def resume(expected=0):
+        with (working / "CBS.log").open("a") as log:
+            child = subprocess.run([str(executable), case["card"]], cwd=working,
+                                   env=environment, stdout=log, stderr=subprocess.STDOUT)
+        if child.returncode != expected:
+            raise AssertionError(f"CSV resume returned {child.returncode}, expected {expected}")
+
+    stamps = json.loads((checkpoint / "manifest.json").read_text())["files"]
+    by_file = {s["path"]: s for s in stamps.values()}
+    ordered = [by_file[f["file"]] for f in result["run"]["input_files"]]
+    if len(ordered) != 3 or not ordered[0].get("accepted_events"):
+        raise AssertionError("Expected three checkpointed CSV inputs")
+    files = checkpoint / "files"
+    accepted = {}
+    for analysis, values in result["analyses"].items():
+        for label, sr in values["signal_regions"].items():
+            header = f"{analysis}::{label}__i{sr['sr_index']}"
+            accepted[header] = set(sr["accepted_event_ids"])
+    originals = {}
+    for name in ordered[0]["accepted_events"]:
+        rows = []
+        for stamp in ordered:
+            part = files / (stamp["key"] + ".json." + name)
+            lines = part.read_bytes().splitlines(keepends=True)
+            if len(lines) != stamp["n_events"] + 1 or (rows and lines[0] != rows[0]):
+                raise AssertionError(f"Wrong CSV row count or header for {part}")
+            rows.extend(lines[1:] if rows else lines)
+        columns = [accepted.pop(field) for field in rows[0].decode().rstrip("\n").split(",")]
+        for index, row in enumerate(rows[1:], start=1):
+            expected = b",".join(b"1" if index in ids else b"0" for ids in columns) + b"\n"
+            if row != expected:
+                raise AssertionError(f"CSV disagrees with accepted event IDs at {name} row {index}")
+        originals[working / name] = b"".join(rows)
+    if accepted:
+        raise AssertionError("Missing CSV columns for accepted event IDs")
+
+    def check_outputs():
+        for path, data in originals.items():
+            if path.read_bytes() != data:
+                raise AssertionError(f"CSV order, header or event rows changed in {path}")
+
+    check_outputs()
+    saved = {p: p.stat().st_mtime_ns for p in files.glob("*.stamp.json")}
+    final = next(iter(originals))
+    final.write_bytes(originals[final][:-1])
+    resume()
+    check_outputs()
+    if any(p.stat().st_mtime_ns != t for p, t in saved.items()):
+        raise AssertionError("Rebuilding only the final CSV reran a valid input")
+
+    # Flip one digit without changing the size. Block the replacement stamp
+    # after the child exits, then resume again with that commit marker absent.
+    key = ordered[1]["key"]
+    part = files / (key + ".json." + final.name)
+    data = bytearray(part.read_bytes())
+    data[data.index(b"\n") + 1] ^= 1
+    part.write_bytes(data)
+    marker = files / (key + ".stamp.json")
+    blocker = files / (marker.name + ".tmp")
+    blocker.mkdir()
+    try:
+        resume(expected=1)
+        if marker.exists():
+            raise AssertionError("Incomplete replacement retained a valid stamp")
+        check_outputs()
+    finally:
+        blocker.rmdir()
+    resume()
+    check_outputs()
+    if not marker.exists() or any(p.stat().st_mtime_ns != t for p, t in saved.items() if p != marker):
+        raise AssertionError("CSV recovery did not isolate the damaged checkpoint")
+
+
 def execute(directory, manifest, executable, measurements):
     results = {}; report = {"cases": [], "pending": manifest["pending"]}
     for case in manifest["cases"]:
@@ -310,6 +387,8 @@ def execute(directory, manifest, executable, measurements):
             try:
                 results[name] = json.loads(output.read_text())
                 check_oracle(results[name], card)
+                if name == "split" and card["settings"].get("drop_accepted_events_file"):
+                    check_csv_recovery(executable, case, working, environment, checkpoint, results[name])
                 base = "joint_whole" if name.startswith("joint_") else "whole"
                 # A different thread count can change stochastic detector decisions.
                 if threads == 1 and name not in ("whole", "joint_whole", "two_processes", "joint_two_processes"):

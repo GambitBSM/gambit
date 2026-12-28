@@ -76,13 +76,14 @@ namespace Gambit
   namespace ColliderBit
   {
 
-    // Append aligned acceptance rows, retaining exactly one matching header.
-    static void write_csv(const std::string& filename,
-                          const std::vector<std::string>& headers,
-                          const std::vector<std::vector<unsigned int>>& columns,
-                          char sep = ',')
+    // Write aligned acceptance rows, retaining exactly one matching header.
+    static std::uint64_t write_csv(const std::string& filename,
+                                   const std::vector<std::string>& headers,
+                                   const std::vector<std::vector<unsigned int>>& columns,
+                                   bool append,
+                                   char sep = ',')
     {
-      if (columns.empty()) { return; }
+      if (columns.empty()) return 0;
 
       if (headers.size() != columns.size())
       {
@@ -108,7 +109,7 @@ namespace Gambit
       const std::string header = header_stream.str();
 
       bool write_header = true;
-      if (Utils::file_exists(filename))
+      if (append && Utils::file_exists(filename))
       {
         std::ifstream existing(filename, std::ios::binary);
         if (!existing)
@@ -129,37 +130,40 @@ namespace Gambit
         }
       }
 
-      std::ofstream out(filename, std::ios::app);
+      std::ofstream out(filename, append ? std::ios::app : std::ios::trunc);
       if (!out)
-        ColliderBit_error().raise(LOCAL_INFO, "Failed to open " + filename + " for appending.");
+        ColliderBit_error().raise(LOCAL_INFO, "Failed to open " + filename + " for writing.");
       if (write_header) out << header << '\n';
 
-      // Write data rows
+      // Hash the bytes as we write a private shard, without rereading it.
+      std::uint64_t checksum = append ? 0 : fnv1a64(header + "\n");
+      std::string row(2 * columns.size(), sep);
+      row.back() = '\n';
       for (std::size_t r = 0; r < nrows; ++r)
       {
         for (std::size_t c = 0; c < columns.size(); ++c)
-        {
-          out << columns[c][r];
-          if (c + 1 < columns.size()) out << sep;
-        }
-        out << '\n';
+          row[2 * c] = columns[c][r] ? '1' : '0';
+        out.write(row.data(), row.size());
+        if (!append) checksum = fnv1a64(row, checksum);
       }
-      out.flush();
+      out.close();
       if (!out)
         ColliderBit_error().raise(LOCAL_INFO, "Failed to write accepted events to " + filename + ".");
+      return checksum;
     }
 
 
     /// Export a batch of completed events. IDs are local to the batch: only the
     /// aligned 0/1 rows are persisted, so IDs may restart in the next batch.
-    void export_accepted_events(
+    std::map<std::string, std::uint64_t> export_accepted_events(
       const std::vector<AnalysisData*>& analyses,
-      const std::map<std::string, std::vector<unsigned int>>& completed_event_ids)
+      const std::map<std::string, std::vector<unsigned int>>& completed_event_ids,
+      const std::string& job_prefix)
     {
       // MPI scan workers must not append concurrently to the same file.
       std::string rank_suffix;
       #ifdef WITH_MPI
-        if (GMPI::Is_initialized())
+        if (job_prefix.empty() && GMPI::Is_initialized())
         {
           const GMPI::Comm comm;
           if (comm.Get_size() > 1) rank_suffix = "__rank" + std::to_string(comm.Get_rank());
@@ -188,7 +192,8 @@ namespace Gambit
         const AnalysisData& ana_data = *(analyses.at(analysis));
 
         // Construct filename
-        str filename = "accepted_events__" + ana_data.collider_name + "__" + ana_data.detector_name + rank_suffix + ".csv";
+        const str filename = accepted_events_filename(
+          ana_data.collider_name, ana_data.detector_name, rank_suffix);
 
         const auto& rows = event_rows.at(ana_data.collider_name);
 
@@ -216,17 +221,28 @@ namespace Gambit
           accepted_events_file_data[filename].push_back(accepted);
 
           // Create and store header entry
-          const str header = ana_data.analysis_name + "::" + sr_label + "__i" + std::to_string(SR);
+          const str header = accepted_events_column(ana_data.analysis_name, sr_label, SR);
           accepted_events_file_header[filename].push_back(header);
         }
       }
 
       // Now write each file
+      std::map<std::string, std::uint64_t> checksums;
       for (const auto& kv : accepted_events_file_data)
       {
         const str& filename = kv.first;
-        write_csv(filename, accepted_events_file_header.at(filename), accepted_events_file_data.at(filename));
+        const auto checksum = write_csv(job_prefix + filename, accepted_events_file_header.at(filename),
+                                        kv.second, job_prefix.empty());
+        if (!job_prefix.empty()) checksums.emplace(filename, checksum);
       }
+      return checksums;
+    }
+
+    void export_accepted_events(
+      const std::vector<AnalysisData*>& analyses,
+      const std::map<std::string, std::vector<unsigned int>>& completed_event_ids)
+    {
+      export_accepted_events(analyses, completed_event_ids, "");
     }
 
 

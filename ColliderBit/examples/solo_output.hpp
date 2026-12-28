@@ -9,6 +9,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -55,6 +56,8 @@ namespace Gambit
         bool write_yoda_file = false;
         std::vector<std::string> contur_logs;
         std::vector<std::string> yoda_files;
+        // Private child JSON only. The parent validates these while merging CSV rows.
+        std::map<std::string, std::uint64_t> csv_checksums;
       };
 
       /// Create the directory containing output_file and return its absolute path.

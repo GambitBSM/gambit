@@ -926,7 +926,7 @@ int main(int argc, char* argv[])
     AnalysisNumbers.setOption<bool>("normalized_cutflows", false);
 
     // Record and export the same acceptance matrix as full ColliderBit.
-    // Batch children inherit this setting and append their completed-event rows.
+    // Batch children write private shards next to their temporary JSON.
     const bool drop_accepted_events_file = settings.getValueOrDef<bool>(false, "drop_accepted_events_file");
     const bool record_event_ids = drop_accepted_events_file || settings.getValueOrDef<bool>(false, "trace_input_events");
     getATLASAnalysisContainer.setOption<bool>("drop_accepted_events_file", record_event_ids);
@@ -1246,7 +1246,11 @@ int main(int argc, char* argv[])
 
     CollectAnalyses.reset_and_calculate();
     if (drop_accepted_events_file)
-      ColliderBit::export_accepted_events(CollectAnalyses(0), operateLHCLoop(0).completed_event_ids);
+    {
+      const std::string prefix = batch_child ? output_config.output_file + "." : "";
+      output_config.csv_checksums = ColliderBit::export_accepted_events(
+        CollectAnalyses(0), operateLHCLoop(0).completed_event_ids, prefix);
+    }
     calcLogLikes->reset_and_calculate();
     get_LHC_LogLike_per_analysis.reset_and_calculate();
     calc_combined_LHC_LogLike.reset_and_calculate();

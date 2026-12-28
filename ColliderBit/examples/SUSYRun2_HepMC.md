@@ -92,6 +92,18 @@ still use one child task each. `run_and_merge` is not called by the CBS
 frontend. `keep_batch_tmp` controls successful multi-collider child files;
 failed child inputs remain for diagnosis.
 
+With `settings.drop_accepted_events_file: true`, each checkpointed input keeps
+one CSV shard per detector alongside its private JSON. The stamp records the
+row count, byte count and checksum. On resume, a missing or inconsistent shard
+reruns just that input. Older checkpoints without CSV metadata also need one
+rerun when CSV export is requested.
+
+After all children succeed, the parent merges rows in card order under one
+header per collider and detector. It replaces each
+`accepted_events__<collider>__<detector>.csv` in the working directory. Use a
+separate working directory per independent run. If only a merged CSV is stale,
+CBS can rebuild it from the verified shards without simulating events again.
+
 ## Build and run
 
 The maintainer builds CBS using the existing shared `build/` tree and enabled

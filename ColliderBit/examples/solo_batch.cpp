@@ -10,6 +10,7 @@
 ///  *********************************************
 
 #include "solo_batch.hpp"
+#include "gambit/ColliderBit/analyses/AcceptedEvents.hpp"
 
 #include <algorithm>
 #include <cerrno>
@@ -817,30 +818,20 @@ namespace Gambit
         }
 
         /// Create a per-batch temporary directory for child YAML and JSON files.
-        fs::path make_temp_dir()
+        fs::path make_temp_dir(const fs::path& parent = fs::temp_directory_path())
         {
           const auto timestamp =
             std::chrono::high_resolution_clock::now().time_since_epoch().count();
           std::ostringstream name;
           name << "cbs_batch_" << static_cast<long long>(::getpid()) << "_" << timestamp;
 
-          fs::path temp_dir = fs::temp_directory_path() / name.str();
-          fs::create_directories(temp_dir);
+          fs::path temp_dir = parent / name.str();
+          if (!fs::create_directory(temp_dir))
+            throw std::runtime_error("CBS temporary directory already exists: " + temp_dir.string());
           return temp_dir;
         }
 
         constexpr const char* kCheckpointSchema = "cbs-solo-checkpoint-v1";
-
-        std::uint64_t fnv1a64(const std::string& text)
-        {
-          std::uint64_t hash = 14695981039346656037ull;
-          for (unsigned char character : text)
-          {
-            hash ^= character;
-            hash *= 1099511628211ull;
-          }
-          return hash;
-        }
 
         std::string hex16(std::uint64_t value)
         {
@@ -872,6 +863,7 @@ namespace Gambit
             if (!out)
               throw std::runtime_error("Failed to write " + temporary.string());
             out << root.dump(2) << '\n';
+            out.close();
             if (!out)
               throw std::runtime_error("Failed to write " + temporary.string());
           }
@@ -1038,6 +1030,168 @@ namespace Gambit
           return root;
         }
 
+        /// The payload has one digit and one separator per SR (the last separator is LF).
+        struct CsvShard
+        {
+          fs::path path;
+          std::string header;
+          std::uintmax_t rows = 0;
+          std::uintmax_t payload_bytes = 0;
+          std::uint64_t checksum = 0;
+        };
+
+        using CsvShards = std::map<std::string, CsvShard>;
+        using CsvGroups = std::map<std::string, std::vector<CsvShard>>;
+
+        bool read_csv_header(std::istream& in, const std::string& expected)
+        {
+          std::string header(expected.size(), '\0');
+          return in.read(header.data(), header.size()) && header == expected && in.get() == '\n';
+        }
+
+        /// Read exactly one shard's rows, including when comparing against a merged CSV.
+        std::uint64_t read_csv_rows(std::istream& in, const CsvShard& shard, std::ostream* output = nullptr)
+        {
+          std::uint64_t hash = fnv1a64(shard.header + "\n");
+          std::uintmax_t remaining = shard.payload_bytes;
+          std::string block;
+          while (remaining > 0)
+          {
+            block.resize(std::min<std::uintmax_t>(remaining, 64 * 1024));
+            if (!in.read(block.data(), block.size()))
+              throw std::runtime_error("Incomplete CBS CSV data for " + shard.path.string());
+            hash = fnv1a64(block, hash);
+            if (output && !output->write(block.data(), block.size()))
+              throw std::runtime_error("Failed to merge CBS CSV " + shard.path.string());
+            remaining -= block.size();
+          }
+          return hash;
+        }
+
+        /// Derive the expected files from the child results, never from a directory listing.
+        CsvShards inspect_csv_shards(const fs::path& json_path, const nlohmann::json& result,
+                                     bool resuming = false)
+        {
+          CsvShards shards;
+          const auto& run = result.at("run");
+          const auto rows = run.at("n_events").get<std::uintmax_t>();
+          // runAnalyses visits each detector's analysis map in name order.
+          for (const auto& entry : result.at("analyses").items())
+          {
+            const auto& analysis = entry.value();
+            const auto name = accepted_events_filename(
+              analysis.at("collider").get<std::string>(), analysis.at("detector").get<std::string>());
+            if (fs::path(name).has_parent_path())
+              throw std::runtime_error("Invalid CBS CSV filename: " + name);
+            CsvShard& shard = shards[name];
+            shard.path = json_path.string() + "." + name;
+            shard.rows = rows;
+            for (const auto& sr : parse_sorted_sr_payloads(analysis))
+            {
+              if (!shard.header.empty()) shard.header += ',';
+              shard.header += accepted_events_column(entry.key(), sr.sr_label, sr.sr_index);
+              shard.payload_bytes += 2 * rows;
+            }
+          }
+          if (run.contains("csv_checksums") && run.at("csv_checksums").size() != shards.size())
+            throw std::runtime_error("Unexpected CBS CSV shard list in " + json_path.string());
+          for (auto& entry : shards)
+          {
+            CsvShard& shard = entry.second;
+            if (!fs::is_regular_file(shard.path)
+                || fs::file_size(shard.path) != shard.header.size() + 1 + shard.payload_bytes)
+              throw std::runtime_error("Missing or inconsistent CBS CSV shard: " + shard.path.string());
+            std::ifstream in(shard.path, std::ios::binary);
+            if (!read_csv_header(in, shard.header))
+              throw std::runtime_error("Unexpected CBS CSV header: " + shard.path.string());
+            shard.checksum = run.at("csv_checksums").at(entry.first).get<std::uint64_t>();
+            if (resuming && read_csv_rows(in, shard) != shard.checksum)
+              throw std::runtime_error("CBS CSV checksum mismatch: " + shard.path.string());
+          }
+          return shards;
+        }
+
+        nlohmann::json csv_stamp(const CsvShards& shards)
+        {
+          nlohmann::json files = nlohmann::json::object();
+          for (const auto& entry : shards)
+          {
+            const CsvShard& shard = entry.second;
+            files[entry.first] = {
+              {"rows", shard.rows}, {"size_bytes", shard.header.size() + 1 + shard.payload_bytes},
+              {"fnv1a64", hex16(shard.checksum)}
+            };
+          }
+          return files;
+        }
+
+        void add_csv_shards(CsvGroups& groups, CsvShards shards)
+        {
+          for (auto& entry : shards)
+          {
+            auto& parts = groups[entry.first];
+            if (!parts.empty() && parts.front().header != entry.second.header)
+              throw std::runtime_error("Different CBS CSV layouts for " + entry.first);
+            parts.push_back(std::move(entry.second));
+          }
+        }
+
+        bool matches_merged_csv(const std::string& filename, const std::vector<CsvShard>& parts)
+        {
+          std::ifstream in(filename, std::ios::binary);
+          if (!read_csv_header(in, parts.front().header)) return false;
+          try
+          {
+            for (const auto& part : parts)
+              if (read_csv_rows(in, part) != part.checksum) return false;
+            return in.peek() == std::char_traits<char>::eof() && !in.bad();
+          }
+          catch (const std::runtime_error&)
+          {
+            return false;
+          }
+        }
+
+        /// Publish in card order after every child succeeds. Keep the previous
+        /// public CSV intact on a failed merge, and never append to an old run.
+        void publish_csv_files(const CsvGroups& groups, bool all_reused = false)
+        {
+          if (groups.empty()) return;
+          const fs::path staging = make_temp_dir(fs::current_path());
+          try
+          {
+            for (const auto& group : groups)
+            {
+              if (all_reused && matches_merged_csv(group.first, group.second)) continue;
+              const fs::path path = staging / group.first;
+              std::ofstream out(path, std::ios::binary);
+              out << group.second.front().header << '\n';
+              for (const auto& part : group.second)
+              {
+                std::ifstream in(part.path, std::ios::binary);
+                if (!read_csv_header(in, part.header)
+                    || read_csv_rows(in, part, &out) != part.checksum
+                    || in.peek() != std::char_traits<char>::eof() || in.bad())
+                  throw std::runtime_error("CBS CSV shard changed during merge: " + part.path.string());
+              }
+              out.close();
+              if (!out) throw std::runtime_error("Failed to write CBS CSV " + path.string());
+            }
+            for (const auto& group : groups)
+            {
+              const fs::path path = staging / group.first;
+              if (fs::exists(path)) fs::rename(path, group.first);
+            }
+            fs::remove(staging);
+          }
+          catch (...)
+          {
+            std::error_code ignored;
+            fs::remove_all(staging, ignored);
+            throw;
+          }
+        }
+
         struct PlannedFile
         {
           RunJob job;
@@ -1049,6 +1203,7 @@ namespace Gambit
           fs::path json_path;
           fs::path yoda_path;
           fs::path stamp_path;
+          CsvShards csv;
           bool execute = false;
           bool loaded = false;
           nlohmann::json result;
@@ -1061,7 +1216,7 @@ namespace Gambit
         {
           const SoloInput::HepMCRunInfo& run_info =
             SoloInput::find_collider(prepared_input, planned.job.collider_name).run_info;
-          return {
+          nlohmann::json stamp = {
             {"schema_version", kCheckpointSchema},
             {"key", planned.key},
             {"collider", planned.job.collider_name},
@@ -1083,6 +1238,8 @@ namespace Gambit
             {"settings_fingerprint", fingerprint},
             {"yoda", with_rivet}
           };
+          if (!planned.csv.empty()) stamp["accepted_events"] = csv_stamp(planned.csv);
+          return stamp;
         }
 
         /// A stamp can be adopted when it still describes this scan and this binary's settings.
@@ -1179,6 +1336,8 @@ namespace Gambit
 
         const bool keep_temp = settings.getValueOrDef<bool>(false, "keep_batch_tmp");
         const fs::path temp_dir = make_temp_dir();
+        const bool export_csv = settings.getValueOrDef<bool>(false, "drop_accepted_events_file");
+        CsvGroups csv;
 
         std::vector<RunJob> jobs = build_run_jobs(prepared_input, temp_dir);
         if (jobs.empty())
@@ -1204,6 +1363,7 @@ namespace Gambit
           {
             throw std::runtime_error("A per-file CBS run produced zero events for " + job.hepmc_file + ".");
           }
+          if (export_csv) add_csv_shards(csv, inspect_csv_shards(job.output_json_file, run_json));
           total_events += n_events;
           process_event_totals.at(job.process_index) += n_events;
           collider_event_totals[job.collider_name] += n_events;
@@ -1381,6 +1541,7 @@ namespace Gambit
 
         merged.combined_loglike = compute_combined_loglike(merged.analysis_loglikes, settings);
 
+        publish_csv_files(csv);
         if (!keep_temp)
         {
           fs::remove_all(temp_dir);
@@ -1402,6 +1563,8 @@ namespace Gambit
       {
         const fs::path temp_dir = make_temp_dir();
         const bool with_contur = bool(prepared_input.infile["contur-settings"]);
+        const bool export_csv = settings.getValueOrDef<bool>(false, "drop_accepted_events_file");
+        CsvGroups csv;
         MergedRunResult merged;
         merged.process_event_counts.resize(prepared_input.processes.size(), 0);
         for (const auto& collider : prepared_input.colliders)
@@ -1453,6 +1616,7 @@ namespace Gambit
           const int count = run.at("n_events").get<int>();
           if (count <= 0 || merged.total_events > std::numeric_limits<int>::max() - count)
             throw std::runtime_error("Invalid combined CBS event count for " + collider.name);
+          if (export_csv) add_csv_shards(csv, inspect_csv_shards(job.output_json_file, result));
           merged.total_events += count;
           merged.total_process_events += count;
           merged.collider_event_counts[collider.name] = count;
@@ -1550,6 +1714,7 @@ namespace Gambit
           merged.analysis_loglikes.insert(loglikes.begin(), loglikes.end());
         }
         merged.combined_loglike = compute_combined_loglike(merged.analysis_loglikes, settings);
+        publish_csv_files(csv);
         if (!settings.getValueOrDef<bool>(false, "keep_batch_tmp")) fs::remove_all(temp_dir);
         return merged;
       }
@@ -1576,6 +1741,7 @@ namespace Gambit
 
         const bool with_rivet = bool(prepared_input.infile["rivet-settings"]);
         const bool trace_sources = settings.getValueOrDef<bool>(false, "trace_input_events");
+        const bool export_csv = settings.getValueOrDef<bool>(false, "drop_accepted_events_file");
         const fs::path checkpoint_dir = fs::absolute(output_file).replace_extension(".cbs");
         const fs::path files_dir = checkpoint_dir / "files";
         const fs::path work_dir = checkpoint_dir / "work";
@@ -1653,7 +1819,7 @@ namespace Gambit
               bool parsed = true;
               try { stamp = read_json_file(item.stamp_path); }
               catch (const std::exception&) { parsed = false; }
-              if (!parsed)
+              if (!parsed || !stamp.is_object())
               {
                 item.reason = "incomplete";
               }
@@ -1668,6 +1834,7 @@ namespace Gambit
               else
               {
                 bool usable = false;
+                item.reason = "incomplete";
                 try
                 {
                   const bool yoda_ok = !with_rivet
@@ -1677,6 +1844,13 @@ namespace Gambit
                     item.result = read_json_file(item.json_path);
                     item.sigma_stored = stamp.at("sigma_stored_fb").get<double>();
                     usable = stored_json_matches(item.result, item, item.sigma_stored);
+                    if (usable && export_csv)
+                    {
+                      item.reason = "CSV mismatch";
+                      item.csv = inspect_csv_shards(item.json_path, item.result, true);
+                      usable = item.csv.empty() ? !stamp.contains("accepted_events")
+                        : stamp.at("accepted_events") == csv_stamp(item.csv);
+                    }
                   }
                 }
                 catch (const std::exception&)
@@ -1688,10 +1862,6 @@ namespace Gambit
                   item.loaded = true;
                   item.execute = false;
                   item.reason = "complete";
-                }
-                else
-                {
-                  item.reason = "incomplete";
                 }
               }
             }
@@ -1750,12 +1920,22 @@ namespace Gambit
         }
         atomic_write_json(manifest_path, manifest);
 
+        bool all_reused = true;
         for (PlannedFile& item : planned)
         {
           if (!item.execute) continue;
+          all_reused = false;
+          // A child may outlive an interrupted parent. Never share its work
+          // files with another attempt or leave an old stamp over new data.
+          if (export_csv)
+          {
+            const fs::path attempt = make_temp_dir(work_dir);
+            item.job.yaml_file = attempt / (item.key + ".yaml");
+            item.job.output_json_file = attempt / (item.key + ".json.tmp");
+          }
           const fs::path json_tmp = item.job.output_json_file;
           // YODA picks the writer from the final extension. ".yoda.tmp" is rejected.
-          const fs::path yoda_tmp = work_dir / (item.key + ".tmp.yoda");
+          const fs::path yoda_tmp = json_tmp.parent_path() / (item.key + ".tmp.yoda");
           std::error_code remove_error;
           fs::remove(json_tmp, remove_error);
           fs::remove(yoda_tmp, remove_error);
@@ -1789,9 +1969,17 @@ namespace Gambit
           }
           if (with_rivet && (!fs::is_regular_file(yoda_tmp) || fs::file_size(yoda_tmp) == 0))
             throw std::runtime_error("Checkpoint child did not write YODA for " + item.job.hepmc_file);
+          if (export_csv) item.csv = inspect_csv_shards(json_tmp, item.result);
+          fs::remove(item.stamp_path);
           fs::rename(json_tmp, item.json_path);
           if (with_rivet) fs::rename(yoda_tmp, item.yoda_path);
           else fs::remove(item.yoda_path, remove_error);
+          for (auto& entry : item.csv)
+          {
+            const fs::path destination = item.json_path.string() + "." + entry.first;
+            fs::rename(entry.second.path, destination);
+            entry.second.path = destination;
+          }
           item.loaded = true;
           const nlohmann::json stamp =
             file_stamp(item, prepared_input, fingerprints.at(item.job.collider_name), with_rivet);
@@ -1799,6 +1987,7 @@ namespace Gambit
           manifest["files"][item.key] = stamp;
           atomic_write_json(manifest_path, manifest);
           fs::remove(item.job.yaml_file, remove_error);
+          if (export_csv) fs::remove(json_tmp.parent_path(), remove_error);
           if (screen_output)
           {
             std::cout << "Checkpoint "
@@ -2029,6 +2218,13 @@ namespace Gambit
             merged.analysis_loglikes[loglike.first] = std::move(loglike.second);
         }
         merged.combined_loglike = compute_combined_loglike(merged.analysis_loglikes, settings);
+
+        if (export_csv)
+        {
+          CsvGroups csv;
+          for (auto& item : planned) add_csv_shards(csv, std::move(item.csv));
+          publish_csv_files(csv, all_reused);
+        }
 
         CheckpointResult result;
         result.merged = std::move(merged);

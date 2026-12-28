@@ -1627,6 +1627,7 @@ namespace Gambit
           {"check_cutflow", Cutflow::check_cutflow()}
         };
 
+        if (!config.csv_checksums.empty()) root["run"]["csv_checksums"] = config.csv_checksums;
         root["run"]["input_files"] = nlohmann::json::array();
         for (const auto& file : input_files)
           root["run"]["input_files"].push_back({
