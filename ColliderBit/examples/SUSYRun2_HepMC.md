@@ -92,6 +92,12 @@ still use one child task each. `run_and_merge` is not called by the CBS
 frontend. `keep_batch_tmp` controls successful multi-collider child files;
 failed child inputs remain for diagnosis.
 
+Each child gets a new directory for its temporary files, even when CSV export
+is off. For each successful checkpoint the parent records the size and checksum
+of the per-input JSON and, when using Rivet, the raw YODA file. If a file is
+missing, changed or lacks a recorded checksum, CBS reruns that input on resume.
+Use `--fresh` to recompute after changing the physics code.
+
 With `settings.drop_accepted_events_file: true`, each checkpointed input keeps
 one CSV shard per detector alongside its private JSON. The stamp records the
 row count, byte count and checksum. On resume, a missing or inconsistent shard

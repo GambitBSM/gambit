@@ -92,7 +92,7 @@ namespace Gambit
           }
         }
 
-        /// Write formatted JSON, creating parent directories and reporting open failures.
+        /// Report write failures before a child can return success to its parent.
         void write_json_to_file(const nlohmann::json& root, const std::string& output_file, int indent)
         {
           ensure_parent_directory_exists(output_file);
@@ -104,6 +104,8 @@ namespace Gambit
           }
 
           ofs << root.dump(indent) << '\n';
+          ofs.close();
+          if (!ofs) throw std::runtime_error("Failed to write CBS JSON: " + output_file);
         }
 
         /// Append a likelihood term with its identity, variant and combination metadata.

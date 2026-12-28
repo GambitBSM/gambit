@@ -194,15 +194,12 @@ namespace Gambit
           return root;
         }
 
-        /// Expand physics-process inputs into per-file jobs with distinct output paths.
+        /// Expand physics-process inputs into per-file jobs.
         /// Each job uses its full process cross section; file weights are applied later.
         /// Files of colliders without any enabled analysis are not run.
-        std::vector<RunJob> build_run_jobs(
-          const SoloInput::PreparedInput& prepared_input,
-          const fs::path& temp_dir)
+        std::vector<RunJob> build_run_jobs(const SoloInput::PreparedInput& prepared_input)
         {
           std::vector<RunJob> jobs;
-          std::size_t run_index = 0;
           std::size_t file_count = 0;
           for (const SoloInput::ProcessInput& process : prepared_input.processes)
           {
@@ -235,13 +232,7 @@ namespace Gambit
               job.cross_section_fb = process.cross_section_fb;
               job.cross_section_uncert_fb = process.cross_section_uncert_fb;
 
-              std::ostringstream stem;
-              stem << "run_" << run_index;
-              job.yaml_file = temp_dir / (stem.str() + ".yaml");
-              job.output_json_file = temp_dir / (stem.str() + ".json");
-
               jobs.push_back(job);
-              ++run_index;
             }
           }
 
@@ -817,7 +808,7 @@ namespace Gambit
           return result;
         }
 
-        /// Create a per-batch temporary directory for child YAML and JSON files.
+        /// Create a private directory for a batch, a child or staged output.
         fs::path make_temp_dir(const fs::path& parent = fs::temp_directory_path())
         {
           const auto timestamp =
@@ -829,6 +820,15 @@ namespace Gambit
           if (!fs::create_directory(temp_dir))
             throw std::runtime_error("CBS temporary directory already exists: " + temp_dir.string());
           return temp_dir;
+        }
+
+        /// A child can outlive its parent. Never reuse a previous attempt's paths.
+        fs::path prepare_child_files(RunJob& job, const fs::path& parent, const std::string& stem)
+        {
+          const fs::path attempt = make_temp_dir(parent);
+          job.yaml_file = attempt / (stem + ".yaml");
+          job.output_json_file = attempt / (stem + ".json");
+          return attempt;
         }
 
         constexpr const char* kCheckpointSchema = "cbs-solo-checkpoint-v1";
@@ -1049,23 +1049,49 @@ namespace Gambit
           return in.read(header.data(), header.size()) && header == expected && in.get() == '\n';
         }
 
-        /// Read exactly one shard's rows, including when comparing against a merged CSV.
-        std::uint64_t read_csv_rows(std::istream& in, const CsvShard& shard, std::ostream* output = nullptr)
+        /// Checksum a bounded stream, optionally copying the bytes into a merged CSV.
+        std::uint64_t checksum_bytes(std::istream& in, const fs::path& path,
+                                     std::uintmax_t remaining, std::uint64_t hash,
+                                     std::ostream* output = nullptr)
         {
-          std::uint64_t hash = fnv1a64(shard.header + "\n");
-          std::uintmax_t remaining = shard.payload_bytes;
           std::string block;
           while (remaining > 0)
           {
             block.resize(std::min<std::uintmax_t>(remaining, 64 * 1024));
             if (!in.read(block.data(), block.size()))
-              throw std::runtime_error("Incomplete CBS CSV data for " + shard.path.string());
+              throw std::runtime_error("Could not read complete CBS result: " + path.string());
             hash = fnv1a64(block, hash);
             if (output && !output->write(block.data(), block.size()))
-              throw std::runtime_error("Failed to merge CBS CSV " + shard.path.string());
+              throw std::runtime_error("Failed to merge CBS CSV " + path.string());
             remaining -= block.size();
           }
           return hash;
+        }
+
+        /// Read exactly one shard's rows, including when comparing against a merged CSV.
+        std::uint64_t read_csv_rows(std::istream& in, const CsvShard& shard, std::ostream* output = nullptr)
+        {
+          return checksum_bytes(in, shard.path, shard.payload_bytes, fnv1a64(shard.header + "\n"), output);
+        }
+
+        nlohmann::json result_file_stamp(const fs::path& path)
+        {
+          const auto bytes = fs::is_regular_file(path) ? fs::file_size(path) : 0;
+          if (bytes == 0)
+            throw std::runtime_error("Missing or empty CBS result: " + path.string());
+          std::ifstream in(path, std::ios::binary);
+          const auto checksum = checksum_bytes(in, path, bytes, fnv1a64(""));
+          if (in.peek() != std::char_traits<char>::eof() || in.bad())
+            throw std::runtime_error("CBS result changed while reading: " + path.string());
+          return {{"size_bytes", bytes}, {"fnv1a64", hex16(checksum)}};
+        }
+
+        nlohmann::json result_files_stamp(const fs::path& json_path, const fs::path& yoda_path,
+                                          bool with_rivet)
+        {
+          nlohmann::json files = {{"json", result_file_stamp(json_path)}};
+          if (with_rivet) files["yoda"] = result_file_stamp(yoda_path);
+          return files;
         }
 
         /// Derive the expected files from the child results, never from a directory listing.
@@ -1203,6 +1229,7 @@ namespace Gambit
           fs::path json_path;
           fs::path yoda_path;
           fs::path stamp_path;
+          nlohmann::json result_files;
           CsvShards csv;
           bool execute = false;
           bool loaded = false;
@@ -1236,13 +1263,14 @@ namespace Gambit
             {"collision_energy_TeV", run_info.collision_energy_TeV},
             {"sigma_stored_fb", planned.sigma_stored},
             {"settings_fingerprint", fingerprint},
+            {"result_files", planned.result_files},
             {"yoda", with_rivet}
           };
           if (!planned.csv.empty()) stamp["accepted_events"] = csv_stamp(planned.csv);
           return stamp;
         }
 
-        /// A stamp can be adopted when it still describes this scan and this binary's settings.
+        /// Check the input and settings before reading the stored results.
         bool stamp_matches(const nlohmann::json& stamp,
                            const PlannedFile& planned,
                            const std::string& fingerprint,
@@ -1339,7 +1367,7 @@ namespace Gambit
         const bool export_csv = settings.getValueOrDef<bool>(false, "drop_accepted_events_file");
         CsvGroups csv;
 
-        std::vector<RunJob> jobs = build_run_jobs(prepared_input, temp_dir);
+        std::vector<RunJob> jobs = build_run_jobs(prepared_input);
         if (jobs.empty())
         {
           throw std::runtime_error("No batch jobs were created: no enabled analysis matches any HepMC collider.");
@@ -1351,8 +1379,9 @@ namespace Gambit
         completed_runs.reserve(jobs.size());
         int total_events = 0;
 
-        for (const RunJob& job : jobs)
+        for (RunJob& job : jobs)
         {
+          prepare_child_files(job, temp_dir, "run_" + std::to_string(job.file_index - 1));
           YAML::Node run_yaml = build_single_run_yaml(prepared_input, settings, job);
           write_yaml_file(run_yaml, job.yaml_file);
           run_single_job(cbs_executable, job);
@@ -1573,8 +1602,7 @@ namespace Gambit
           RunJob job;
           job.collider_name = collider.name;
           job.hepmc_file = collider.hepmc_filenames.front();
-          job.yaml_file = temp_dir / (collider.name + ".yaml");
-          job.output_json_file = temp_dir / (collider.name + ".json");
+          prepare_child_files(job, temp_dir, collider.name);
           YAML::Node child = YAML::Clone(prepared_input.infile);
           child["analyses"] = collider.analyses;
           auto child_settings = child["settings"];
@@ -1807,8 +1835,6 @@ namespace Gambit
             item.json_path = files_dir / (item.key + ".json");
             item.yoda_path = files_dir / (item.key + ".yoda");
             item.stamp_path = files_dir / (item.key + ".stamp.json");
-            item.job.yaml_file = work_dir / (item.key + ".yaml");
-            item.job.output_json_file = work_dir / (item.key + ".json.tmp");
             const std::string& fingerprint = fingerprints.at(collider.name);
 
             item.execute = true;
@@ -1834,13 +1860,13 @@ namespace Gambit
               else
               {
                 bool usable = false;
-                item.reason = "incomplete";
+                item.reason = "result mismatch";
                 try
                 {
-                  const bool yoda_ok = !with_rivet
-                    || (fs::is_regular_file(item.yoda_path) && fs::file_size(item.yoda_path) > 0);
-                  if (yoda_ok && fs::is_regular_file(item.json_path))
+                  item.result_files = stamp.at("result_files");
+                  if (item.result_files == result_files_stamp(item.json_path, item.yoda_path, with_rivet))
                   {
+                    item.reason = "incomplete";
                     item.result = read_json_file(item.json_path);
                     item.sigma_stored = stamp.at("sigma_stored_fb").get<double>();
                     usable = stored_json_matches(item.result, item, item.sigma_stored);
@@ -1925,20 +1951,9 @@ namespace Gambit
         {
           if (!item.execute) continue;
           all_reused = false;
-          // A child may outlive an interrupted parent. Never share its work
-          // files with another attempt or leave an old stamp over new data.
-          if (export_csv)
-          {
-            const fs::path attempt = make_temp_dir(work_dir);
-            item.job.yaml_file = attempt / (item.key + ".yaml");
-            item.job.output_json_file = attempt / (item.key + ".json.tmp");
-          }
-          const fs::path json_tmp = item.job.output_json_file;
-          // YODA picks the writer from the final extension. ".yoda.tmp" is rejected.
-          const fs::path yoda_tmp = json_tmp.parent_path() / (item.key + ".tmp.yoda");
-          std::error_code remove_error;
-          fs::remove(json_tmp, remove_error);
-          fs::remove(yoda_tmp, remove_error);
+          const fs::path attempt = prepare_child_files(item.job, work_dir, item.key);
+          const fs::path& json_tmp = item.job.output_json_file;
+          const fs::path yoda_tmp = attempt / (item.key + ".yoda");
           write_yaml_file(
             build_checkpoint_child_yaml(
               prepared_input, settings, item.job, json_tmp, yoda_tmp, with_rivet),
@@ -1967,9 +1982,9 @@ namespace Gambit
             throw std::runtime_error(
               "Checkpoint child result does not match the scanned HepMC file " + item.job.hepmc_file);
           }
-          if (with_rivet && (!fs::is_regular_file(yoda_tmp) || fs::file_size(yoda_tmp) == 0))
-            throw std::runtime_error("Checkpoint child did not write YODA for " + item.job.hepmc_file);
+          item.result_files = result_files_stamp(json_tmp, yoda_tmp, with_rivet);
           if (export_csv) item.csv = inspect_csv_shards(json_tmp, item.result);
+          std::error_code remove_error;
           fs::remove(item.stamp_path);
           fs::rename(json_tmp, item.json_path);
           if (with_rivet) fs::rename(yoda_tmp, item.yoda_path);
@@ -1987,7 +2002,7 @@ namespace Gambit
           manifest["files"][item.key] = stamp;
           atomic_write_json(manifest_path, manifest);
           fs::remove(item.job.yaml_file, remove_error);
-          if (export_csv) fs::remove(json_tmp.parent_path(), remove_error);
+          fs::remove(attempt, remove_error);
           if (screen_output)
           {
             std::cout << "Checkpoint "

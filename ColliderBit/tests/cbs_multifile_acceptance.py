@@ -284,21 +284,51 @@ def compare_predictions(left, right):
             close(value["loglike"], right["contur"]["pools"][pool]["loglike"], pool)
 
 
-def check_csv_recovery(executable, case, working, environment, checkpoint, result):
-    """Exercise recovery in the generated split case's private run directory."""
+def check_checkpoint_recovery(executable, case, working, environment, checkpoint, result):
+    """Exercise recovery in the generated split cases' private run directories."""
     def resume(expected=0):
         with (working / "CBS.log").open("a") as log:
             child = subprocess.run([str(executable), case["card"]], cwd=working,
                                    env=environment, stdout=log, stderr=subprocess.STDOUT)
         if child.returncode != expected:
-            raise AssertionError(f"CSV resume returned {child.returncode}, expected {expected}")
+            raise AssertionError(f"CBS resume returned {child.returncode}, expected {expected}")
 
     stamps = json.loads((checkpoint / "manifest.json").read_text())["files"]
     by_file = {s["path"]: s for s in stamps.values()}
     ordered = [by_file[f["file"]] for f in result["run"]["input_files"]]
-    if len(ordered) != 3 or not ordered[0].get("accepted_events"):
-        raise AssertionError("Expected three checkpointed CSV inputs")
+    if len(ordered) != 3:
+        raise AssertionError("Expected three checkpointed inputs")
     files = checkpoint / "files"
+    key = ordered[1]["key"]
+    marker = files / (key + ".stamp.json")
+    saved = {p: p.stat().st_mtime_ns for p in files.glob("*.stamp.json")}
+
+    if case["name"] in ("split_reordered", "joint_split"):
+        # Change one byte without changing the file size or invalidating the JSON.
+        extension = "yoda" if case["measurements"] else "json"
+        target = files / (key + "." + extension)
+        data = target.read_bytes()
+        recorded = ordered[1]["result_files"][extension]
+        if recorded["size_bytes"] != len(data) or not recorded["fnv1a64"]:
+            raise AssertionError(f"Missing or incorrect checkpoint metadata for {target}")
+        damaged = data[:-1] + (b" " if data.endswith(b"\n") else b"\n")
+        target.write_bytes(damaged)
+        # A previous attempt without CSV output may still own this path.
+        abandoned = checkpoint / "work" / (key + ".yaml")
+        with abandoned.open("xb") as stream:
+            stream.write(b"old attempt")
+        resume()
+        if abandoned.read_bytes() != b"old attempt":
+            raise AssertionError("CBS reused an interrupted child's work file")
+        abandoned.unlink()
+        if target.read_bytes() == damaged or not marker.exists():
+            raise AssertionError(f"CBS reused the damaged {extension} checkpoint")
+        if any(p.stat().st_mtime_ns != t for p, t in saved.items() if p != marker):
+            raise AssertionError("CBS reran an undamaged input")
+        return
+
+    if not ordered[0].get("accepted_events"):
+        raise AssertionError("Expected checkpointed CSV inputs")
     accepted = {}
     for analysis, values in result["analyses"].items():
         for label, sr in values["signal_regions"].items():
@@ -328,7 +358,6 @@ def check_csv_recovery(executable, case, working, environment, checkpoint, resul
                 raise AssertionError(f"CSV order, header or event rows changed in {path}")
 
     check_outputs()
-    saved = {p: p.stat().st_mtime_ns for p in files.glob("*.stamp.json")}
     final = next(iter(originals))
     final.write_bytes(originals[final][:-1])
     resume()
@@ -338,12 +367,10 @@ def check_csv_recovery(executable, case, working, environment, checkpoint, resul
 
     # Flip one digit without changing the size. Block the replacement stamp
     # after the child exits, then resume again with that commit marker absent.
-    key = ordered[1]["key"]
     part = files / (key + ".json." + final.name)
     data = bytearray(part.read_bytes())
     data[data.index(b"\n") + 1] ^= 1
     part.write_bytes(data)
-    marker = files / (key + ".stamp.json")
     blocker = files / (marker.name + ".tmp")
     blocker.mkdir()
     try:
@@ -387,8 +414,9 @@ def execute(directory, manifest, executable, measurements):
             try:
                 results[name] = json.loads(output.read_text())
                 check_oracle(results[name], card)
-                if name == "split" and card["settings"].get("drop_accepted_events_file"):
-                    check_csv_recovery(executable, case, working, environment, checkpoint, results[name])
+                if name in ("split_reordered", "joint_split") or (
+                        name == "split" and card["settings"].get("drop_accepted_events_file")):
+                    check_checkpoint_recovery(executable, case, working, environment, checkpoint, results[name])
                 base = "joint_whole" if name.startswith("joint_") else "whole"
                 # A different thread count can change stochastic detector decisions.
                 if threads == 1 and name not in ("whole", "joint_whole", "two_processes", "joint_two_processes"):
