@@ -194,7 +194,7 @@ namespace Gambit
       static std::map<str,bool> run_convergence_checks;
       static std::map<str,bool> show_event_progress;
       static std::map<str,str> event_progress_label;
-      static bool fixed_nEvents = true;
+      static std::map<str,bool> fixed_nEvents;
       if (first)
       {
         // Should we silence stdout during the loop?
@@ -222,8 +222,8 @@ namespace Gambit
             detectors[getDetector(analysis)].push_back(analysis);
           }
 
-          // Specify whether the number of MC events should be the same for each param point
-          fixed_nEvents = colOptions.hasKey("max_nEvents");
+          // Each collider selects either a fixed upper limit or a mean event count.
+          fixed_nEvents[collider] = colOptions.hasKey("max_nEvents");
 
           // Check that the nEvents options given make sense.
           if (  (colOptions.hasKey("mean_nEvents") and colOptions.hasKey("mean_relative_nEvents"))
@@ -242,7 +242,7 @@ namespace Gambit
           result.estimator                                                = colOptions.getValueOrDef<std::string>("MLE", "poisson_like_estimator"); 
 
           // Check that the nEvents options given make sense.
-          if (fixed_nEvents and (min_nEvents.at(collider) > max_nEvents.at(collider)) )
+          if (fixed_nEvents.at(collider) and min_nEvents.at(collider) > max_nEvents.at(collider))
           {
             ColliderBit_error().set_fatal(true); // This one must regarded fatal since there is something wrong in the user input
             ColliderBit_error().raise(LOCAL_INFO,"Option min_nEvents is greater than corresponding max_nEvents for collider "
@@ -294,7 +294,7 @@ namespace Gambit
           // In the case of using the UMVUE estimator, override some options
           if (result.estimator == "UMVUE")
           {
-            if (fixed_nEvents)
+            if (fixed_nEvents.at(collider))
             {
               ColliderBit_error().set_fatal(true); // This one must regarded fatal since there is something wrong in the user input
               ColliderBit_error().raise(LOCAL_INFO,"Options min_nEvents and max_nEvents should not be used for the UMVUE estimator for collider "
@@ -328,7 +328,8 @@ namespace Gambit
         // Update the collider
         result.set_current_collider(collider);
 
-        const int event_limit = fixed_nEvents ? max_nEvents.at(collider) : result.desired_nEvents.at(collider);
+        const bool use_fixed_limit = fixed_nEvents.at(collider);
+        const int event_limit = use_fixed_limit ? max_nEvents.at(collider) : result.desired_nEvents.at(collider);
         const int batch_size = stoppingres.at(collider);
         result.completed_event_ids[collider].clear();
         result.store_event_ids = false;
@@ -442,7 +443,7 @@ namespace Gambit
 
           // Don't bother with convergence stuff if we haven't passed the minimum number of events yet.
           // Only do this if we are using a fixed number of events.
-          if (run_convergence_checks.at(collider) and fixed_nEvents and result.current_event_count() >= min_nEvents.at(collider))
+          if (run_convergence_checks.at(collider) and use_fixed_limit and result.current_event_count() >= min_nEvents.at(collider))
           {
             result.convergence.begin_batch(analysis_threads);
             run_on_analysis_team([&]() { execute_parallel_iteration(COLLECT_CONVERGENCE_DATA); });
