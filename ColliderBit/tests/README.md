@@ -35,9 +35,12 @@ python3 ColliderBit/tests/cbs_multifile_acceptance.py \
 ```
 
 An existing directory is reused from its manifest; preparation never overwrites
-it. The runner launches CBS with one OpenMP thread, saves a separate `CBS.log` per
-case and writes `acceptance-results.json`. An expected invalid input must exit
-with status 1 and produce no JSON; crashes do not count as passing rejection.
+it. The runner saves a separate `CBS.log` per case and writes `acceptance-results.json`.
+Cases use one OpenMP thread except `split_parallel`, which requests four threads
+with `OMP_THREAD_LIMIT=2` and five events per batch. It checks physical and logical
+event coverage and reconstructs each SR from its own accepted IDs, since a change
+of thread count can change stochastic detector decisions. An expected invalid
+input must exit with status 1 and produce no JSON. A crash fails the check.
 The runner never builds anything. Only use `--run` with the rebuilt binary.
 
 For positive cases the oracle reads the generated weights independently,
@@ -108,6 +111,10 @@ explicitly lists the following outstanding runtime evidence:
 - **V13**: run `yaml_files/CBS_SUSYRun2_HepMC.yaml` on all 30,000 events. Preserve
   the full JSON and logs, verify all 38 searches and actual Rivet list, and compare
   results/normalisation with the independent references.
+
+`event_scheduling.cpp` is a maintainer-run OpenMP check for `MCLoopInfo`. It covers
+batch limits, concurrent EOF reports, cancellation, no progress, and count and ID
+consistency when event recording is enabled or disabled.
 
 `weighted_event_counter.cpp` is a separate maintainer-run C++ unit check for
 `EventCounter` reset/merge, Poisson sum(w²), systematic separation and

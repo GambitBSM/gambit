@@ -83,8 +83,8 @@ namespace Gambit
         bucky.smearTaus           = &ATLAS::smearTaus;
         bucky.smearJets           = &ATLAS::smearJets;
         bucky.jetcollections_no_smear = get_vr_jetcollections_no_smear(*runOptions, (*Dep::RunMC).current_collider());
-        result = &bucky;
       }
+      result = &bucky;
     }
 
     /// Retrieve a BuckFast sim of CMS
@@ -99,8 +99,8 @@ namespace Gambit
         bucky.smearTaus           = &CMS::smearTaus;
         bucky.smearJets           = &CMS::smearJets;
         bucky.jetcollections_no_smear = get_vr_jetcollections_no_smear(*runOptions, (*Dep::RunMC).current_collider());
-        result = &bucky;
       }
+      result = &bucky;
     }
 
     /// Retrieve an Identity BuckFast sim (no sim)

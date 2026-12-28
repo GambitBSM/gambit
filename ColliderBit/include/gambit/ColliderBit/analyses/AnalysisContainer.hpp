@@ -71,19 +71,6 @@ namespace Gambit
         /// String identifying the currently active collider
         str current_collider;
 
-        /// Has this instance been registered in the instances_map?
-        bool is_registered;
-
-        /// OpenMP info
-        int n_threads;
-
-        /// Key for the instances_map
-        str base_key;
-
-        /// A map with pointers to all instances of this class. The key is the OMP thread number.
-        /// (There should only be one instance of this class per OMP thread.)
-        static std::map<str,std::map<int,AnalysisContainer*> > instances_map;
-
       public:
 
         /// Constructor
@@ -91,9 +78,6 @@ namespace Gambit
 
         /// Destructor
         ~AnalysisContainer();
-
-        /// Add container to instances map
-        void register_thread(str);
 
         /// Delete and clear the analyses contained within this instance.
         void clear();
@@ -137,15 +121,8 @@ namespace Gambit
         /// Pass event through all analysis for the current collider
         void analyze(const HEPUtils::Event&) const;
 
-        /// Collect signal predictions from other threads and add to this one,
-        /// for specific analysis
-        void collect_and_add_signal(str, str);
-        /// Collect signal predictions from other threads and add to this one,
-        /// for all analyses for given collider
-        void collect_and_add_signal(str);
-        /// Collect signal predictions from other threads and add to this one,
-        /// for all analyses for the current collider
-        void collect_and_add_signal();
+        /// Merge only the workers which initialised this collider and detector.
+        void collect_and_add_signal(const std::vector<AnalysisContainer*>& workers);
 
         /// Scale results for specific analysis
         void scale(str, str, double);

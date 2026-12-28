@@ -45,6 +45,7 @@
 #endif
 
 #include <cmath>
+#include <exception>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -184,10 +185,7 @@ namespace Gambit
 
           if (*Loop::iteration == COLLIDER_INIT)
           {
-            // Wipe out all analysisHandlers (will be reinitialised in COLLIDER_INIT_OMP)
             anahandlers.clear();
-            anahandlers.resize(omp_get_max_threads());
-            events_analysed_perthread.assign(anahandlers.size(), 0);
             Dep::RunMC->rivet_analyses.clear();
 
             // Remainder of Loop iteration is to get analysis list.
@@ -226,8 +224,14 @@ namespace Gambit
                 }
               }
             }
-            // Allocate by OpenMP thread ID, including threads which may be idle
-            // during initialisation. Team sizes may change between regions.
+          }
+
+          // Construct the handlers serially, once the actual team size is known.
+          // No worker uses its handler until the event region.
+          if (*Loop::iteration == COLLIDER_INIT_OMP && omp_get_thread_num() == 0)
+          {
+            anahandlers.resize(omp_get_num_threads());
+            events_analysed_perthread.assign(anahandlers.size(), 0);
             for (auto& handler : anahandlers)
             {
               handler = std::make_unique<AnalysisHandler>();
@@ -235,49 +239,37 @@ namespace Gambit
                 if (name != "13TeV" && name != "8TeV" && name != "7TeV") handler->addAnalysis(name);
               handler->removeAnalyses(excluded_analyses);
             }
-          }
 
-
-          if (*Loop::iteration == COLLIDER_INIT_OMP){
-
-            #pragma omp critical
+            // Write the list of loaded analyses once per collider.
+            const static bool output_used_analyses = runOptions->getValueOrDef<bool>(false, "drop_used_analyses");
+            if (output_used_analyses)
             {
-              //Write the utilised analyses to a file in yaml-like format
-              //This will list only the analyses that RIVET has succesfully loaded.
-              //Only do this the first time contur is run.
-              if (omp_get_thread_num() == 0){
-                const static bool output_used_analyses = runOptions->getValueOrDef<bool>(false, "drop_used_analyses");
-                if (output_used_analyses)
+              static bool analysis_file_opened = false;
+              static std::map<std::string, bool> analyses_written_to_file_per_collider;
+              if (analyses_written_to_file_per_collider.count(Dep::RunMC->current_collider()) == 0)
+              {
+                std::ofstream analyses_output_file;
+                //TODO please feel free to change name/put in more appropriate location.
+                str filename = "/GAMBIT_rivet_analyses.log";
+                if (!analysis_file_opened)
                 {
-                  static bool analysis_file_opened = false;
-                  static std::map<std::string, bool> analyses_written_to_file_per_collider;
-                  if (analyses_written_to_file_per_collider.count(Dep::RunMC->current_collider()) == 0)
-                  {
-                    std::ofstream analyses_output_file;
-                    //TODO please feel free to change name/put in more appropriate location.
-                    str filename = "/GAMBIT_rivet_analyses.log";
-                    if (!analysis_file_opened)
-                    {
-                      analyses_output_file.open(GAMBIT_DIR+std::string(filename));
-                      analysis_file_opened = true;
-                    }
-                    else
-                    {
-                      analyses_output_file.open(GAMBIT_DIR+std::string(filename),std::ios_base::app);
-                      analyses_output_file << "\n";
-                    }
-                    analyses_output_file << Dep::RunMC->current_collider() << ":\n";
-                    analyses_output_file << "  analyses:";
-
-                    // TODO: fix.
-                    for (std::string an_analysis_string : anahandlers[0]->analysisNames())
-                    {
-                      analyses_output_file << "\n   - " << an_analysis_string;
-                    }
-                    analyses_output_file.close();
-                    analyses_written_to_file_per_collider[Dep::RunMC->current_collider()] = true;
-                  }
+                  analyses_output_file.open(GAMBIT_DIR+std::string(filename));
+                  analysis_file_opened = true;
                 }
+                else
+                {
+                  analyses_output_file.open(GAMBIT_DIR+std::string(filename),std::ios_base::app);
+                  analyses_output_file << "\n";
+                }
+                analyses_output_file << Dep::RunMC->current_collider() << ":\n";
+                analyses_output_file << "  analyses:";
+                // TODO: fix.
+                for (std::string an_analysis_string : anahandlers[0]->analysisNames())
+                {
+                  analyses_output_file << "\n   - " << an_analysis_string;
+                }
+                analyses_output_file.close();
+                analyses_written_to_file_per_collider[Dep::RunMC->current_collider()] = true;
               }
             }
           }
@@ -376,23 +368,24 @@ namespace Gambit
           // Get the HepMC event
           HepMC3::GenEvent ge = *Dep::HardScatteringEvent;
           auto& events_analysed = events_analysed_perthread.at(omp_get_thread_num());
-          std::string rivet_error;
+          std::exception_ptr rivet_error;
           try {
             // Rivet's first-event plugin initialisation is serialised. Catch
             // inside the critical region: exceptions must not cross it.
             if (events_analysed < 1){
               #pragma omp critical
               {
-                try { anahandlers[omp_get_thread_num()]->analyze(ge); }
-                catch (const std::exception& error) { rivet_error = error.what(); }
-                catch (int code) { rivet_error = "Rivet integer exception " + std::to_string(code); }
-                catch (...) { rivet_error = "Rivet unknown non-standard exception during first-event initialization"; }
+                try
+                {
+                  auto& handler = anahandlers[omp_get_thread_num()];
+                  handler->analyze(ge);
+                  if (runOptions->hasKey("cbs_cross_section_pb"))
+                    handler->setCrossSection(runOptions->getValue<double>("cbs_cross_section_pb"),
+                                             runOptions->getValue<double>("cbs_cross_section_uncert_pb"), true);
+                }
+                catch (...) { rivet_error = std::current_exception(); }
               }
-              if (!rivet_error.empty()) throw std::runtime_error(rivet_error);
-              if (runOptions->hasKey("cbs_cross_section_pb"))
-                anahandlers[omp_get_thread_num()]->setCrossSection(
-                  runOptions->getValue<double>("cbs_cross_section_pb"),
-                  runOptions->getValue<double>("cbs_cross_section_uncert_pb"), true);
+              if (rivet_error) std::rethrow_exception(rivet_error);
             }
             else {
               anahandlers[omp_get_thread_num()]->analyze(ge);
@@ -401,6 +394,7 @@ namespace Gambit
           }
           catch(const std::exception &e)
           {
+            Dep::RunMC->cancel_event_batch();
             piped_errors.request(LOCAL_INFO, e.what());
             Loop::halt();
           }

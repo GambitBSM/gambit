@@ -61,7 +61,7 @@ namespace Gambit
     {
       if (RunMC.analyses.empty() or iteration == BASE_INIT) return;
 
-      if (iteration == COLLIDER_INIT)
+      if (iteration == COLLIDER_INIT || iteration == COLLIDER_INIT_OMP)
       {
         result.set_current_collider(RunMC.current_collider());
       }
@@ -70,12 +70,6 @@ namespace Gambit
 
       if (iteration == COLLIDER_INIT_OMP)
       {
-        // Register analysis container
-        result.register_thread(detname+"AnalysisContainer");
-
-        // Set current collider
-        result.set_current_collider(RunMC.current_collider());
-
         // Initialize analysis container or reset all the contained analyses
         if (!result.has_analyses())
         {
@@ -95,6 +89,7 @@ namespace Gambit
           analysis.second->set_detector_name(detname);
         }
         result.set_store_accepted_event_IDs(store_accepted_ids);
+        RunMC.analysis_workers.at(detname).at(omp_get_thread_num()) = &result;
         if (store_accepted_ids)
         {
           #pragma omp critical
@@ -104,7 +99,7 @@ namespace Gambit
 
       if (iteration == END_SUBPROCESS && omp_get_thread_num() == 0)
       {
-        result.collect_and_add_signal();
+        result.collect_and_add_signal(RunMC.analysis_workers.at(detname));
         int ntot = RunMC.current_event_count();
         double xs = TotalCrossSection.xsec();
         double xs_per_event = 0;

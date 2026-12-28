@@ -121,7 +121,8 @@ def prepare(directory, source, count, template):
     wrong_run = write_events(directory / "changed_run.hepmc.gz", changed)
     cases = []
 
-    def add(name, files, success=True, measurements=False, legacy=False, processes=None):
+    def add(name, files, success=True, measurements=False, legacy=False, processes=None,
+            batch_size=None, threads=1):
         card = copy.deepcopy(template)
         if not measurements:
             card.pop("rivet-settings", None); card.pop("contur-settings", None)
@@ -134,6 +135,8 @@ def prepare(directory, source, count, template):
         settings.update(nominal_weight_name="Weight", trace_input_events=True,
                         seed=12345, screen_output=False, hepmc_progress=False,
                         output=str(directory / (name + ".json")))
+        if batch_size is not None:
+            settings["events_between_convergence_checks"] = batch_size
         if legacy:
             settings.update(event_file=files[0], cross_section_pb=5., cross_section_uncert_pb=0.)
         else:
@@ -141,9 +144,11 @@ def prepare(directory, source, count, template):
                                                        cross_section_uncert_pb=0., files=files)]
         card_path = directory / (name + ".yaml")
         card_path.write_text(yaml.safe_dump(card, sort_keys=False))
-        cases.append(dict(name=name, card=str(card_path), success=success, measurements=measurements))
+        cases.append(dict(name=name, card=str(card_path), success=success,
+                          measurements=measurements, threads=threads))
 
     add("whole", [whole]); add("split", split); add("plain", [plain])
+    add("split_parallel", split, batch_size=5, threads=4)
     add("reordered", [reordered]); add("split_reordered", [split[0], reordered_part, split[2]])
     add("scaled", [scaled]); add("legacy", [whole], legacy=True)
     add("two_processes", halves, processes=[dict(name="a", cross_section_pb=2., files=halves[:1]),
@@ -206,8 +211,13 @@ def close(a, b, message):
 def check_oracle(result, card):
     inputs = {f["file"]: f for f in result["run"]["input_files"]}
     sources = result["run"]["event_sources"]
-    if len(sources) != result["run"]["n_events"] or len({(s['file'], s['file_event_index']) for s in sources}) != len(sources):
+    expected = {(filename, i) for filename, file in inputs.items() for i in range(1, file["n_events"] + 1)}
+    observed = {(s["file"], s["file_event_index"]) for s in sources}
+    if len(sources) != result["run"]["n_events"] or len(sources) != len(expected) or observed != expected:
         raise AssertionError("Missing or duplicate physical events")
+    # The read lock and the iteration lock need not be acquired in the same order.
+    if sorted(s["iteration"] for s in sources) != list(range(1, len(sources) + 1)):
+        raise AssertionError("Missing or duplicate logical event IDs")
     if any(s["original_event_number"] != 7 for s in sources):
         raise AssertionError("Original generator event numbers were not retained")
     logical_weights = {}
@@ -284,7 +294,11 @@ def execute(directory, manifest, executable, measurements):
         checkpoint = output.with_suffix(".cbs")
         if checkpoint.exists():
             shutil.rmtree(checkpoint)
-        environment = dict(os.environ, OMP_NUM_THREADS="1", OMP_DYNAMIC="FALSE")
+        threads = case.get("threads", 1)
+        environment = dict(os.environ, OMP_NUM_THREADS=str(threads), OMP_DYNAMIC="FALSE")
+        if threads > 1:
+            # Exercise a smaller actual team than omp_get_max_threads().
+            environment["OMP_THREAD_LIMIT"] = "2"
         with (working / "CBS.log").open("w") as log:
             completed = subprocess.run([str(executable), case["card"]], cwd=working,
                                        env=environment, stdout=log, stderr=subprocess.STDOUT)
@@ -297,7 +311,8 @@ def execute(directory, manifest, executable, measurements):
                 results[name] = json.loads(output.read_text())
                 check_oracle(results[name], card)
                 base = "joint_whole" if name.startswith("joint_") else "whole"
-                if name not in ("whole", "joint_whole", "two_processes", "joint_two_processes"):
+                # A different thread count can change stochastic detector decisions.
+                if threads == 1 and name not in ("whole", "joint_whole", "two_processes", "joint_two_processes"):
                     compare_predictions(results[base], results[name])
             except (AssertionError, KeyError, ValueError, OSError) as exc:
                 passed = False; error = str(exc)

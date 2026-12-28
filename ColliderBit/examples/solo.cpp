@@ -1014,6 +1014,7 @@ int main(int argc, char* argv[])
       default_event_progress_label, "event_progress_label");
     operateLHCLoop.setOption<YAML::Node>(collider.name, CBS);
     operateLHCLoop.setOption<bool>("silenceLoop", not debug);
+    operateLHCLoop.setOption<bool>("require_complete_input", true);
     operateLHCLoop.setOption<std::vector<std::string>>("use_colliders", {collider.name});
 
     // Pass the event filename and the jet pt cutoff to the HepMC reader/HEPUtils converter function
@@ -1226,19 +1227,8 @@ int main(int argc, char* argv[])
     // Run the detector sim and selected analyses on all the events read in.
     InitialTotalCrossSection_CBS.reset_and_calculate();
     operateLHCLoop.reset_and_calculate();
-    CollectAnalyses.reset_and_calculate();
-    if (drop_accepted_events_file)
-      ColliderBit::export_accepted_events(CollectAnalyses(0), operateLHCLoop(0).completed_event_ids);
-    calcLogLikes->reset_and_calculate();
-    get_LHC_LogLike_per_analysis.reset_and_calculate();
-    calc_combined_LHC_LogLike.reset_and_calculate();
-    if (withContur)
-    {
-      Contur_LHC_measurements_LogLike.reset_and_calculate();
-      Contur_LHC_measurements_LogLike_perPool.reset_and_calculate();
-      Contur_LHC_measurements_histotags_perPool.reset_and_calculate();
-    }
 
+    // Validate the complete input before exporting event records or evaluating likelihoods.
     const int n_events = operateLHCLoop(0).event_count.at(collider.name);
     if (n_events != expected_events)
       throw std::runtime_error("CBS did not complete every validated input event; no partial result is written.");
@@ -1253,6 +1243,20 @@ int main(int argc, char* argv[])
           || std::abs(observed.sum_weights2 - expected.sum_weights2) > 1e-10 * expected.sum_weights2)
         throw std::runtime_error("HepMC input changed after validation: " + file);
     }
+
+    CollectAnalyses.reset_and_calculate();
+    if (drop_accepted_events_file)
+      ColliderBit::export_accepted_events(CollectAnalyses(0), operateLHCLoop(0).completed_event_ids);
+    calcLogLikes->reset_and_calculate();
+    get_LHC_LogLike_per_analysis.reset_and_calculate();
+    calc_combined_LHC_LogLike.reset_and_calculate();
+    if (withContur)
+    {
+      Contur_LHC_measurements_LogLike.reset_and_calculate();
+      Contur_LHC_measurements_LogLike_perPool.reset_and_calculate();
+      Contur_LHC_measurements_histotags_perPool.reset_and_calculate();
+    }
+
     const double loglike = calc_combined_LHC_LogLike(0);
 
     std::map<std::string, double> contur_pool_loglikes;

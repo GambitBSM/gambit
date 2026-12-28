@@ -52,7 +52,7 @@ class MaterialsTests(unittest.TestCase):
                 with gzip.open(self.directory / "suite" / (name + ".hepmc.gz"), "rt") as stream:
                     stream.read()
         self.assertNotIn(acceptance.FOOTER, (self.directory / "suite/incomplete.hepmc").read_text())
-        self.assertEqual(len(self.manifest["cases"]), 26)
+        self.assertEqual(len(self.manifest["cases"]), 27)
 
     def oracle_fixture(self):
         case = next(c for c in self.manifest["cases"] if c["name"] == "whole")
@@ -86,6 +86,21 @@ class MaterialsTests(unittest.TestCase):
         with self.assertRaises(AssertionError): acceptance.check_oracle(broken, card)
         broken = copy.deepcopy(result); broken["run"]["event_sources"].pop()
         with self.assertRaises(AssertionError): acceptance.check_oracle(broken, card)
+
+    def test_parallel_source_coverage_is_independent_of_read_order(self):
+        case = next(c for c in self.manifest["cases"] if c["name"] == "split_parallel")
+        card = acceptance.yaml.safe_load(Path(case["card"]).read_text())
+        self.assertEqual(case["threads"], 4)
+        self.assertEqual(card["settings"]["events_between_convergence_checks"], 5)
+        result, card = self.oracle_fixture()
+        result["run"]["event_sources"].reverse()
+        acceptance.check_oracle(result, card)
+        for field in ("iteration", "file_event_index"):
+            for invalid in (0, 1, 13):
+                broken = copy.deepcopy(result)
+                broken["run"]["event_sources"][0][field] = invalid
+                with self.subTest(field=field, invalid=invalid), self.assertRaises(AssertionError):
+                    acceptance.check_oracle(broken, card)
 
     def test_preparation_never_overwrites_an_existing_suite(self):
         with self.assertRaises(FileExistsError):

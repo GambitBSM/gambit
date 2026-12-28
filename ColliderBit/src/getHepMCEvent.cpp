@@ -54,6 +54,7 @@
 #include "HepMC3/GenCrossSection.h"
 
 #include <cmath>
+#include <exception>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -216,9 +217,12 @@ namespace Gambit
       static std::size_t file_index;
       static long long file_events;
       static std::shared_ptr<HepMC3::GenRunInfo> logical_run;
-      const bool normalised = input_options && input_options->hasKey("cbs_inputs");
+      static bool normalised;
+      static bool stream_stopped;
       if (iteration == BASE_INIT)
       {
+        normalised = input_options && input_options->hasKey("cbs_inputs");
+        stream_stopped = false;
         file_index = 0;
         file_events = 0;
         RunMC.input_file_statistics.clear();
@@ -232,12 +236,13 @@ namespace Gambit
       if (iteration < 0) return;
 
       bool event_retrieved = false;
-      std::string input_error;
+      std::exception_ptr input_error;
       #pragma omp critical (reading_HepMCEvent)
       {
         try
         {
-          while (true)
+          // A worker already waiting here must not reuse a failed reader.
+          while (!stream_stopped)
           {
             result.clear();
             event_retrieved = reader->read_event(result) && !result.particles().empty();
@@ -247,10 +252,22 @@ namespace Gambit
             if (file_events != expected)
               throw std::runtime_error("HepMC input changed or failed during analysis: "
                                        + files[file_index]["file"].as<str>());
-            if (++file_index == files.size())
+            if (file_index + 1 >= files.size())
               throw std::runtime_error("Unexpected end of normalised HepMC input stream.");
+            ++file_index;
             file_events = 0;
             reader = make_hepmc_reader(files[file_index]["file"].as<str>());
+          }
+          if (!event_retrieved)
+          {
+            stream_stopped = true;
+            RunMC.report_end_of_event_file(iteration);
+          }
+          if (event_retrieved && input_options)
+          {
+            if (input_options->getValueOrDef<bool>(false, "cbs_normalize_hepmc_units"))
+              result.set_units(HepMC3::Units::GEV, HepMC3::Units::MM);
+            validate_cbs_event(result, *input_options);
           }
           if (event_retrieved && normalised)
           {
@@ -278,19 +295,16 @@ namespace Gambit
             result.set_cross_section(cross_section);
           }
         }
-        catch (const std::exception& error) { input_error = error.what(); }
+        catch (...)
+        {
+          stream_stopped = true;
+          RunMC.cancel_event_batch();
+          input_error = std::current_exception();
+        }
       }
-      if (!input_error.empty())
-      {
-        piped_errors.request(LOCAL_INFO, input_error);
-        halt();
-        return;
-      }
-      if (!event_retrieved)
-      {
-        RunMC.report_end_of_event_file(iteration);
-        halt();
-      }
+      // Rethrow on the same worker, outside the OpenMP critical region.
+      if (input_error) std::rethrow_exception(input_error);
+      if (!event_retrieved) halt();
 
    }
     /// A nested function that reads in HepMC event files
@@ -303,23 +317,6 @@ namespace Gambit
 
       // Get the HepMC event
       readHepMCEvent(result, HepMC_filename, *Dep::RunMC, *Loop::iteration, Loop::halt, &*runOptions);
-
-      // CBS uses Rivet's run-boundary convention: normalise the first event
-      // and validate every physical event against its run conditions.
-      if (*Loop::iteration >= 0)
-      {
-        if (runOptions->getValueOrDef<bool>(false, "cbs_normalize_hepmc_units"))
-        {
-          result.set_units(HepMC3::Units::GEV, HepMC3::Units::MM);
-        }
-        try { validate_cbs_event(result, *runOptions); }
-        catch (const std::exception& error)
-        {
-          piped_errors.request(LOCAL_INFO, error.what());
-          Loop::halt();
-        }
-      }
-
     }
 
     /// A nested function that reads in HepMC event files and converts them to HEPUtils::Event format

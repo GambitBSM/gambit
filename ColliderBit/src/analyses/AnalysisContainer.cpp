@@ -284,14 +284,8 @@ namespace Gambit
       return "";
     }
 
-    /// A map with pointers to all instances of this class. The key is the thread number.
-    std::map<str,std::map<int,AnalysisContainer*> > AnalysisContainer::instances_map;
-
     /// Constructor
-    AnalysisContainer::AnalysisContainer() : current_collider(""),
-                                             is_registered(false),
-                                             n_threads(omp_get_max_threads()),
-                                             base_key("")
+    AnalysisContainer::AnalysisContainer() : current_collider("")
     {
       #ifdef ANALYSISCONTAINER_DEBUG
         std::cout << "DEBUG: thread " << omp_get_thread_num() << ": AnalysisContainer::ctor: created at " << this << std::endl;
@@ -303,40 +297,6 @@ namespace Gambit
     AnalysisContainer::~AnalysisContainer()
     {
       clear();
-    }
-
-
-    /// Add container to instances map
-    void AnalysisContainer::register_thread(str base_key_in)
-    {
-      base_key = base_key_in;
-
-      #pragma omp critical
-      {
-        if (instances_map.count(base_key) == 0 || instances_map[base_key].count(omp_get_thread_num()) == 0)
-        {
-          // Add this instance to the instances map
-          instances_map[base_key][omp_get_thread_num()] = this;
-          is_registered = true;
-
-          #ifdef ANALYSISCONTAINER_DEBUG
-            std::cout << "DEBUG: thread " << omp_get_thread_num() << ": AnalysisContainer::register_thread: added " << this << " to instances_map with key " << base_key << "-" << omp_get_thread_num() << std::endl;
-          #endif
-        }
-        else
-        {
-          if (not is_registered)
-          {
-            utils_error().raise(LOCAL_INFO, "There is already an entry with this key in instances_map, but it's not this one! Something has gone wrong...");
-          }
-          else
-          {
-            #ifdef ANALYSISCONTAINER_DEBUG
-              std::cout << "DEBUG: thread " << omp_get_thread_num() << ": AnalysisContainer::register_thread: this instance is already in instances_map" << std::endl;
-            #endif
-          }
-        }
-      }
     }
 
 
@@ -491,34 +451,22 @@ namespace Gambit
     }
 
 
-    /// Collect signal predictions from other threads and add to this one,
-    /// for specific analysis. Note: Analysis::add will not add analyses to themselves.
-    void AnalysisContainer::collect_and_add_signal(str collider_name, str analysis_name)
+    /// Merge in thread order, including workers which did not receive an event.
+    void AnalysisContainer::collect_and_add_signal(const std::vector<AnalysisContainer*>& workers)
     {
-      for (auto& thread_container_pair : instances_map.at(base_key))
+      if (workers.empty() || workers.front() != this)
+        throw std::runtime_error("Invalid primary analysis worker for " + current_collider);
+      for (const auto* worker : workers)
       {
-        AnalysisContainer* other_container = thread_container_pair.second;
-        Analysis* other_analysis = other_container->analyses_map.at(collider_name).at(analysis_name);
-        analyses_map.at(collider_name).at(analysis_name)->add(other_analysis);      
+        if (!worker || worker->current_collider != current_collider)
+          throw std::runtime_error("Missing or stale analysis worker for " + current_collider);
       }
-    }
 
-    /// Collect signal predictions from other threads and add to this one,
-    /// for all analyses for given collider
-    void AnalysisContainer::collect_and_add_signal(str collider_name)
-    {
-      for (auto& analysis_pointer_pair : analyses_map[collider_name])
+      for (const auto& analysis : analyses_map.at(current_collider))
       {
-        str analysis_name = analysis_pointer_pair.first;
-        collect_and_add_signal(collider_name, analysis_name);
+        for (const auto* worker : workers)
+          analysis.second->add(worker->analyses_map.at(current_collider).at(analysis.first));
       }
-    }
-
-    /// Collect signal predictions from other threads and add to this one,
-    /// for all analyses for the current collider
-    void AnalysisContainer::collect_and_add_signal()
-    {
-      collect_and_add_signal(current_collider);
     }
 
     /// Scale results for specific analysis

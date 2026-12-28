@@ -31,6 +31,8 @@ namespace Gambit
   namespace ColliderBit
   {
 
+    class AnalysisContainer;
+
     /// @brief Container for event loop status data and settings
     struct MCLoopInfo
     {
@@ -39,13 +41,13 @@ namespace Gambit
       bool event_gen_BYPASS = false;
 
       /// Event generation has started
-      bool event_generation_began;
+      bool event_generation_began = false;
 
       /// Maximum allowed number of failed events has been reached
-      mutable bool exceeded_maxFailedEvents;
+      mutable bool exceeded_maxFailedEvents = false;
 
-      /// Maximum allowed number of failed events has been reached and MC loop terminated
-      mutable bool end_of_event_file;
+      /// End of the input stream was reported by a reader.
+      mutable bool end_of_event_file = false;
 
       /// The names of all colliders
       std::vector<str> collider_names;
@@ -61,7 +63,10 @@ namespace Gambit
 
       /// Iteration IDs for events that completed the nested loop, per collider.
       std::map<str,std::vector<unsigned int>> completed_event_ids;
-      mutable std::set<unsigned int> rejected_event_ids;
+      mutable bool batch_cancelled = false;
+
+      /// Non-owning slots for this collider, indexed by detector and active worker.
+      mutable std::map<str, std::vector<AnalysisContainer*>> analysis_workers;
       mutable bool store_event_ids = false;
 
       struct InputFileStatistics
@@ -147,16 +152,28 @@ namespace Gambit
       /// Query whether any analyses exist for a given detector for the current collider
       bool current_analyses_exist_for(const str&) const;
 
-      /// Set exceeded_maxFailedEvents = true and decrement event counter by 1
+      /// The loop manager opens a batch and commits its count after the team joins.
+      void begin_event_batch(int requested);
+      bool finish_event_batch(bool loop_done, bool require_complete_input);
+
+      /// Workers reserve one ID at a time, returning zero when stopped.
+      int claim_event();
+      void cancel_event_batch() const;
       void report_exceeded_maxFailedEvents(int iteration) const;
-
-      /// Set end_of_event_file = true and decrement event counter by 1
       void report_end_of_event_file(int iteration) const;
+      void reject_event(int iteration) const;
 
-      /// Reset flags
+      /// Reset per-collider worker and scheduling state
       void reset_flags();
 
       private:
+
+        // Attempts have unique IDs, including rejected events. Only rejections
+        // need storage when accepted-event recording is disabled.
+        int batch_start = 0;
+        int last_claimed = 0;
+        int batch_limit = 0;
+        mutable std::set<int> rejected_event_ids;
 
         /// The name of the current collider
         str _current_collider;

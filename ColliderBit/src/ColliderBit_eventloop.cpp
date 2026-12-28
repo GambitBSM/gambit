@@ -46,6 +46,9 @@
 #include "gambit/ColliderBit/PoissonCalculators.hpp"
 #include "gambit/ColliderBit/analyses/Analysis.hpp"
 
+#include <algorithm>
+#include <atomic>
+#include <stdexcept>
 #include <unistd.h>
 
 // #define COLLIDERBIT_DEBUG
@@ -102,6 +105,14 @@ namespace Gambit
     }
 
 
+    // A new thread can reuse an old system thread ID, but has new thread-local detectors.
+    static std::size_t analysis_worker_id()
+    {
+      static std::atomic<std::size_t> next_id{0};
+      static thread_local const std::size_t id = next_id.fetch_add(1, std::memory_order_relaxed);
+      return id;
+    }
+
     /// LHC Loop Manager
     void operateLHCLoop(MCLoopInfo& result)
     {
@@ -114,18 +125,24 @@ namespace Gambit
       struct LoopCleanup
       {
         std::streambuf* saved_cout;
+        MCLoopInfo& loop;
         ~LoopCleanup()
         {
+          loop.analysis_workers.clear();
           clear_rivet_measurements();
           std::cout.rdbuf(saved_cout);
         }
-      } cleanup{coutbuf};
+      } cleanup{coutbuf, result};
+
+      // CBS has already counted the input. A consumed event cannot be replaced.
+      const bool require_complete_input = runOptions->getValueOrDef<bool>(false, "require_complete_input");
 
       // An exception must be handled by the worker which threw it before the
       // OpenMP region ends. Deliver diagnostics via the existing main-thread
       // error pipe, rather than allowing OpenMP to call std::terminate.
       const auto request_iteration_error = [&](int iteration, const str& message)
       {
+        result.cancel_event_batch();
         piped_errors.request(LOCAL_INFO, "ColliderBit collider '" + result.current_collider()
           + "', iteration " + std::to_string(iteration) + ", thread "
           + std::to_string(omp_get_thread_num()) + ": " + message);
@@ -133,9 +150,26 @@ namespace Gambit
       const auto execute_parallel_iteration = [&](int iteration)
       {
         try { Loop::executeIteration(iteration); }
+        catch (const std::domain_error& error)
+        {
+          if (iteration > 0 && !require_complete_input) result.reject_event(iteration);
+          else request_iteration_error(iteration, error.what());
+        }
         catch (const std::exception& error) { request_iteration_error(iteration, error.what()); }
         catch (int code) { request_iteration_error(iteration, "integer exception " + std::to_string(code)); }
         catch (...) { request_iteration_error(iteration, "unknown non-standard exception"); }
+      };
+
+      // Inspect the pipes only after the team joins. Even a non-fatal error
+      // policy cannot make an incomplete pre-counted input publishable.
+      const auto check_iteration_status = [&]()
+      {
+        const bool failed = piped_errors.inquire();
+        piped_warnings.check(ColliderBit_warning());
+        piped_errors.check(ColliderBit_error());
+        piped_invalid_point.check();
+        if (result.batch_cancelled || (failed && require_complete_input))
+          throw std::runtime_error("Incomplete event processing for " + result.current_collider());
       };
 
       #ifdef COLLIDERBIT_DEBUG
@@ -174,9 +208,10 @@ namespace Gambit
 
           result.analyses[collider]                                       = colOptions.getValueOrDef<std::vector<str>>(std::vector<str>(), "analyses");
           // Check that the analyses all correspond to actual ColliderBit analyses, and sort them into separate maps for each detector.
-          for (str& analysis : result.analyses.at(collider))
+          auto& detectors = result.detector_analyses[collider];
+          for (const str& analysis : result.analyses.at(collider))
           {
-            result.detector_analyses[collider][getDetector(analysis)].push_back(analysis);
+            detectors[getDetector(analysis)].push_back(analysis);
           }
 
           // Specify whether the number of MC events should be the same for each param point
@@ -258,8 +293,8 @@ namespace Gambit
                                                    +collider+". Please correct your YAML file.");
             }
 
-            // Avoid convergence checks by setting the number of events higher than are actually generated
-            stoppingres[collider] = result.desired_nEvents[collider]*2;
+            // Process the whole sample in one batch without overflowing the iteration range.
+            stoppingres[collider] = result.desired_nEvents[collider];
           }
         }
         first = false;
@@ -279,19 +314,16 @@ namespace Gambit
         const bool progress_is_interactive = use_live_progress && ::isatty(STDOUT_FILENO);
         bool progress_line_active = false;
 
-        // Reset the event_generation_began and exceeded_maxFailedEvents flags
+        // Discard worker registrations and stop flags from the previous collider.
         result.reset_flags();
 
         // Update the collider
         result.set_current_collider(collider);
 
-        // Keep iteration IDs monotonic even when failed events reduce ntot.
-        int next_event_id = 0;
+        const int event_limit = fixed_nEvents ? max_nEvents.at(collider) : result.desired_nEvents.at(collider);
+        const int batch_size = stoppingres.at(collider);
         result.completed_event_ids[collider].clear();
-        result.rejected_event_ids.clear();
         result.store_event_ids = false;
-        std::vector<unsigned int>& completed_ids = result.completed_event_ids.at(collider);
-        // Initialise the count of the number of generated events.
         result.current_event_count() = 0;
 
         #ifdef COLLIDERBIT_DEBUG
@@ -306,147 +338,67 @@ namespace Gambit
           cout << DEBUG_PREFIX << "operateLHCLoop: Will execute COLLIDER_INIT" << endl;
         #endif
         Loop::executeIteration(COLLIDER_INIT);
-        // Any problem during COLLIDER_INIT step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
+        check_iteration_status();
 
-        // Do the OMP parallelized part of the collider initialization
-        #ifdef COLLIDERBIT_DEBUG
-          cout << DEBUG_PREFIX << "operateLHCLoop: Will execute COLLIDER_INIT_OMP" << endl;
-        #endif
+        // Allocate slots before the parallel region. Only the actual team is
+        // registered, including workers which will receive no events.
+        const int capacity = omp_get_max_threads();
+        std::vector<std::size_t> worker_ids(capacity);
+        for (const auto& detector : result.detector_analyses.at(collider))
+          result.analysis_workers[detector.first].resize(capacity, nullptr);
+
         int analysis_threads = 1;
         #pragma omp parallel
         {
           #pragma omp master
-          {
-            analysis_threads = omp_get_num_threads();
-          }
+          { analysis_threads = omp_get_num_threads(); }
+          worker_ids[omp_get_thread_num()] = analysis_worker_id();
           execute_parallel_iteration(COLLIDER_INIT_OMP);
         }
-        // Any problems during the COLLIDER_INIT_OMP step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
-
-        // Execute the sigle-thread iteration XSEC_CALCULATION
-        #ifdef COLLIDERBIT_DEBUG
-          cout << DEBUG_PREFIX << "operateLHCLoop: Will execute XSEC_CALCULATION" << endl;
-        #endif
-        Loop::executeIteration(XSEC_CALCULATION);
-        // Any problems during the XSEC_CALCULATION step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
-
-        //
-        // The main OMP parallelized sections begin here
-        //
-        #ifdef COLLIDERBIT_DEBUG
-          cout << DEBUG_PREFIX << "operateLHCLoop: Will execute START_SUBPROCESS" << endl;
-        #endif
-        result.current_event_count() = 0;
-        #pragma omp parallel
+        check_iteration_status();
+        for (auto& detector : result.analysis_workers)
         {
-          execute_parallel_iteration(START_SUBPROCESS);
+          detector.second.resize(analysis_threads);
+          if (std::find(detector.second.begin(), detector.second.end(), nullptr) != detector.second.end())
+            throw std::runtime_error("Missing analysis worker for " + collider + "/" + detector.first);
         }
-        // Any problems during the START_SUBPROCESS step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
 
-        // Convergence loop
-        while(((fixed_nEvents && result.current_event_count() < max_nEvents.at(collider)) or (!fixed_nEvents && result.current_event_count() < result.desired_nEvents[collider])) and not *Loop::done)
+        // Functor slots use the OpenMP index, while BuckFast objects are thread-local.
+        // Check both before any worker touches its slot in a subsequent region.
+        const auto run_on_analysis_team = [&](const auto& work)
         {
-          int eventCountBetweenConvergenceChecks = 0;
-          #ifdef COLLIDERBIT_DEBUG
-            cout << DEBUG_PREFIX << "Starting main event loop.  Will do " << stoppingres.at(collider) << " events before testing convergence." << endl;
-          #endif
-
-          // Main event loop
-          result.event_generation_began = true;
-          #pragma omp parallel
+          bool mismatch = false;
+          #pragma omp parallel num_threads(analysis_threads)
           {
-            while(eventCountBetweenConvergenceChecks < stoppingres.at(collider) and
-                  ((fixed_nEvents && result.current_event_count() < max_nEvents.at(collider)) or (!fixed_nEvents && result.current_event_count() < result.desired_nEvents[collider])) and
-                  not *Loop::done and
-                  not result.end_of_event_file and
-                  not result.exceeded_maxFailedEvents and
-                  not piped_errors.inquire()
-                  )
+            if (omp_get_num_threads() != analysis_threads ||
+                worker_ids[omp_get_thread_num()] != analysis_worker_id())
             {
-              bool thread_do_iteration = true;
-              int thread_my_iteration;
+              #pragma omp atomic write
+              mismatch = true;
+            }
+            #pragma omp barrier
+            if (!mismatch) work();
+          }
+          if (mismatch)
+            throw std::runtime_error("OpenMP analysis team changed during " + collider);
+          check_iteration_status();
+        };
 
-              // Increment counters before executing the corresponding event loop iteration,
-              // to stop other threads from starting any event iterations beyond max_nEvents.
-              #pragma omp critical
-              {
-                if (   (fixed_nEvents && result.current_event_count() < max_nEvents.at(collider))
-                    or (!fixed_nEvents && result.current_event_count() < result.desired_nEvents[collider]))
-                {
-                  result.current_event_count()++;
-                  thread_my_iteration = ++next_event_id;
-                  eventCountBetweenConvergenceChecks++;
-                }
-                else
-                {
-                  thread_do_iteration = false;
-                }
-              }
+        Loop::executeIteration(XSEC_CALCULATION);
+        check_iteration_status();
+        run_on_analysis_team([&]() { execute_parallel_iteration(START_SUBPROCESS); });
 
-              if(thread_do_iteration)
-              {
-                try
-                {
-                  // Execute event loop iteration
-                  Loop::executeIteration(thread_my_iteration);
-                  if (result.store_event_ids)
-                  {
-                    #pragma omp critical
-                    {
-                      // EOF/failed-generation iterations do not contain an event.
-                      if (result.rejected_event_ids.count(thread_my_iteration) == 0)
-                        completed_ids.push_back(thread_my_iteration);
-                    }
-                  }
-                }
-                catch (std::domain_error& e)
-                {
-                  cout << "\n   Caught std::domain_error. Continuing to the next event...\n\n";
-                  // Decrement counters since the event iteration failed
-                  #pragma omp critical
-                  {
-                    result.current_event_count()--;
-                    eventCountBetweenConvergenceChecks--;
-                  }
-                }
-                catch (const std::exception& error)
-                {
-                  request_iteration_error(thread_my_iteration, error.what());
-                }
-                catch (int code)
-                {
-                  request_iteration_error(thread_my_iteration, "integer exception " + std::to_string(code));
-                }
-                catch (...)
-                {
-                  request_iteration_error(thread_my_iteration, "unknown non-standard exception");
-                }
-              }
+        while (result.current_event_count() < event_limit && !*Loop::done)
+        {
+          const int remaining = event_limit - result.current_event_count();
+          result.begin_event_batch(std::min(batch_size, remaining));
+          run_on_analysis_team([&]()
+          {
+            while (const int iteration = result.claim_event())
+              execute_parallel_iteration(iteration);
+          });
+          const bool stopped = result.finish_event_batch(*Loop::done, require_complete_input);
 
-            } // end while loop
-
-          } // end omp parallel block
-
-          // Any problems during the main event loop?
-          piped_warnings.check(ColliderBit_warning());
-          piped_errors.check(ColliderBit_error());
-          piped_invalid_point.check();
-
-          // This point is outside the OMP event loop: each scheduled event
-          // has completed all nested functions, and EOF/error corrections to
-          // the event counter have already been applied.
           if (use_live_progress)
           {
             if (silenceLoop) std::cout.rdbuf(coutbuf);
@@ -465,30 +417,16 @@ namespace Gambit
             if (silenceLoop) std::cout.rdbuf(0);
           }
 
-          #ifdef COLLIDERBIT_DEBUG
-            cout << DEBUG_PREFIX << "Did " << eventCountBetweenConvergenceChecks << " events of " << result.current_event_count() << " simulated so far." << endl;
-          #endif
-
-          // Break convergence loop if too many events fail
-          if(result.exceeded_maxFailedEvents) break;
+          if (stopped) break;
 
           // Don't bother with convergence stuff if we haven't passed the minimum number of events yet.
           // Only do this if we are using a fixed number of events.
           if (run_convergence_checks.at(collider) and fixed_nEvents and result.current_event_count() >= min_nEvents.at(collider))
           {
             result.convergence.begin_batch(analysis_threads);
-            #pragma omp parallel num_threads(analysis_threads)
-            {
-              execute_parallel_iteration(COLLECT_CONVERGENCE_DATA);
-            }
-            // Any problems during the COLLECT_CONVERGENCE_DATA step?
-            piped_warnings.check(ColliderBit_warning());
-            piped_errors.check(ColliderBit_error());
-
+            run_on_analysis_team([&]() { execute_parallel_iteration(COLLECT_CONVERGENCE_DATA); });
             Loop::executeIteration(CHECK_CONVERGENCE);
-            // Any problems during the CHECK_CONVERGENCE step?
-            piped_warnings.check(ColliderBit_warning());
-            piped_errors.check(ColliderBit_error());
+            check_iteration_status();
 
             // All detectors share the event sample and therefore one stopping decision.
             if (result.convergence.achieved(result.current_convergence_options(),
@@ -501,18 +439,10 @@ namespace Gambit
           cerr << DEBUG_PREFIX << "Final event count: current_event_count() = " << result.current_event_count() << endl;
         #endif
 
-        #pragma omp parallel
-        {
-          execute_parallel_iteration(END_SUBPROCESS);
-        }
-        // Any problems during the END_SUBPROCESS step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
-
-        //
-        // OMP parallelized sections end here
-        //
+        if (require_complete_input && result.current_event_count() != event_limit)
+          throw std::runtime_error("Input event count mismatch before merging " + collider);
+        run_on_analysis_team([&]() { execute_parallel_iteration(END_SUBPROCESS); });
+        result.analysis_workers.clear();
 
         // End the progress line before finalizers (notably Python/Contur)
         // write their own output, including when finalization raises an error.
@@ -526,11 +456,7 @@ namespace Gambit
 
         Loop::executeIteration(COLLIDER_FINALIZE);
 
-        // Any problems during the COLLIDER_FINALIZE step?
-        piped_warnings.check(ColliderBit_warning());
-        piped_errors.check(ColliderBit_error());
-        piped_invalid_point.check();
-
+        check_iteration_status();
       }
 
       // Nicely thank the loop for being quiet, and restore everyone's vocal chords
@@ -538,11 +464,7 @@ namespace Gambit
 
       Loop::executeIteration(BASE_FINALIZE);
 
-      // Any problems during the BASE_FINALIZE step?
-      piped_warnings.check(ColliderBit_warning());
-      piped_errors.check(ColliderBit_error());
-      piped_invalid_point.check();
-
+      check_iteration_status();
     }
 
 
