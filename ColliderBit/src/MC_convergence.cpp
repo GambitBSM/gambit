@@ -19,10 +19,10 @@
 ///
 ///  *********************************************
 
-#include <cmath>
 #include <iostream>
 #include <string>
 #include <omp.h>
+#include "gambit/Utils/util_types.hpp"
 #include "gambit/ColliderBit/MC_convergence.hpp"
 #include "gambit/ColliderBit/analyses/AnalysisContainer.hpp"
 #include "gambit/ColliderBit/analyses/Analysis.hpp"
@@ -41,7 +41,7 @@ namespace Gambit
       results.resize(n_threads);
     }
 
-    void MC_convergence_checker::update(const str& detector, const AnalysisContainer& container)
+    void MC_convergence_checker::update(const std::string& detector, const AnalysisContainer& container)
     {
       auto& worker = results.at(omp_get_thread_num());
       for (const auto& analysis : container.get_current_analyses_map())
@@ -51,7 +51,7 @@ namespace Gambit
     }
 
     bool MC_convergence_checker::achieved(const convergence_settings& settings,
-                                          const std::map<str, std::vector<str>>& detector_analyses)
+                                          const std::map<std::string, std::vector<std::string>>& detector_analyses)
     {
       // Release the borrowed views before the next batch can change the results.
       std::vector<ThreadResults> batch;
@@ -65,7 +65,7 @@ namespace Gambit
 
       for (const auto& detector : detector_analyses)
       {
-        for (const str& name : detector.second)
+        for (const std::string& name : detector.second)
         {
           const AnalysisKey key{detector.first, name};
           workers.clear();
@@ -95,22 +95,19 @@ namespace Gambit
           {
             const auto& sr = reference[i];
             double total_signal = 0.0;
+            double stat_variance = 0.0;
+            double sys_variance = 0.0;
             for (const AnalysisData* data : workers)
             {
               const auto& contribution = (*data)[i];
               if (contribution.sr_label != sr.sr_label)
                 utils_error().forced_throw(LOCAL_INFO, "Inconsistent SR labels across threads for " + name + ".");
               total_signal += contribution.n_sig_MC;
+              stat_variance += contribution.n_sig_MC_stat * contribution.n_sig_MC_stat;
+              sys_variance += contribution.n_sig_MC_sys * contribution.n_sig_MC_sys;
             }
 
-            // Keep the counting criterion and the existing zero-count convention.
-            bool sr_converged = total_signal == 0.0 && settings.target_stat >= 1.0;
-            if (total_signal > 0.0 && std::isfinite(total_signal))
-            {
-              const double stat = std::sqrt(total_signal);
-              sr_converged = 1.0 / stat <= settings.target_stat
-                || (settings.stop_at_sys && stat <= sr.n_sig_MC_sys);
-            }
+            const bool sr_converged = settings.sr_converged(total_signal, stat_variance, sys_variance);
 
             #ifdef COLLIDERBIT_DEBUG
               std::cerr << "DEBUG: MC convergence " << detector.first << "/" << name << "/" << sr.sr_label

@@ -95,6 +95,7 @@ namespace Gambit
         {
           sr.n_sig_MC = 0;
           sr.n_sig_scaled = 0;
+          sr.zero_signal_scale = 1.0;
           sr.n_sig_MC_sys = 0;
           sr.n_sig_MC_stat = 0;
           sr.accepted_event_ids.clear();

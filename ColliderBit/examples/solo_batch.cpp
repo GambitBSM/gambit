@@ -1320,6 +1320,7 @@ namespace Gambit
 
               sr.n_sig_MC = sr.n_sig_scaled * scale;
               sr.n_sig_MC_stat = scaled_err * scale;
+              if (scale > 0.0) sr.zero_signal_scale = 1.0 / scale;
               sr.n_sig_MC_sys = 0.0;
             }
             else
@@ -1506,6 +1507,8 @@ namespace Gambit
               sr.n_sig_MC_stat = values.at("n_sig_MC_stat").get<double>();
               sr.n_sig_MC_sys = values.at("n_sig_MC_sys").get<double>();
               sr.n_sig_scaled = values.at("n_sig_scaled").get<double>();
+              if (sr.n_sig_MC == 0.0 && sr.calc_n_sig_MC_err() > 0.0)
+                sr.zero_signal_scale = payloads[i].n_sig_scaled_err / sr.calc_n_sig_MC_err();
               if (values.contains("accepted_event_ids"))
               {
                 sr.accepted_event_ids = values.at("accepted_event_ids").get<std::vector<unsigned int>>();
@@ -1994,6 +1997,7 @@ namespace Gambit
             const double scaled_error = std::sqrt(accumulator.n_sig_scaled_err2[sr_index]);
             signal_region.n_sig_MC = signal_region.n_sig_scaled * to_mc;
             signal_region.n_sig_MC_stat = scaled_error * to_mc;
+            if (to_mc > 0.0) signal_region.zero_signal_scale = 1.0 / to_mc;
             signal_region.n_sig_MC_sys = 0.0;
           }
           merged.analyses_storage.push_back(std::move(data));

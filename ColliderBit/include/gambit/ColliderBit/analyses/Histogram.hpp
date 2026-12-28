@@ -257,8 +257,9 @@ namespace Gambit
             counts[i],
             bkg[i],
             0.0,
-            bkg_err[i]);
-          sr.n_sig_MC_stat = std::sqrt(sumw2[i]);
+            bkg_err[i],
+            0.0,
+            sumw2[i]);
           // Disabled histogram filling cannot supply a valid acceptance matrix.
           sr.has_event_records = store_accepted_event_ids && check_histogram();
           if (!accepted_event_ids.empty()) sr.accepted_event_ids = accepted_event_ids[i];

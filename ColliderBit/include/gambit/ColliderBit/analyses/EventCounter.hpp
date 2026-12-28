@@ -94,7 +94,7 @@ namespace Gambit {
       // Get sum
       int sum() const { return _sum; }
 
-      // Set weight sum
+      // When importing weighted counts, supply both the sum and the sum of squares.
       void set_weight_sum(double weight_sum) { _weight_sum = weight_sum; }
       // Get weight sum
       double weight_sum() const { return _weight_sum; }
@@ -160,17 +160,7 @@ namespace Gambit {
       // Add the content of another EventCounter to this one
       EventCounter& combine(const EventCounter& other)
       {
-        _sum += other.sum();
-        _weight_sum += other.weight_sum();
-        _weight_sum2 += other.weight_sum2();
-
-        double other_weight_sum_err = other.weight_sum_err();
-        _weight_sum_err = sqrt((_weight_sum_err * _weight_sum_err) + (other_weight_sum_err * other_weight_sum_err));
-
-        if (_store_accepted_event_IDs)
-        {
-          _event_acceptance_record.insert( _event_acceptance_record.end(), other._event_acceptance_record.begin(), other._event_acceptance_record.end() );
-        }
+        *this += other;
         return *this;
       }
 

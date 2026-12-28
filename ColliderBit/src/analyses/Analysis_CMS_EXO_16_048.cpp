@@ -115,23 +115,10 @@ namespace Gambit
         if (i_sr >= 0)
         {
           const std::string sr_name = "SR-" + std::to_string(i_sr);
-          FILL_SIGNAL_REGION(sr_name);
-
-          // Preserve the original trigger-weighted normalization while still using FILL_SIGNAL_REGION.
-          auto& sr_counter = _counters.at(sr_name);
-          const double w_raw = event->weight();
-          const double werr_raw = event->weight_err();
-          const double delta_w = (trigweight - 1.0) * w_raw;
-
-          sr_counter.set_weight_sum(sr_counter.weight_sum() + delta_w);
-          sr_counter.set_weight_sum2(std::max(0.0, sr_counter.weight_sum2()
-            + (trigweight * trigweight - 1.0) * w_raw * w_raw));
-          const double prev_err_sq = sr_counter.weight_sum_err() * sr_counter.weight_sum_err() - werr_raw * werr_raw;
-          const double new_err_sq = std::max(0.0, prev_err_sq + trigweight * trigweight * werr_raw * werr_raw);
-          sr_counter.set_weight_sum_err(std::sqrt(new_err_sq));
-
+          const double weight = trigweight * event->weight();
+          _counters.at(sr_name).add_event(event, weight, trigweight * event->weight_err());
           #ifdef CHECK_CUTFLOW
-            _cutflows[sr_name].fill(1, delta_w);
+            if (Cutflow::check_cutflow()) _cutflows[sr_name].fillnext(weight);
           #endif
         }
       }

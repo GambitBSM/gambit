@@ -199,7 +199,7 @@ namespace Gambit
     {
       double factor = luminosity() * xsec_per_event;
       assert(factor >= 0);
-      for (SignalRegionData& sr : _results) { sr.n_sig_scaled = factor * sr.n_sig_MC; }
+      for (SignalRegionData& sr : _results) { sr.scale_signal(factor); }
       _results.histograms.scale(factor);
       _is_scaled = true;
     }
