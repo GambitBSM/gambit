@@ -159,9 +159,13 @@ namespace Gambit
       /// Workers reserve one ID at a time, returning zero when stopped.
       int claim_event();
       void cancel_event_batch() const;
-      void report_exceeded_maxFailedEvents(int iteration) const;
+      /// Count one Pythia failure. Return true when the collider must stop.
+      bool report_generation_failure(int iteration) const;
       void report_end_of_event_file(int iteration) const;
       void reject_event(int iteration) const;
+
+      /// A domain error is only recoverable before this worker starts analysis.
+      static thread_local bool analysis_started;
 
       /// Reset per-collider worker and scheduling state
       void reset_flags();
@@ -170,6 +174,7 @@ namespace Gambit
 
         // Attempts have unique IDs, including rejected events. Only rejections
         // need storage when accepted-event recording is disabled.
+        mutable int failed_events = 0;
         int batch_start = 0;
         int last_claimed = 0;
         int batch_limit = 0;

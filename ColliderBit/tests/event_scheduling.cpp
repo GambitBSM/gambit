@@ -87,7 +87,11 @@ int main()
     loop.begin_event_batch(2);
     require(loop.claim_event() == 1 && loop.claim_event() == 2);
     if (failure == 0) loop.report_end_of_event_file(2);
-    if (failure == 1) loop.report_exceeded_maxFailedEvents(2);
+    if (failure == 1)
+    {
+      require(!loop.report_generation_failure(2));
+      require(loop.report_generation_failure(2));
+    }
     if (failure == 2) loop.cancel_event_batch();
     if (failure == 3) loop.reject_event(2);
     require_failure([&]() { loop.finish_event_batch(false, true); });
@@ -107,6 +111,9 @@ int main()
 
   reset();
   require_failure([&]() { loop.begin_event_batch(0); });
+  loop.begin_event_batch(1);
+  require_failure([&]() { loop.finish_event_batch(false, false); });
+  reset();
   loop.begin_event_batch(3);
   require(loop.claim_event() == 1);
   loop.cancel_event_batch();
@@ -115,6 +122,37 @@ int main()
   reset();
   loop.begin_event_batch(1);
   require(loop.claim_event() == 1);
+  // The only event in the final batch can fail conversion. Its replacement
+  // gets a new iteration ID and is the only event counted.
   loop.reject_event(1);
-  require_failure([&]() { loop.finish_event_batch(false, false); });
+  require(!loop.finish_event_batch(false, false));
+  require(loop.current_event_count() == 0 && ids.empty());
+  loop.begin_event_batch(1);
+  require(loop.claim_event() == 2);
+  require(!loop.finish_event_batch(false, false));
+  require(loop.current_event_count() == 1 && ids == std::vector<unsigned int>({2}));
+
+  // Pythia retries within one reservation. The failure budget is shared by
+  // the workers of one collider and resets at the next collider.
+  reset();
+  loop.begin_event_batch(3);
+  require(loop.claim_event() == 1 && loop.claim_event() == 2);
+  int stopped = 0;
+  #pragma omp parallel for num_threads(2) reduction(+:stopped)
+  for (int id = 1; id <= 2; ++id)
+    if (loop.report_generation_failure(id)) ++stopped;
+  require(stopped == 1 && loop.claim_event() == 0);
+  require(loop.finish_event_batch(true, false));
+  require(loop.current_event_count() == 1 && ids.size() == 1);
+  reset();
+  loop.begin_event_batch(1);
+  require(loop.claim_event() == 1 && !loop.report_generation_failure(1));
+  require(!loop.finish_event_batch(false, false));
+  require(loop.current_event_count() == 1);
+  reset();
+  loop.current_maxFailedEvents() = 0;
+  loop.begin_event_batch(1);
+  require(loop.claim_event() == 1 && loop.report_generation_failure(1));
+  require(loop.finish_event_batch(true, false));
+  require(loop.current_event_count() == 0 && ids.empty());
 }

@@ -366,6 +366,7 @@ namespace Gambit
           if (*Loop::iteration < 0) return;
 
           // Get the HepMC event
+          MCLoopInfo::analysis_started = true;
           HepMC3::GenEvent ge = *Dep::HardScatteringEvent;
           auto& events_analysed = events_analysed_perthread.at(omp_get_thread_num());
           std::exception_ptr rivet_error;
@@ -392,6 +393,8 @@ namespace Gambit
             }
             events_analysed++;
           }
+          // Apply the loop manager's domain-error policy to Rivet and searches alike.
+          catch (const std::domain_error&) { throw; }
           catch(const std::exception &e)
           {
             Dep::RunMC->cancel_event_batch();

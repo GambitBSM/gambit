@@ -114,6 +114,7 @@ namespace Gambit
       SmearedEvent.set_id(iteration);
 
       // Loop over contained analyses and run them.
+      MCLoopInfo::analysis_started = true;
       Container.analyze(SmearedEvent);
 
     }

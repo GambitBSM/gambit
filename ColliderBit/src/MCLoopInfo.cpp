@@ -35,6 +35,7 @@ namespace Gambit
     // Only workers need this lock. The loop manager opens and closes batches
     // outside the parallel region. A lock guard also releases on allocation failure.
     static std::mutex event_batch_mutex;
+    thread_local bool MCLoopInfo::analysis_started = false;
 
     void MCLoopInfo::begin_event_batch(int requested)
     {
@@ -63,11 +64,17 @@ namespace Gambit
       batch_cancelled = true;
     }
 
-    void MCLoopInfo::report_exceeded_maxFailedEvents(int iteration) const
+    bool MCLoopInfo::report_generation_failure(int iteration) const
     {
       std::lock_guard<std::mutex> lock(event_batch_mutex);
+      if (failed_events < current_maxFailedEvents())
+      {
+        ++failed_events;
+        return false;
+      }
       exceeded_maxFailedEvents = true;
       rejected_event_ids.insert(iteration);
+      return true;
     }
 
     void MCLoopInfo::report_end_of_event_file(int iteration) const
@@ -97,8 +104,8 @@ namespace Gambit
         throw std::runtime_error("Rejected event outside the current batch for " + current_collider());
 
       const int completed = last_claimed - batch_start - static_cast<int>(rejected_event_ids.size());
-      if (!stopped && completed == 0)
-        throw std::runtime_error("No progress in the event loop for " + current_collider());
+      if (!stopped && last_claimed == batch_start)
+        throw std::runtime_error("No event was claimed for " + current_collider());
 
       if (store_event_ids)
       {
@@ -117,6 +124,7 @@ namespace Gambit
     void MCLoopInfo::reset_flags()
     {
       analysis_workers.clear();
+      failed_events = 0;
       batch_start = last_claimed = batch_limit = 0;
       rejected_event_ids.clear();
       batch_cancelled = false;

@@ -48,6 +48,8 @@
 #include "gambit/ColliderBit/ColliderBit_eventloop.hpp"
 #include "gambit/ColliderBit/colliders/Pythia8/Py8EventConversions.hpp"
 
+#include <atomic>
+
 // #define COLLIDERBIT_DEBUG
 #define DEBUG_PREFIX "DEBUG: OMP thread " << omp_get_thread_num() << ":  "
 
@@ -97,8 +99,7 @@ namespace Gambit
       // Loop over colliders
       for (std::string collider : collider_names)
       {
-        int nFailedEvents = 0;
-        int nEvents = 0;
+        std::atomic<int> nFailedEvents{0};
 
         std::vector<str> pythiaOptions;
         pythiaOptions.push_back("Print:quiet = on");
@@ -125,7 +126,7 @@ namespace Gambit
           ColliderBit_error().raise(LOCAL_INFO,"Could not find a beam energy in the list of Pythia settings. Please add one, e.g. 'Beams:eCM = 13000'.");
         }
 
-        bool startup_success = true;
+        std::atomic<bool> startup_success{true};
         double combined_xsec = 0.0;
         double combined_xsecErr = 0.0;
         std::vector<int> combined_process_codes;
@@ -194,12 +195,9 @@ namespace Gambit
             // Create a dummy event to make Pythia fill its internal list of process codes
             // We are not analysing the event
             EventT pythia_event;
-            while (nEvents < max_Nevents)
+            #pragma omp for schedule(dynamic) nowait
+            for (int i = 0; i < max_Nevents; ++i)
             {
-              #pragma omp critical
-              {
-                nEvents++;
-              }
               pythia_event.clear();
               while (nFailedEvents <= maxFailedEvents)
               {
@@ -360,30 +358,16 @@ namespace Gambit
                                   const MCLoopInfo& RunMC,
                                   const Py8Collider<PythiaT,EventT,hepmc_writerT>& HardScatteringSim,
                                   const int iteration,
-                                  void(*wrapup)(),
+                                  void(*halt)(),
                                   const safe_ptr<Options>& runOptions)
     {
-      static int nFailedEvents;
-
-      // If the event loop has not been entered yet, reset the counter for the number of failed events
-      if (iteration == BASE_INIT)
-      {
-        // Although BASE_INIT should never be called in parallel, we do this in omp_critical just in case.
-        #pragma omp critical (pythia_event_failure)
-        {
-          nFailedEvents = 0;
-        }
-        return;
-      }
-
-      // If in any other special iteration, do nothing
-      if (iteration < BASE_INIT) return;
+      if (iteration <= BASE_INIT) return;
 
       // Reset the Pythia event
       pythia_event.clear();
 
       // Attempt (possibly repeatedly) to generate an event
-      while(nFailedEvents <= RunMC.current_maxFailedEvents())
+      while (true)
       {
         try
         {
@@ -399,29 +383,23 @@ namespace Gambit
           #ifdef COLLIDERBIT_DEBUG
           cerr << DEBUG_PREFIX << "Py8Collider::EventGenerationError caught in generateEventPy8Collider. Check the ColliderBit log for event details." << endl;
           #endif
+          const bool exceeded = RunMC.report_generation_failure(iteration);
           #pragma omp critical (pythia_event_failure)
           {
-            // Update global counter
-            nFailedEvents += 1;
             // Store Pythia event record in the logs
             std::stringstream ss;
             pythia_event.list(false, false, 1, ss);
             logger() << LogTags::debug << "Py8Collider::EventGenerationError error caught in generateEventPy8Collider. Pythia record for event that failed:\n" << ss.str() << EOM;
           }
+          if (exceeded)
+          {
+            if (RunMC.current_invalidate_failed_points())
+              piped_invalid_point.request("exceeded maxFailedEvents");
+            // Skip conversion and analysis of the failed event.
+            halt();
+            return;
+          }
         }
-      }
-
-      // Wrap up event loop if too many events fail.
-      if(nFailedEvents > RunMC.current_maxFailedEvents())
-      {
-        // Tell the MCLoopInfo instance that we have exceeded maxFailedEvents
-        RunMC.report_exceeded_maxFailedEvents(iteration);
-        if(RunMC.current_invalidate_failed_points())
-        {
-          piped_invalid_point.request("exceeded maxFailedEvents");
-        }
-        wrapup();
-        return;
       }
 
       #ifndef EXCLUDE_HEPMC
@@ -433,11 +411,12 @@ namespace Gambit
     /// Generate a hard scattering event with Pythia and convert it to HEPUtils::Event
     template<typename PythiaT, typename EventT, typename hepmc_writerT>
     void convertEventToHEPUtilsPy8Collider(HEPUtils::Event& event,
+                                  const MCLoopInfo& RunMC,
                                   const EventT &pythia_event,
                                   const Py8Collider<PythiaT,EventT,hepmc_writerT>& HardScatteringSim,
                                   const EventWeighterFunctionType& EventWeighterFunction,
                                   const int iteration,
-                                  void(*wrapup)(),
+                                  void(*halt)(),
                                   const safe_ptr<Options>& runOptions)
 
     {
@@ -475,8 +454,9 @@ namespace Gambit
 
         str errmsg = "Bad point: convertEventToHEPUtilsPy8Collider caught the following runtime error: ";
         errmsg    += e.what();
+        RunMC.cancel_event_batch();
         piped_invalid_point.request(errmsg);
-        wrapup();
+        halt();
         return;
       }
 
@@ -488,10 +468,11 @@ namespace Gambit
       /// Generate a hard scattering event with Pythia and convert it to HepMC event
       template<typename PythiaT, typename EventT, typename hepmc_writerT>
       void convertEventToHepMCPy8Collider(HepMC3::GenEvent& event,
+                                    const MCLoopInfo& RunMC,
                                     const EventT &pythia_event,
                                     const Py8Collider<PythiaT,EventT,hepmc_writerT>& HardScatteringSim,
                                     const int iteration,
-                                    void(*wrapup)())
+                                    void(*halt)())
       {
 
         // If in any other special iteration, do nothing
@@ -531,8 +512,9 @@ namespace Gambit
 
           str errmsg = "Bad point: convertEventToHepMCPy8Collider caught the following runtime error: ";
           errmsg    += e.what();
+          RunMC.cancel_event_batch();
           piped_invalid_point.request(errmsg);
-          wrapup();
+          halt();
           return;
         }
 
@@ -547,26 +529,26 @@ namespace Gambit
       using namespace Pipes::NAME;                               \
       generateEventPy8Collider(result, *Dep::RunMC,              \
        *Dep::HardScatteringSim, *Loop::iteration,                \
-       Loop::wrapup, runOptions);                                \
+       Loop::halt, runOptions);                                  \
                                                                  \
     }                                                            \
                                                                  \
     void CAT(NAME,_HEPUtils)(HEPUtils::Event& result)            \
     {                                                            \
       using namespace Pipes::CAT(NAME,_HEPUtils);                \
-      convertEventToHEPUtilsPy8Collider(result,                  \
+      convertEventToHEPUtilsPy8Collider(result, *Dep::RunMC,     \
        *Dep::HardScatteringEvent, *Dep::HardScatteringSim,       \
        *Dep::EventWeighterFunction, *Loop::iteration,            \
-       Loop::wrapup, runOptions);                                \
+       Loop::halt, runOptions);                                  \
     }                                                            \
                                                                  \
     IF_NOT_DEFINED(EXCLUDE_HEPMC,                                \
         void CAT(NAME,_HepMC)(HepMC3::GenEvent& result)          \
         {                                                        \
           using namespace Pipes::CAT(NAME,_HepMC);               \
-          convertEventToHepMCPy8Collider(result,                 \
+          convertEventToHepMCPy8Collider(result, *Dep::RunMC,    \
            *Dep::HardScatteringEvent, *Dep::HardScatteringSim,   \
-           *Loop::iteration, Loop::wrapup);                      \
+           *Loop::iteration, Loop::halt);                        \
         }                                                        \
     )
 

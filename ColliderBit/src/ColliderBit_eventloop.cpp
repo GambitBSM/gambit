@@ -149,11 +149,19 @@ namespace Gambit
       };
       const auto execute_parallel_iteration = [&](int iteration)
       {
+        MCLoopInfo::analysis_started = false;
         try { Loop::executeIteration(iteration); }
         catch (const std::domain_error& error)
         {
-          if (iteration > 0 && !require_complete_input) result.reject_event(iteration);
-          else request_iteration_error(iteration, error.what());
+          if (iteration <= 0 || require_complete_input) request_iteration_error(iteration, error.what());
+          else if (MCLoopInfo::analysis_started)
+          {
+            // Earlier analyses may already have filled counters for this event.
+            result.cancel_event_batch();
+            piped_invalid_point.request("ColliderBit analysis failed for " + result.current_collider()
+              + ", iteration " + std::to_string(iteration) + ": " + error.what());
+          }
+          else result.reject_event(iteration);
         }
         catch (const std::exception& error) { request_iteration_error(iteration, error.what()); }
         catch (int code) { request_iteration_error(iteration, "integer exception " + std::to_string(code)); }
@@ -388,14 +396,26 @@ namespace Gambit
         check_iteration_status();
         run_on_analysis_team([&]() { execute_parallel_iteration(START_SUBPROCESS); });
 
+        int batch_target = 0;
         while (result.current_event_count() < event_limit && !*Loop::done)
         {
-          const int remaining = event_limit - result.current_event_count();
-          result.begin_event_batch(std::min(batch_size, remaining));
+          // Replace rejected events before moving the next convergence check.
+          if (result.current_event_count() == batch_target)
+            batch_target += std::min(batch_size, event_limit - batch_target);
+          result.begin_event_batch(batch_target - result.current_event_count());
           run_on_analysis_team([&]()
           {
-            while (const int iteration = result.claim_event())
+            while (true)
+            {
+              // Analyses can report errors directly through Piped_exceptions::request.
+              int iteration = 0;
+              #pragma omp critical (GAMBIT_piped_exception)
+              {
+                if (!piped_errors.inquire()) iteration = result.claim_event();
+              }
+              if (!iteration) break;
               execute_parallel_iteration(iteration);
+            }
           });
           const bool stopped = result.finish_event_batch(*Loop::done, require_complete_input);
 
@@ -418,6 +438,7 @@ namespace Gambit
           }
 
           if (stopped) break;
+          if (result.current_event_count() < batch_target) continue;
 
           // Don't bother with convergence stuff if we haven't passed the minimum number of events yet.
           // Only do this if we are using a fixed number of events.
