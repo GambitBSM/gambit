@@ -100,6 +100,11 @@ namespace Gambit
       if (iteration == END_SUBPROCESS && omp_get_thread_num() == 0)
       {
         result.collect_and_add_signal(RunMC.analysis_workers.at(detname));
+      }
+
+      // The event generator combines the thread cross-sections during collider finalization.
+      if (iteration == COLLIDER_FINALIZE)
+      {
         int ntot = RunMC.current_event_count();
         double xs = TotalCrossSection.xsec();
         double xs_per_event = 0;
