@@ -83,6 +83,9 @@ namespace Gambit
       mutable std::vector<str> rivet_analyses;
       mutable int contur_evaluations = 0;
 
+      /// Working data shared by the nested detector functions for the current batch.
+      mutable MC_convergence_checker convergence;
+
       /// Convergence options for each collider
       std::map<str,convergence_settings> convergence_options;
 
