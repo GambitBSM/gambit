@@ -958,8 +958,8 @@ namespace Gambit
         {
           const SignalRegionData& srData = ana_data[SR];
 
-          // Shortcut: If n_sig_MC == 0, we know the delta log-likelihood is 0.
-          if(srData.n_sig_MC == 0)
+          // Skip only if both the signal and its uncertainty vanish.
+          if (!srData.has_signal())
           {
             // Store (obs) dll for this SR
             if (fill_alt_loglike)
@@ -1348,11 +1348,11 @@ namespace Gambit
 
         // Shortcut #2
         //
-        // If all SRs have 0 signal prediction, we know the delta log-likelihood is 0.
+        // Signed weights can cancel even when the MC uncertainty is nonzero.
         bool all_zero_signal = true;
         for (size_t SR = 0; SR < nSR; ++SR)
         {
-          if (ana_data[SR].n_sig_MC != 0)
+          if (ana_data[SR].has_signal())
           {
             all_zero_signal = false;
             break;
@@ -1427,6 +1427,7 @@ namespace Gambit
           for (size_t SR = 0; SR < nSR; ++SR)
           {
             ana_data_mod[SR].n_sig_scaled *= signal_scalefactor;
+            ana_data_mod[SR].zero_signal_scale *= signal_scalefactor;
           }
           fill_analysis_loglikes(ana_data_mod, ana_loglikes, use_marg, always_compute_all_SR_loglikes, marginaliser, use_covar && has_covar, combine_nocovar_SRs, runOptions, has_fulllikes && use_fulllikes, FullLikes_FileExists, FullLikes_ReadIn, FullLikes_Evaluate, xsec, n_mc, "scaledsignal");
         }
