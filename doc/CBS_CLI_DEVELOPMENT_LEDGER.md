@@ -2,7 +2,7 @@
 
 记录 ColliderBit Solo（CBS）的命令行、按 HepMC 文件续跑、给某个过程补事例，以及 JSON 输出。检查点驱动、按文件合并和补事例提示已经写进源码。`cmake --build --preset cbs-llvm --target CBS` 已通过。三文件结果尚未与 `0698e7a933` 的单次事例循环对比。
 
-- 更新日期：2026-10-30，Australia/Adelaide。
+- 最近更新于 2026-12-29，Australia/Adelaide。见 [Cutflow 运行记录](#cutflow-运行记录)。
 - 目标分支：`Colliderbit-solo-development-preset`，工作树为 `cbs-presets`。
 - 设计基线：`0698e7a933`（屏幕报告、合并 JSON、输出目录）。
 - 关联说明：[SUSYRun2 HepMC 卡片](../ColliderBit/examples/SUSYRun2_HepMC.md)、[CMake preset 台账](CMAKE_PRESET_DEVELOPMENT_LEDGER.md)。
@@ -163,4 +163,21 @@ GAMBIT 的 ScannerBit 扫描不读这个检查点目录，也不写 `cbs-solo-ch
 | CLI-05 | 代码已落地 | `--fresh`、进度表、补事例提示和 `--help`。采样计算不变 | 运行验收仍由维护者完成。`--help` 与真实进度规则一致，且不出现 `--one-file`。提示含过程名，事例数用现有向上取整缩写；JSON 仍是精确整数 |
 | CLI-06 | 代码已落地 | 三文件卡片的中断、续跑，以及给一个过程追加新文件 | 运行验收仍由维护者完成。中断第二个文件，续跑后的合并 JSON 与一次跑完的结果一致。再在该过程 `files` 末尾追加一个新 HepMC 文件时，只跑这个新文件，并用旧文件已存产额与新文件产额重算合并 JSON，不重读旧文件 |
 
-代码在 `solo.cpp`、`solo_batch.cpp`、`ColliderBit_measurements.cpp` 和 `cbs_multifile_acceptance.py`。验收测试删除输出 JSON 时也会删除旁边的 `.cbs` 目录。`cmake --build --preset cbs-llvm --target CBS` 已通过。没有运行 CBS。数值是否与 `0698e7a933` 一致，仍要等维护者跑过三文件卡片后再比。
+代码在 `solo.cpp`、`solo_batch.cpp`、`ColliderBit_measurements.cpp` 和 `cbs_multifile_acceptance.py`。验收测试删除输出 JSON 时也会删除旁边的 `.cbs` 目录。2026-10-30 已完成 CBS 构建。与 `0698e7a933` 的三文件数值对照仍待完成。
+
+## Cutflow 运行记录
+
+2026-12-29 在 `2f0ae5ff05` 上加入本次 Cutflow 改动，使用 macOS 的 `cbs-llvm` 构建，`CUTFLOW=ON`、`WITH_MPI=OFF`、种子 12345。固定文件划分和单线程，每次用独立输出目录。三组 `settings.check_cutflow` 开关对照中，物理 SR 的顺序、产额、MC 误差、最佳区及各项 log L 均相同。关闭后所有 Cutflow 列表为空。
+
+| 样本 | 事例 | 分析 | 非零 SR / 总 SR | 路径 / 行 | 两次总 log L | 开 / 关耗时（秒） |
+|---|---:|---:|---:|---:|---:|---:|
+| singleB 1200，ATLAS_SUSY_2018_22 | 10,000 | 1 | 2 / 10 | 10 / 118 | −0.005107782499 | 89.11 / 88.99 |
+| EWino run_02 前缀 | 1,024 | 38 | 1 / 1,199 | 913 / 6,421 | −1.493220758324 | 10.45 / 10.76 |
+| singleB 1200 前缀 | 512 | 38 | 9 / 1,199 | 913 / 6,421 | 1.118311342237 | 8.48 / 8.15 |
+
+- **统计。** ATLAS_SUSY_2018_22 的 10 条末行与对应 SR 一致。完整样本中 4j-1000 接受 6 例，产额 3.117492 ± 1.272711（MC 统计）。CMS_SUS_19_006 在 EWino 样本的质量效率为 0.95，17 例得到 sumW = 16.15、sumW2 = 15.3425。38 个分析中有 36 个输出路径，ATLAS_SUSY_2019_02 和 CMS_SUS_20_001_EW_production 没有路径，仍输出 SR。
+- **合并与恢复。** 对分片、权重列重排、OpenMP 请求 4 线程实际 2 线程、双过程和 4 线程配置，分别从子进程结果重建 118 行统计量与 10 个 SR 的接受 ID，均与父进程相符。CSV、JSON 分片损坏和提交中断后的恢复检查通过。参考目标从 1423 改为 2846 时复用分片，只有参考产额翻倍。切换采集开关后重建分片，物理结果不变。
+- **保留原始失败。** [多文件套件](../ColliderBit/tests/cbs_multifile_acceptance.py) 的前 192 例通过 12/22，9 项缺少非零 SR，1 项双过程卡缺少截面不确定度。筛选高缺失横动量的 128 例后通过 19/22，含 12 项预期拒绝。双过程仅在独立测试卡补零不确定度后通过。`split` 和 `split_reordered` 均未通过整文件对照。整文件预选 51 例，分片预选 48 例，同一分片布局开关结果一致。该差异与子进程独立初始化随机数流相符，跨布局逐事例复现仍待处理。
+- **范围。** CBS 拒绝负名义权重。每种配置只计时一次，未验证性能门槛、编译裁剪、普通 GAMBIT 连续扫描、MPI、Rivet/Contur 或实验基准复现。Histogram 的物理分箱还需单独验收。
+
+本地证据保存在工作区的 `CBS/Validation/Cutflow_20261229_145754/`。可查阅 `README.md`、`audit.json`、`ATLAS_SUSY_2018_22.csv` 及各组 YAML、日志和原始输出。构造样本使用循环正权重 0.5、1、2、5 和 5 pb 测试截面。复核方法见[测试说明](../ColliderBit/tests/README.md#cutflow-validation)。

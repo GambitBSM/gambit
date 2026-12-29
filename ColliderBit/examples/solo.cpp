@@ -533,22 +533,7 @@ int main(int argc, char* argv[])
     }
 
     bool use_lnpiln = settings.getValueOrDef<bool>(false, "use_lognormal_distribution_for_1d_systematic");
-    // Single runtime cutflow switch for CBS. Cutflow filling relies on extra
-    // per-event bookkeeping compiled only when CMake CUTFLOW is enabled.
-    const bool requested_check_cutflow = settings.getValueOrDef<bool>(false, "check_cutflow");
-#ifdef CHECK_CUTFLOW
-    const bool check_cutflow = requested_check_cutflow;
-#else
-    const bool check_cutflow = false;
-    if (requested_check_cutflow)
-    {
-      std::cerr
-        << "WARNING: check_cutflow was requested, but this CBS binary was built "
-        << "without CUTFLOW support. Reconfigure with -DCUTFLOW=ON to enable it."
-        << std::endl;
-    }
-#endif
-    ColliderBit::Cutflow::set_check_cutflow(check_cutflow);
+    const bool check_cutflow = ColliderBit::cutflow_requested(settings);
 
     // Runtime histogram switch for CBS.
     const bool check_histogram = settings.getValueOrDef<bool>(false, "check_histogram");
@@ -628,6 +613,9 @@ int main(int argc, char* argv[])
     }
 
     ColliderBit::SoloOutput::OutputConfig output_config;
+    output_config.check_cutflow = check_cutflow;
+    if (check_cutflow && !settings.hasKey("cbs_collider_name"))
+      output_config.references = ColliderBit::cutflow_references(settings);
     output_config.screen_output = settings.getValueOrDef<bool>(true, "screen_output");
     std::string report_value = settings.getValueOrDef<std::string>("summary", "report");
     if (command_line_options.has_report)
@@ -1015,6 +1003,7 @@ int main(int argc, char* argv[])
     operateLHCLoop.setOption<YAML::Node>(collider.name, CBS);
     operateLHCLoop.setOption<bool>("silenceLoop", not debug);
     operateLHCLoop.setOption<bool>("require_complete_input", true);
+    operateLHCLoop.setOption<bool>("check_cutflow", check_cutflow);
     operateLHCLoop.setOption<std::vector<std::string>>("use_colliders", {collider.name});
 
     // Pass the event filename and the jet pt cutoff to the HepMC reader/HEPUtils converter function

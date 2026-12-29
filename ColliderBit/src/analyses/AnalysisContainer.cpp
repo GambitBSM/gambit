@@ -380,6 +380,12 @@ namespace Gambit
     }
 
 
+    void AnalysisContainer::configure_cutflows(bool enabled)
+    {
+      for (const auto& entry : get_current_analyses_map())
+        entry.second->configure_cutflows(enabled);
+    }
+
     /// Reset specific analysis
     void AnalysisContainer::reset(str collider_name, str analysis_name)
     {

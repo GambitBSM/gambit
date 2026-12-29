@@ -67,25 +67,28 @@ namespace Gambit
         set_analysis_name("CMS_SUS_16_034");
         set_luminosity(35.9);
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME, {
-            "All events",
-            "$\\geq$ 2 SFOS leptons with (sub)leading $p_{T} > 25(20) GeV$",
-            "Extra lepton vetos",
-            "$86 < m_{ll} < 96 GeV$",
-            "2-3 Jets",
-            "$\\Delta\\Phi(E^{miss}_{T},j_{0}),\\Delta\\Phi(E^{miss}_{T},j_{1}) > 0.4$",
-            "Btag veto",
-            "$M_{T2}(ll) > 80 GeV$",
-            "$M_{jj}$ for min $\\Delta\\Phi$ jets $< 150 GeV$",
-            "$E^{miss}_{T} > 100 GeV$",
-            "$E^{miss}_{T} > 150 GeV$",
-            "$E^{miss}_{T} > 250 GeV$",
-            "$E^{miss}_{T} > 350 GeV$"
-          });
-        #endif
+
       }
 
+
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {
+          "All events",
+          "$\\geq$ 2 SFOS leptons with (sub)leading $p_{T} > 25(20) GeV$",
+          "Extra lepton vetos",
+          "$86 < m_{ll} < 96 GeV$",
+          "2-3 Jets",
+          "$\\Delta\\Phi(E^{miss}_{T},j_{0}),\\Delta\\Phi(E^{miss}_{T},j_{1}) > 0.4$",
+          "Btag veto",
+          "$M_{T2}(ll) > 80 GeV$",
+          "$M_{jj}$ for min $\\Delta\\Phi$ jets $< 150 GeV$",
+          "$E^{miss}_{T} > 100 GeV$",
+          "$E^{miss}_{T} > 150 GeV$",
+          "$E^{miss}_{T} > 250 GeV$",
+          "$E^{miss}_{T} > 350 GeV$"
+        });
+      }
 
       void run(const HEPUtils::Event* event)
       {
@@ -233,41 +236,38 @@ namespace Gambit
           }
         }
 
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          const int nBaselineLeptons = baselineMuons.size() + baselineElectrons.size();
-          const bool passLeptonVeto = (nBaselineLeptons == 2);
-          const bool passMllWindow = (mll > 86. && mll < 96.);
-          const bool passJetSelection = ((nSignalJets == 2 || nSignalJets == 3) && pT_j1 > 35.);
-          const bool passDeltaPhi = (deltaPhi_met_j0 > 0.4 && deltaPhi_met_j1 > 0.4);
-          const bool passBtagVeto = (nSignalBJets == 0);
-          const bool passMT2 = (mT2 > 80.);
-          const bool passMjj = (mjj < 150.);
-          const bool passMet100 = (met > 100.);
-          const bool passMet150 = (met > 150.);
-          const bool passMet250 = (met > 250.);
-          const bool passMet350 = (met > 350.);
+          if (cutflow_enabled())
+          {
+            const double w = event->weight();
+            const int nBaselineLeptons = baselineMuons.size() + baselineElectrons.size();
+            const bool passLeptonVeto = (nBaselineLeptons == 2);
+            const bool passMllWindow = (mll > 86. && mll < 96.);
+            const bool passJetSelection = ((nSignalJets == 2 || nSignalJets == 3) && pT_j1 > 35.);
+            const bool passDeltaPhi = (deltaPhi_met_j0 > 0.4 && deltaPhi_met_j1 > 0.4);
+            const bool passBtagVeto = (nSignalBJets == 0);
+            const bool passMT2 = (mT2 > 80.);
+            const bool passMjj = (mjj < 150.);
+            const bool passMet100 = (met > 100.);
+            const bool passMet150 = (met > 150.);
+            const bool passMet250 = (met > 250.);
+            const bool passMet350 = (met > 350.);
 
-          _cutflows[CUTFLOW_NAME].fillinit(w);
-          _cutflows[CUTFLOW_NAME].fillnext(
-            std::vector<bool>{
-              true,
-              preselection,
-              passLeptonVeto,
-              passMllWindow,
-              passJetSelection,
-              passDeltaPhi,
-              passBtagVeto,
-              passMT2,
-              passMjj,
-              passMet100,
-              passMet150,
-              passMet250,
-              passMet350
-            },
-            w
-          );
-        #endif
+            record_cuts(CUTFLOW_NAME, 1, std::vector<bool>{
+                true,
+                preselection,
+                passLeptonVeto,
+                passMllWindow,
+                passJetSelection,
+                passDeltaPhi,
+                passBtagVeto,
+                passMT2,
+                passMjj,
+                passMet100,
+                passMet150,
+                passMet250,
+                passMet350
+              }, w);
+          }
       }
 
 
@@ -296,7 +296,6 @@ namespace Gambit
 
         set_covariance(BKGCOV);
 
-        COMMIT_CUTFLOWS
       }
 
 

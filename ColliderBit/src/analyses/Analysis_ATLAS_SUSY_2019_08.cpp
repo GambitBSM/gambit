@@ -22,7 +22,6 @@
 #include "gambit/ColliderBit/analyses/Cutflow.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-//#define CHECK_CUTFLOW
 
 // Renamed from: Analysis_ATLAS_13TeV_1Lep2b_139invfb
 
@@ -66,23 +65,6 @@ namespace Gambit
         set_analysis_name("ATLAS_SUSY_2019_08");
         set_luminosity(139.);
         set_bkgjson("ColliderBit/data/analyses_json_files/ATLAS_SUSY_2019_08_bkgonly.json");
-
-        #ifdef CHECK_CUTFLOW
-          // Book Cutflows
-          _cutflows.addCutflow("SR",{"no cut",
-                                        "Njet > 2",
-                                        "1st signal lepton",
-                                        "2nd baseline lepton",
-                                        "mT > 50 GeV",
-                                        "MET > 180 GeV",
-                                        "N jet < 3",
-                                        "Nbjet = 2",
-                                        "mbb > 50 GeV",
-                                        "MET > 240 GeV",
-                                        "mbb [100,140]",
-                                        "mlb > 120 GeV",
-                                        "mT cut"});
-        #endif
 
 
       }
@@ -150,14 +132,29 @@ namespace Gambit
         return (jet1->pT() > jet2->pT());
       }
 
+      void book_diagnostics() override
+      {
+        define_cutflow("SR",{"no cut",
+                                      "Njet > 2",
+                                      "1st signal lepton",
+                                      "2nd baseline lepton",
+                                      "mT > 50 GeV",
+                                      "MET > 180 GeV",
+                                      "N jet < 3",
+                                      "Nbjet = 2",
+                                      "mbb > 50 GeV",
+                                      "MET > 240 GeV",
+                                      "mbb [100,140]",
+                                      "mlb > 120 GeV",
+                                      "mT cut"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
-
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          _cutflows.fillinit(w);
-          _cutflows.fillnext(w); // no cut
-        #endif
+          if (cutflow_enabled())
+          {
+            record_all(1, event->weight()); // no cut
+          }
 
         HEPUtils::P4 pmiss = event->missingmom();
         double met = event->met();
@@ -363,24 +360,25 @@ namespace Gambit
         }
 
         // Fill cutflow
-        #ifdef CHECK_CUTFLOW
-          if (SR_njet_geq_2) _cutflows["SR"].fillnext(w);
-          if (SR_nlep_gt_0) _cutflows["SR"].fillnext(w);
-          if (SR_nlep_lt_2) _cutflows["SR"].fillnext(w);
-          if (SR_mt_gt_50) _cutflows["SR"].fillnext(w);
-          if (SR_ETmiss_gt_180) _cutflows["SR"].fillnext(w);
-          if (SR_njet_leq_3) _cutflows["SR"].fillnext(w);
-          if (SR_nbjet_eq_2) _cutflows["SR"].fillnext(w);
-          if (SR_mbb_gt_50) _cutflows["SR"].fillnext(w);
-          if (SR_ETmiss_gt_240) _cutflows["SR"].fillnext(w);
-          if (SR_mbb_100_140) _cutflows["SR"].fillnext(w);
-          if (SR_mlb_gt_120) _cutflows["SR"].fillnext(w);
+          if (cutflow_enabled())
+          {
+            if (SR_njet_geq_2) record_cut("SR", 2, event->weight());
+            if (SR_nlep_gt_0) record_cut("SR", 3, event->weight());
+            if (SR_nlep_lt_2) record_cut("SR", 4, event->weight());
+            if (SR_mt_gt_50) record_cut("SR", 5, event->weight());
+            if (SR_ETmiss_gt_180) record_cut("SR", 6, event->weight());
+            if (SR_njet_leq_3) record_cut("SR", 7, event->weight());
+            if (SR_nbjet_eq_2) record_cut("SR", 8, event->weight());
+            if (SR_mbb_gt_50) record_cut("SR", 9, event->weight());
+            if (SR_ETmiss_gt_240) record_cut("SR", 10, event->weight());
+            if (SR_mbb_100_140) record_cut("SR", 11, event->weight());
+            if (SR_mlb_gt_120) record_cut("SR", 12, event->weight());
 
-          // @todo change such that all three mT bin cuts be checked at once
-          //if (SR_mt_100_160) _cutflows["SR"].fillnext(w);
-          //if (SR_mt_160_240) _cutflows["SR"].fillnext(w);
-          if (SR_mt_gt_240) _cutflows["SR"].fillnext(w);
-        #endif
+            // @todo change such that all three mT bin cuts be checked at once
+            //if (SR_mt_100_160) _cutflows["SR"].fillnext(event->weight());
+            //if (SR_mt_160_240) _cutflows["SR"].fillnext(event->weight());
+            if (SR_mt_gt_240) record_cut("SR", 13, event->weight());
+          }
 
         // Fill SR's
         if (SR_njet_geq_2 && SR_nlep_gt_0 && SR_nlep_lt_2 && SR_mt_gt_50 && SR_ETmiss_gt_180 && SR_njet_leq_3 && SR_nbjet_eq_2 && SR_mbb_gt_50 && SR_ETmiss_gt_240 && SR_mbb_100_140)
@@ -431,7 +429,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SRLMEM_mct2_1"), 11 , {11.3, 3.1}));
         add_result(SignalRegionData(_counters.at("SRLMEM_mct2_2"), 7 , {7.3, 1.5}));
 
-        COMMIT_CUTFLOWS;
 
       }
 

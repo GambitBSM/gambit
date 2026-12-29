@@ -98,6 +98,9 @@ namespace Gambit
         /// Initialize analyses (by names) for the current collider
         void init(const std::vector<str>&);
 
+        /// Book optional cutflows once, after the final analysis names are known.
+        void configure_cutflows(bool enabled);
+
         /// Reset specific analysis
         void reset(str, str);
         /// Reset all analyses for given collider

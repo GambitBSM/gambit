@@ -24,7 +24,6 @@
 #include <memory>
 
 using namespace std;
-// #define CHECK_CUTFLOW
 
 namespace Gambit
 {
@@ -52,15 +51,16 @@ namespace Gambit
                 _counters["SR0L-04"] = EventCounter("SR0L-04"); // 1t, 0H, >=7j, >=4b, HM
                 _counters["SR0L-05"] = EventCounter("SR0L-05"); // >=2tH, >=7j, >=4b
 
-#ifdef CHECK_CUTFLOW
-                DEFINE_HISTOGRAM_1D_UNIFORM("NHiggs", 5, 0., 5., "Higgs-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Ntop", 5, 0., 5., "Top-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Njet", 10, 5., 15., "Jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Nbjet", 6, 2., 8., "B-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR1L_03", 12, 500., 3500., "m_eff [GeV]")
-                DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR0L_01", 12, 500., 3500., "m_eff [GeV]")
-                DEFINE_HISTOGRAM_1D_UNIFORM("mTBmin", 20, 0., 500., "m_T^{b,min} [GeV]")
-#endif
+                if (Histogram1D::check_histogram())
+                {
+                  DEFINE_HISTOGRAM_1D_UNIFORM("NHiggs", 5, 0., 5., "Higgs-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Ntop", 5, 0., 5., "Top-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Njet", 10, 5., 15., "Jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Nbjet", 6, 2., 8., "B-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR1L_03", 12, 500., 3500., "m_eff [GeV]")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR0L_01", 12, 500., 3500., "m_eff [GeV]")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("mTBmin", 20, 0., 500., "m_T^{b,min} [GeV]")
+                }
 
                 set_analysis_name("ATLAS_EXOT_2016_013");
                 set_luminosity(36.1);
@@ -235,10 +235,8 @@ namespace Gambit
                 bool presel0L = (n_leptons == 0) && (njets >= 6) && (nbjets >= 2) && (met > 200.) && (mindPhijetMet > 0.4);
 
                 // cout << "After preselection" << endl;
-#ifdef CHECK_CUTFLOW
                 if (presel0L) FILL_HISTOGRAM_1D("Nbjet", nbjets + 0.5)
                 if (presel1L) FILL_HISTOGRAM_1D("Njet", njets + 0.5)
-#endif
 
                 if (presel1L && njets >= 6)
                 {
@@ -246,9 +244,7 @@ namespace Gambit
                     int Ntop = topJets.size();
                     int NHiggs = higgsJets.size();
 
-#ifdef CHECK_CUTFLOW
                     FILL_HISTOGRAM_1D("NHiggs", NHiggs + 0.5)
-#endif
 
                     double meff = signalLeptons[0]->pT() + met;
                     for (const HEPUtils::Jet *jet : signalJets)
@@ -267,9 +263,7 @@ namespace Gambit
                     if (sr1l04) _counters.at("SR1L-04").add_event(event);
                     if (sr1l05) _counters.at("SR1L-05").add_event(event);
 
-#ifdef CHECK_CUTFLOW
                     if (sr1l03) FILL_HISTOGRAM_1D("meff_SR1L_03", meff)
-#endif
 
                     // cout << "17. After SR1L event counting" << endl;
                 }
@@ -280,9 +274,7 @@ namespace Gambit
                     int NHiggs = higgsJets.size();
                     int NtH = Ntop + NHiggs;
 
-#ifdef CHECK_CUTFLOW
                     FILL_HISTOGRAM_1D("Ntop", Ntop + 0.5)
-#endif
 
                     double meff = met;
                     for (const HEPUtils::Jet *jet : signalJets)
@@ -294,11 +286,9 @@ namespace Gambit
                     double mTBmin = (nbjets >= 3) ? min(get_mT(signalBjets[2]->mom(), pmiss), mTb12) : mTb12;
 
                     // cout << "27. Calculated mTb12 and mTBmin" << endl;
-#ifdef CHECK_CUTFLOW
                     if ((NtH >= 2) && (nbjets == 2)) FILL_HISTOGRAM_1D("meff_SR0L_01", meff)
                     if ((NtH >= 2) && (nbjets == 2) && (mTBmin <= 500.)) FILL_HISTOGRAM_1D("mTBmin", mTBmin)
                     if ((NtH >= 2) && (nbjets == 2) && (mTBmin > 500.)) FILL_HISTOGRAM_1D("mTBmin", 490.)
-#endif
 
                     bool sr0l01 = (NtH >= 2) && (nbjets == 2) && (mTBmin > 160.) && (meff > 1000.);
                     bool sr0l02 = (Ntop == 1) && (NHiggs == 1) && (nbjets == 3) && (mTBmin > 160.) && (meff > 1000.);
@@ -332,9 +322,7 @@ namespace Gambit
                 add_result(SignalRegionData(_counters.at("SR0L-04"), 18., {21.6, 1.4}));
                 add_result(SignalRegionData(_counters.at("SR0L-05"), 29., {28.8, 3.1}));
 
-#ifdef CHECK_CUTFLOW
-                COMMIT_HISTOGRAMS;
-#endif
+                if (Histogram1D::check_histogram()) { COMMIT_HISTOGRAMS; }
                 return;
             }
 
@@ -346,15 +334,16 @@ namespace Gambit
                     pair.second.reset();
                 }
 
-#ifdef CHECK_CUTFLOW
-                DEFINE_HISTOGRAM_1D_UNIFORM("NHiggs", 5, 0., 5., "Higgs-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Ntop", 5, 0., 5., "Top-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Njet", 10, 5., 15., "Jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("Nbjet", 6, 2., 8., "B-tagged jet multiplicity")
-                DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR1L_03", 12, 500., 3500., "m_eff [GeV]")
-                DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR0L_01", 12, 500., 3500., "m_eff [GeV]")
-                DEFINE_HISTOGRAM_1D_UNIFORM("mTBmin", 20, 0., 500., "m_T^{b,min} [GeV]")
-#endif
+                if (Histogram1D::check_histogram())
+                {
+                  DEFINE_HISTOGRAM_1D_UNIFORM("NHiggs", 5, 0., 5., "Higgs-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Ntop", 5, 0., 5., "Top-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Njet", 10, 5., 15., "Jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("Nbjet", 6, 2., 8., "B-tagged jet multiplicity")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR1L_03", 12, 500., 3500., "m_eff [GeV]")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("meff_SR0L_01", 12, 500., 3500., "m_eff [GeV]")
+                  DEFINE_HISTOGRAM_1D_UNIFORM("mTBmin", 20, 0., 500., "m_T^{b,min} [GeV]")
+                }
             }
         };
         DEFINE_ANALYSIS_FACTORY(ATLAS_EXOT_2016_013)

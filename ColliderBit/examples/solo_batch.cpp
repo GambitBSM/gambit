@@ -98,6 +98,7 @@ namespace Gambit
         struct AnalysisAccumulator
         {
           AnalysisData data;
+          Cutflows cutflows;
           std::vector<double> n_sig_scaled_err2;
         };
 
@@ -407,75 +408,45 @@ namespace Gambit
           return payloads;
         }
 
-        /// Reconstruct optional cutflows, with the first count representing input events.
-        /// Missing cutflows give an empty collection; malformed entries are rejected.
-        Cutflows parse_cutflows_or_empty(const nlohmann::json& analysis_json)
+        /// Only additive moments survive a file boundary. Recompute all ratios after merging.
+        Cutflows parse_cutflows(const nlohmann::json& analysis)
         {
-          Cutflows cutflows;
-          if (!analysis_json.contains("cutflows"))
+          Cutflows result;
+          const auto& paths = analysis.at("cutflows");
+          if (!paths.is_array()) throw std::runtime_error("Expected a cutflow array");
+          for (const auto& path : paths)
           {
-            return cutflows;
+            const auto name = path.at("name").get<std::string>();
+            const auto& rows = path.at("cuts");
+            const double scale = path.at("yield_factor").get<double>();
+            if (!rows.is_array() || rows.empty() || !std::isfinite(scale) || scale < 0
+                || (!result.cfs.empty() && result.yield_factor != scale))
+              throw std::runtime_error("Invalid cutflow data for " + name);
+            result.yield_factor = scale;
+            std::vector<std::string> labels;
+            std::vector<int> parents;
+            std::vector<WeightedCount> counts;
+            for (const auto& row : rows)
+            {
+              const auto label = row.at("cut_name").get<std::string>();
+              if (row.at("cut_index") != counts.size() || (counts.empty() && label != "initial")
+                  || !row.at("n").is_number_unsigned() || !row.at("parent").is_number_integer())
+                throw std::runtime_error("Invalid cutflow row for " + name);
+              if (!counts.empty()) labels.push_back(label);
+              parents.push_back(row.at("parent").get<int>());
+              WeightedCount count;
+              count.n = row.at("n").get<std::uint64_t>();
+              count.sumW = row.at("sumW").get<double>();
+              count.sumW2 = row.at("sumW2").get<double>();
+              if (!std::isfinite(count.sumW) || !std::isfinite(count.sumW2) || count.sumW2 < 0
+                  || row.at("count").get<double>() != count.sumW)
+                throw std::runtime_error("Invalid cutflow moments for " + name);
+              counts.push_back(count);
+            }
+            result.addCutflow(name, labels, parents);
+            result.cfs.back().counts = std::move(counts);
           }
-
-          const nlohmann::json& cutflows_json = analysis_json.at("cutflows");
-          if (!cutflows_json.is_array())
-          {
-            throw std::runtime_error("cutflows entry in JSON output must be an array.");
-          }
-
-          for (const nlohmann::json& cf_json : cutflows_json)
-          {
-            if (!cf_json.is_object())
-            {
-              throw std::runtime_error("Each cutflow entry in JSON output must be an object.");
-            }
-
-            const std::string cf_name = cf_json.value("name", std::string());
-            if (cf_name.empty())
-            {
-              throw std::runtime_error("Cutflow entry in JSON output is missing a non-empty name.");
-            }
-
-            if (!cf_json.contains("cuts") || !cf_json.at("cuts").is_array())
-            {
-              throw std::runtime_error("Cutflow '" + cf_name + "' has invalid/missing cuts array in JSON output.");
-            }
-
-            const nlohmann::json& cuts_json = cf_json.at("cuts");
-            if (cuts_json.empty())
-            {
-              throw std::runtime_error("Cutflow '" + cf_name + "' has an empty cuts array in JSON output.");
-            }
-
-            std::vector<std::string> cut_names;
-            cut_names.reserve(cuts_json.size() - 1);
-            std::vector<double> counts;
-            counts.reserve(cuts_json.size());
-
-            for (std::size_t i = 0; i < cuts_json.size(); ++i)
-            {
-              const nlohmann::json& cut_json = cuts_json.at(i);
-              if (!cut_json.is_object() || !cut_json.contains("count"))
-              {
-                throw std::runtime_error(
-                  "Cutflow '" + cf_name + "' has invalid cut entry in JSON output.");
-              }
-
-              counts.push_back(cut_json.at("count").get<double>());
-
-              if (i > 0)
-              {
-                const std::string cut_name = cut_json.value("cut_name", std::string());
-                cut_names.push_back(cut_name.empty() ? ("cut_" + std::to_string(i)) : cut_name);
-              }
-            }
-
-            Cutflow cf(cf_name, cut_names);
-            cf.counts = counts;
-            cutflows.addCutflow(cf);
-          }
-
-          return cutflows;
+          return result;
         }
 
         /// Compare metadata numbers using relative tolerance with a unit absolute floor.
@@ -516,22 +487,20 @@ namespace Gambit
           return cov;
         }
 
-        /// Seed metadata, background data and cutflows from the first file, and
+        /// Seed metadata and background data from the first file, and
         /// initialise zero signal yields and variances for subsequent accumulation.
         void initialize_accumulator(
           AnalysisAccumulator& acc,
           const std::string& analysis_name,
           const std::string& collider_name,
           const nlohmann::json& analysis_json,
-          const std::vector<SRPayload>& sr_payloads,
-          const Cutflows& cutflows)
+          const std::vector<SRPayload>& sr_payloads)
         {
           acc.data.analysis_name = analysis_name;
           acc.data.collider_name = collider_name;
           acc.data.luminosity = analysis_json.value("luminosity", 0.0);
           acc.data.bkgjson_path = analysis_json.value("bkgjson_path", std::string());
           acc.data.srcov = parse_covariance_matrix_or_empty(analysis_json);
-          acc.data.cutflows = cutflows;
 
           acc.data.srdata.clear();
           acc.data.srdata_identifiers.clear();
@@ -598,43 +567,20 @@ namespace Gambit
           }
         }
 
-        /// Add raw cutflow counts after checking matching names and cut structure.
-        /// These diagnostic counts are not weighted by process cross sections.
-        void accumulate_cutflows(
-          Cutflows& target,
-          const Cutflows& incoming,
-          const std::string& analysis_name)
+        /// The first file contributes with exactly the same coefficient as later files.
+        void accumulate_cutflows(AnalysisAccumulator& acc, const nlohmann::json& analysis, double factor)
         {
-          if (incoming.cfs.empty()) return;
+          const Cutflows file = parse_cutflows(analysis);
+          if (acc.data.srdata.empty())
+            for (const auto& cf : file.cfs) acc.cutflows.addCutflow(cf.name, cf.cuts, cf.parents);
+          acc.cutflows.combine(file, factor);
+        }
 
-          if (target.cfs.empty())
-          {
-            target = incoming;
-            return;
-          }
-
-          if (target.cfs.size() != incoming.cfs.size())
-          {
-            throw std::runtime_error(
-              "Inconsistent number of cutflows across batch runs for analysis " + analysis_name + ".");
-          }
-
-          for (std::size_t i = 0; i < target.cfs.size(); ++i)
-          {
-            Cutflow& dst = target.cfs[i];
-            const Cutflow& src = incoming.cfs[i];
-
-            if (dst.name != src.name || dst.cuts != src.cuts || dst.counts.size() != src.counts.size())
-            {
-              throw std::runtime_error(
-                "Inconsistent cutflow structure across batch runs for analysis " + analysis_name + ".");
-            }
-
-            for (std::size_t j = 0; j < dst.counts.size(); ++j)
-            {
-              dst.counts[j] += src.counts[j];
-            }
-          }
+        void finalize_cutflows(AnalysisData& data, Cutflows& flows, double factor)
+        {
+          if (flows.cfs.empty()) return;
+          flows.yield_factor = factor;
+          data.cutflows = std::make_shared<const Cutflows>(std::move(flows));
         }
 
         /// Reconstruct optional 1D/2D histogram bins, sumw2 and overflow information.
@@ -905,6 +851,7 @@ namespace Gambit
                << "jets=" << YAML::Dump(settings.getValue<YAML::Node>("jet_collections")) << '\n';
 #ifdef CHECK_CUTFLOW
           text << "cutflow_support=1\n";
+          if (cutflow_requested(settings)) text << "cutflow_moments=n,sumW,sumW2,parents\n";
           text << "check_cutflow="
                << (settings.getValueOrDef<bool>(false, "check_cutflow") ? 1 : 0) << '\n';
 #else
@@ -1305,7 +1252,8 @@ namespace Gambit
           }
         }
 
-        bool stored_json_matches(const nlohmann::json& result, const PlannedFile& planned, double sigma_stored)
+        bool stored_json_matches(const nlohmann::json& result, const PlannedFile& planned,
+                                 double sigma_stored, bool check_cutflow)
         {
           const auto& inputs = result.at("run").at("input_files");
           if (!inputs.is_array() || inputs.size() != 1) return false;
@@ -1313,6 +1261,19 @@ namespace Gambit
           if (result.at("run").at("n_events").get<long long>() != planned.statistics.n_events) return false;
           if (!is_consistent(inputs.at(0).at("process_cross_section_fb").get<double>(), sigma_stored))
             return false;
+          if (result.at("run").at("check_cutflow") != check_cutflow) return false;
+          if (check_cutflow)
+          {
+            // Only nominal file moments can be reused with a new process mixture.
+            if (inputs.at(0).at("weight_scale").get<double>() != 1.) return false;
+            const auto n = static_cast<std::uint64_t>(planned.statistics.n_events);
+            for (const auto& analysis : result.at("analyses"))
+            {
+              const auto flows = parse_cutflows(analysis);
+              for (const auto& cf : flows.cfs)
+                if (cf.counts.front().n != n) return false;
+            }
+          }
           return result.contains("analyses");
         }
 
@@ -1439,22 +1400,26 @@ namespace Gambit
 
             const nlohmann::json& analysis_json = analysis_item.value();
             const std::vector<SRPayload> sr_payloads = parse_sorted_sr_payloads(analysis_json);
-            const Cutflows file_cutflows = parse_cutflows_or_empty(analysis_json);
             const Histograms file_histograms = parse_histograms_or_empty(analysis_json);
             Histograms weighted_histograms = file_histograms;
             weighted_histograms.scale(process_weight);
 
             AnalysisAccumulator& acc = accumulators[analysis_name];
+            // Single-run children already carry N_file / S_file in their weights.
+            const auto& collider = SoloInput::find_collider(prepared_input, completed.job.collider_name);
+            const double file_scale = mixture_scale(collider_event_totals.at(collider.name),
+              collider.cross_section_fb, completed.job.cross_section_fb, process_sum_weights)
+              * prepared_input.input_statistics.at(completed.job.hepmc_file).sum_weights / completed.n_events;
+            accumulate_cutflows(acc, analysis_json, file_scale);
             if (acc.data.srdata.empty())
             {
               initialize_accumulator(acc, analysis_name, completed.job.collider_name,
-                                     analysis_json, sr_payloads, file_cutflows);
+                                     analysis_json, sr_payloads);
               acc.data.histograms = weighted_histograms;
             }
             else
             {
               validate_payload_consistency(acc, analysis_name, sr_payloads, analysis_json);
-              accumulate_cutflows(acc.data.cutflows, file_cutflows, analysis_name);
               accumulate_histograms(acc.data.histograms, weighted_histograms, analysis_name);
             }
 
@@ -1495,6 +1460,7 @@ namespace Gambit
           const SoloInput::ColliderInput& collider =
             SoloInput::find_collider(prepared_input, data.collider_name);
           const long long collider_events = collider_event_totals.at(collider.name);
+          finalize_cutflows(data, acc.cutflows, data.luminosity * collider.cross_section_fb / collider_events);
 
           for (std::size_t sr_index = 0; sr_index < data.srdata.size(); ++sr_index)
           {
@@ -1687,8 +1653,9 @@ namespace Gambit
             const auto& json = item.value();
             AnalysisAccumulator accumulator;
             const auto payloads = parse_sorted_sr_payloads(json);
-            initialize_accumulator(accumulator, item.key(), collider.name, json, payloads,
-                                   parse_cutflows_or_empty(json));
+            initialize_accumulator(accumulator, item.key(), collider.name, json, payloads);
+            auto flows = parse_cutflows(json);
+            finalize_cutflows(accumulator.data, flows, flows.yield_factor);
             accumulator.data.histograms = parse_histograms_or_empty(json);
             accumulator.data.detector_name = json.at("detector").get<std::string>();
             for (std::size_t i = 0; i < payloads.size(); ++i)
@@ -1869,7 +1836,7 @@ namespace Gambit
                     item.reason = "incomplete";
                     item.result = read_json_file(item.json_path);
                     item.sigma_stored = stamp.at("sigma_stored_fb").get<double>();
-                    usable = stored_json_matches(item.result, item, item.sigma_stored);
+                    usable = stored_json_matches(item.result, item, item.sigma_stored, cutflow_requested(settings));
                     if (usable && export_csv)
                     {
                       item.reason = "CSV mismatch";
@@ -1977,7 +1944,7 @@ namespace Gambit
               "Checkpoint child used an unexpected cross section for " + item.job.hepmc_file);
           }
           item.sigma_stored = sigma_stored;
-          if (!stored_json_matches(item.result, item, item.sigma_stored))
+          if (!stored_json_matches(item.result, item, item.sigma_stored, cutflow_requested(settings)))
           {
             throw std::runtime_error(
               "Checkpoint child result does not match the scanned HepMC file " + item.job.hepmc_file);
@@ -2127,11 +2094,11 @@ namespace Gambit
             const std::vector<SRPayload> payloads = parse_sorted_sr_payloads(analysis_json);
             const bool seeding = accumulators[analysis_name].data.srdata.empty();
             AnalysisAccumulator& accumulator = accumulators[analysis_name];
+            accumulate_cutflows(accumulator, analysis_json, reported_scale);
             if (seeding)
             {
               initialize_accumulator(
-                accumulator, analysis_name, collider.name, analysis_json, payloads,
-                parse_cutflows_or_empty(analysis_json));
+                accumulator, analysis_name, collider.name, analysis_json, payloads);
               accumulator.data.detector_name = analysis_json.at("detector").get<std::string>();
               accumulator.data.histograms = parse_histograms_or_empty(analysis_json);
               accumulator.data.histograms.scale(factor);
@@ -2139,8 +2106,6 @@ namespace Gambit
             else
             {
               validate_payload_consistency(accumulator, analysis_name, payloads, analysis_json);
-              accumulate_cutflows(
-                accumulator.data.cutflows, parse_cutflows_or_empty(analysis_json), analysis_name);
               Histograms weighted = parse_histograms_or_empty(analysis_json);
               weighted.scale(factor);
               accumulate_histograms(accumulator.data.histograms, weighted, analysis_name);
@@ -2193,6 +2158,8 @@ namespace Gambit
               "Checkpoint merge requires a positive cross section and luminosity for "
               + analysis_name);
           }
+          finalize_cutflows(data, accumulator.cutflows,
+                            data.luminosity * collider.cross_section_fb / collider_count);
           const double to_mc = static_cast<double>(collider_count)
             / (data.luminosity * collider.cross_section_fb);
           for (std::size_t sr_index = 0; sr_index < data.srdata.size(); ++sr_index)

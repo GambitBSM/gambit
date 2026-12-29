@@ -2317,12 +2317,6 @@ namespace Gambit
           //   }
           // }
 
-          //////////////////
-          // Preselection //
-
-          BEGIN_PRESELECTION
-          END_PRESELECTION
-
           // ///////////////////////////////////
           // // Signal regions //
 

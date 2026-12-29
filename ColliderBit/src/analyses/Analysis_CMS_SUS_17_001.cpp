@@ -146,26 +146,25 @@ namespace Gambit {
 
             set_analysis_name("CMS_SUS_17_001");
             set_luminosity(35.9);
+        }
 
-            #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow(CUTFLOW_NAME, {
-                "2 OS lepton",
-                "m(ll)>20 GeV",
-                "|m(ll)-mZ|>15 GeV",
-                "Njets>2",
-                "Nbjets>1",
-                "MET>80 GeV",
-                "S>5 GeV^{1/2}",
-                "cosPhi(MET,j1)<0.80",
-                "cosPhi(MET,j2)<0.96",
-                "MT2(ll)>140"
-            });
-            #endif
-
+        void book_diagnostics() override
+        {
+          define_cutflow(CUTFLOW_NAME, {
+              "2 OS lepton",
+              "m(ll)>20 GeV",
+              "|m(ll)-mZ|>15 GeV",
+              "Njets>2",
+              "Nbjets>1",
+              "MET>80 GeV",
+              "S>5 GeV^{1/2}",
+              "cosPhi(MET,j1)<0.80",
+              "cosPhi(MET,j2)<0.96",
+              "MT2(ll)>140"
+          });
         }
 
         void run(const HEPUtils::Event* event) {
-
             // Missing energy
             double met = event->met();
             HEPUtils::P4 ptot = event->missingmom();
@@ -354,22 +353,22 @@ namespace Gambit {
                 }
 
             }
-            #ifdef CHECK_CUTFLOW
-            const double w = event->weight();
-            _cutflows[CUTFLOW_NAME].fillinit(w);
-            _cutflows[CUTFLOW_NAME].fillnext({
-                cut_2OSLep,
-                cut_mllGt20,
-                cut_mllMZ,
-                cut_Njet,
-                cut_Nbjet,
-                cut_PTmis,
-                cut_SGt5,
-                cut_csj1,
-                cut_csj2,
-                cut_MT2ll140
-            }, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              const double w = event->weight();
+              record_cuts(CUTFLOW_NAME, 1, {
+                  cut_2OSLep,
+                  cut_mllGt20,
+                  cut_mllMZ,
+                  cut_Njet,
+                  cut_Nbjet,
+                  cut_PTmis,
+                  cut_SGt5,
+                  cut_csj1,
+                  cut_csj2,
+                  cut_MT2ll140
+              }, w);
+            }
 
             bool pre_cut= cut_2OSLep && cut_mllGt20 && cut_mllMZ && cut_Njet && cut_Nbjet && cut_PTmis && cut_SGt5 && cut_csj1 && cut_csj2 ;
             // signal region
@@ -514,7 +513,6 @@ namespace Gambit {
             };
 
             set_covariance(BKGCOV);
-            COMMIT_CUTFLOWS;
             return;
         }
 

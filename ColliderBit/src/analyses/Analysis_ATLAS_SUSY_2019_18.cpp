@@ -59,13 +59,21 @@ namespace Gambit
         set_luminosity(139);
 //
 //        // Counters for the number of accepted events for each signal region
-        defineSignalRegion("SRdiTau_cuts_0", "di-tau preselection", "OS(tau1,tau2) == 1", "MET > 280 GeV");//, "mT2 > 70 GeV");
-        defineSignalRegion("SRsingleTau_pT50-100_cuts_0", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV");//, "pTtau1: [50, 100] GeV");
-        defineSignalRegion("SRsingleTau_pT100-200_cuts_0", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV");//, "pTtau1: [100, 200] GeV");
-        defineSignalRegion("SRsingleTau_pT200_cuts_0", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV");//, "pTtau1 > 200 GeV");
+        defineSignalRegion("SRdiTau_cuts_0");//, "mT2 > 70 GeV");
+        defineSignalRegion("SRsingleTau_pT50-100_cuts_0");//, "pTtau1: [50, 100] GeV");
+        defineSignalRegion("SRsingleTau_pT100-200_cuts_0");//, "pTtau1: [100, 200] GeV");
+        defineSignalRegion("SRsingleTau_pT200_cuts_0");//, "pTtau1 > 200 GeV");
 //
       }
 //
+      void book_diagnostics() override
+      {
+        define_cutflow("SRdiTau_cuts_0", {"Preselection", "di-tau preselection", "OS(tau1,tau2) == 1", "MET > 280 GeV", "Final"});
+        define_cutflow("SRsingleTau_pT50-100_cuts_0", {"Preselection", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV", "Final"});
+        define_cutflow("SRsingleTau_pT100-200_cuts_0", {"Preselection", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV", "Final"});
+        define_cutflow("SRsingleTau_pT200_cuts_0", {"Preselection", "single-tau Preselection", "MET > 280 GeV", "mTtau > 150 GeV", "summTb > 700 GeV", "sT > 600 GeV", "Final"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
 //        std::cout<<"start of run"<<std::endl;
@@ -192,7 +200,6 @@ namespace Gambit
         bool bTaus_diTau_presel = false; // di-tau Pre-selection cut
 
         // Perform all pre-selection cuts
-        BEGIN_PRESELECTION
         while(true)
         {
 
@@ -230,7 +237,7 @@ namespace Gambit
 
         // If event doesn't pass Pre-selection, exit early
         if (!bTaus_presel) return;
-      END_PRESELECTION
+      RECORD_ALL(1, event->weight());
 
         /* Signal Regions */
 
@@ -261,28 +268,28 @@ namespace Gambit
           if (bTaus_diTau_presel)
           {
 //            std::cout<<"passed presel"<<std::endl;
-            LOG_CUT("SRdiTau_cuts_0");
+            RECORD_PATHS(2, event->weight(), "SRdiTau_cuts_0");;
           }
           else {break;}
 
           if (signalTaus.at(0)->pid()*signalTaus.at(1)->pid()<0)
           {
 //            std::cout<<"OS pair"<<std::endl;
-            LOG_CUT("SRdiTau_cuts_0");
+            RECORD_PATHS(3, event->weight(), "SRdiTau_cuts_0");;
           }
           else {break;}
 
           if (met > 280.)
           {
 //            std::cout<<"met>280"<<std::endl;
-            LOG_CUT("SRdiTau_cuts_0");
+            RECORD_PATHS(4, event->weight(), "SRdiTau_cuts_0");;
           }
           else {break;}
 
           if (mT2 > 70.)
           {
 //            std::cout<<"mt2>70"<<std::endl;
-            FILL_SIGNAL_REGION("SRdiTau_cuts_0");
+            { FILL_SIGNAL_REGION("SRdiTau_cuts_0"); RECORD_FINAL("SRdiTau_cuts_0", event->weight()); }
           }
 
           // Applied all cuts
@@ -296,52 +303,52 @@ namespace Gambit
           if (bTaus_singleTau_presel)
           {
 //            std::cout<<"presel passed"<<std::endl;
-            LOG_CUT("SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");
+            RECORD_PATHS(2, event->weight(), "SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");;
           }
           else {break;}
 
           if (met > 280.)
           {
 //            std::cout<<"met>280"<<std::endl;
-            LOG_CUT("SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");
+            RECORD_PATHS(3, event->weight(), "SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");;
           }
           else {break;}
 
           if (mTtau > 150.)
           {
 //            std::cout<<"mTtau>150"<<std::endl;
-            LOG_CUT("SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");
+            RECORD_PATHS(4, event->weight(), "SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");;
           }
           else {break;}
 
           if (summTb > 700.)
           {
 //            std::cout<<"summTb>700"<<std::endl;
-            LOG_CUT("SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");
+            RECORD_PATHS(5, event->weight(), "SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");;
           }
           else {break;}
 
           if (sT > 600.)
           {
 //            std::cout<<"sT>600"<<std::endl;
-            LOG_CUT("SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");
+            RECORD_PATHS(6, event->weight(), "SRsingleTau_pT50-100_cuts_0", "SRsingleTau_pT100-200_cuts_0", "SRsingleTau_pT200_cuts_0");;
           }
           else {break;}
 
           if (pTtau1 > 50. && pTtau1 <= 100.)
           {
 //            std::cout<<"pTtau1=[0,100]"<<std::endl;
-            FILL_SIGNAL_REGION("SRsingleTau_pT50-100_cuts_0");
+            { FILL_SIGNAL_REGION("SRsingleTau_pT50-100_cuts_0"); RECORD_FINAL("SRsingleTau_pT50-100_cuts_0", event->weight()); }
           }
           else if (pTtau1 > 100. && pTtau1 <= 200.)
           {
 //            std::cout<<"pTtau1=[100,200]"<<std::endl;
-            FILL_SIGNAL_REGION("SRsingleTau_pT100-200_cuts_0");
+            { FILL_SIGNAL_REGION("SRsingleTau_pT100-200_cuts_0"); RECORD_FINAL("SRsingleTau_pT100-200_cuts_0", event->weight()); }
           }
           else if (pTtau1 > 200.)
           {
 //            std::cout<<"pTtau1>200"<<std::endl;
-            FILL_SIGNAL_REGION("SRsingleTau_pT200_cuts_0");
+            { FILL_SIGNAL_REGION("SRsingleTau_pT200_cuts_0"); RECORD_FINAL("SRsingleTau_pT200_cuts_0", event->weight()); }
           }
 
           // Applied all cuts
@@ -361,7 +368,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("SRsingleTau_pT200_cuts_0", 2., 2.05, 0.64);
         COMMIT_SIGNAL_REGION("SRdiTau_cuts_0", 2., 4.1, 1.0);
 
-        COMMIT_CUTFLOWS;
       }
 
     protected:

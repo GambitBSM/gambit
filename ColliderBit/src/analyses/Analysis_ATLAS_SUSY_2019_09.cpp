@@ -22,7 +22,6 @@
 
 // Old Analysis Name: ATLAS_13TeV_3LEP_139invfb
 
-// #define CHECK_CUTFLOW
 
 #include "gambit/ColliderBit/analyses/Analysis.hpp"
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
@@ -100,93 +99,6 @@ namespace Gambit
         //      _counters["SR-Wh-DFOS-2"] = EventCounter("SR-Wh-DFOS-2");
         // WZ off-shell
 
-#ifdef CHECK_CUTFLOW
-// Book named (non-SR) benchmark cutflows for diagnostics
-#define ATLAS_SUSY_2019_09_BM_CUTS_WZ \
-              "Total events", \
-              "Total events x leptonic BR", \
-              "Total events x leptonic BR x lepton filter", \
-              "Leptons + ETmiss", \
-              "nSFOS", \
-              "Trigger", \
-              "n_bjets = 0", \
-              "m_ll > 12 GeV", \
-              "|m_3l-m_Z| > 15 GeV", \
-              "75 GeV < m_ll < 105 GeV", \
-              "\twith MC to data weight", \
-              "n_jets = 0", \
-              "\t100 GeV < m_T < 160 GeV", \
-              "\t\tSR^WZ-1", \
-              "\t\tSR^WZ-2", \
-              "\t\tSR^WZ-3", \
-              "\t\tSR^WZ-4", \
-              "\tm_T > 160 GeV", \
-              "\t\tSR^WZ-5", \
-              "\t\tSR^WZ-6", \
-              "\t\tSR^WZ-7", \
-              "\t\tSR^WZ-8", \
-              "SR^WZ_0j", \
-              "n_jets > 0, H_T < 200 GeV", \
-              "\t100 GeV < m_T < 160 GeV", \
-              "\t\tSR^WZ-9", \
-              "\t\tSR^WZ-10", \
-              "\t\tSR^WZ-11", \
-              "\t\tSR^WZ-12", \
-              "\tm_T > 160 GeV", \
-              "\t\tSR^WZ-13", \
-              "\t\tSR^WZ-14", \
-              "\t\tSR^WZ-15", \
-              "\t\tSR^WZ-16", \
-              "n_jets > 0, H_T > 200 GeV", \
-              "H_T^lep < 350 GeV", \
-              "\tm_T > 100 GeV", \
-              "\t\tSR^WZ-17", \
-              "\t\tSR^WZ-18", \
-              "\t\tSR^WZ-19", \
-              "\t\tSR^WZ-20", \
-              "SR^WZ_nj"
-
-#define ATLAS_SUSY_2019_09_BM_CUTS_Wh \
-              "Total events", \
-              "Total events x leptonic BR", \
-              "Total events x leptonic BR x lepton filter", \
-              "Leptons + ETmiss", \
-              "Trigger", \
-              "n_bjets = 0", \
-              "nSFOS > 0", \
-              "m_ll > 12 GeV", \
-              "|m_3l-m_Z| > 15 GeV", \
-              "with MC to data weight", \
-              "m_ll < 75 GeV", \
-              "\tn_jets = 0", \
-              "\t\tSR^Wh-1", \
-              "\t\tSR^Wh-2", \
-              "\t\tSR^Wh-3", \
-              "\t\tSR^Wh-4", \
-              "\t\tSR^Wh-5", \
-              "\t\tSR^Wh-6", \
-              "\t\tSR^Wh-7", \
-              "\tn_jets > 0, H_T < 200 GeV", \
-              "\t\tSR^Wh-8", \
-              "\t\tSR^Wh-9", \
-              "\t\tSR^Wh-10", \
-              "\t\tSR^Wh-11", \
-              "\t\tSR^Wh-12", \
-              "\t\tSR^Wh-13", \
-              "\t\tSR^Wh-14", \
-              "\t\tSR^Wh-15", \
-              "\t\tSR^Wh-16", \
-              "\t\tSR^Wh-17", \
-              "\t\tSR^Wh-18", \
-              "\t\tSR^Wh-19"
-
-        _cutflows.addCutflow("BM::WZ_300_200", {"Preselection", ATLAS_SUSY_2019_09_BM_CUTS_WZ, "Final"});
-        _cutflows.addCutflow("BM::WZ_600_100", {"Preselection", ATLAS_SUSY_2019_09_BM_CUTS_WZ, "Final"});
-        _cutflows.addCutflow("BM::Wh_190_60", {"Preselection", ATLAS_SUSY_2019_09_BM_CUTS_Wh, "Final"});
-
-#undef ATLAS_SUSY_2019_09_BM_CUTS_WZ
-#undef ATLAS_SUSY_2019_09_BM_CUTS_Wh
-#endif
 
         set_analysis_name("ATLAS_SUSY_2019_09");
         set_luminosity(139.);
@@ -246,12 +158,103 @@ namespace Gambit
         return;
       }
 
+      void book_diagnostics() override
+      {
+        // Book named (non-SR) benchmark cutflows for diagnostics
+        #define ATLAS_SUSY_2019_09_BM_CUTS_WZ \
+                      "Total events", \
+                      "Total events x leptonic BR", \
+                      "Total events x leptonic BR x lepton filter", \
+                      "Leptons + ETmiss", \
+                      "nSFOS", \
+                      "Trigger", \
+                      "n_bjets = 0", \
+                      "m_ll > 12 GeV", \
+                      "|m_3l-m_Z| > 15 GeV", \
+                      "75 GeV < m_ll < 105 GeV", \
+                      "\twith MC to data weight", \
+                      "n_jets = 0", \
+                      "\t100 GeV < m_T < 160 GeV", \
+                      "\t\tSR^WZ-1", \
+                      "\t\tSR^WZ-2", \
+                      "\t\tSR^WZ-3", \
+                      "\t\tSR^WZ-4", \
+                      "\tm_T > 160 GeV", \
+                      "\t\tSR^WZ-5", \
+                      "\t\tSR^WZ-6", \
+                      "\t\tSR^WZ-7", \
+                      "\t\tSR^WZ-8", \
+                      "SR^WZ_0j", \
+                      "n_jets > 0, H_T < 200 GeV", \
+                      "\t100 GeV < m_T < 160 GeV", \
+                      "\t\tSR^WZ-9", \
+                      "\t\tSR^WZ-10", \
+                      "\t\tSR^WZ-11", \
+                      "\t\tSR^WZ-12", \
+                      "\tm_T > 160 GeV", \
+                      "\t\tSR^WZ-13", \
+                      "\t\tSR^WZ-14", \
+                      "\t\tSR^WZ-15", \
+                      "\t\tSR^WZ-16", \
+                      "n_jets > 0, H_T > 200 GeV", \
+                      "H_T^lep < 350 GeV", \
+                      "\tm_T > 100 GeV", \
+                      "\t\tSR^WZ-17", \
+                      "\t\tSR^WZ-18", \
+                      "\t\tSR^WZ-19", \
+                      "\t\tSR^WZ-20", \
+                      "SR^WZ_nj"
+
+        #define ATLAS_SUSY_2019_09_BM_CUTS_Wh \
+                      "Total events", \
+                      "Total events x leptonic BR", \
+                      "Total events x leptonic BR x lepton filter", \
+                      "Leptons + ETmiss", \
+                      "Trigger", \
+                      "n_bjets = 0", \
+                      "nSFOS > 0", \
+                      "m_ll > 12 GeV", \
+                      "|m_3l-m_Z| > 15 GeV", \
+                      "with MC to data weight", \
+                      "m_ll < 75 GeV", \
+                      "\tn_jets = 0", \
+                      "\t\tSR^Wh-1", \
+                      "\t\tSR^Wh-2", \
+                      "\t\tSR^Wh-3", \
+                      "\t\tSR^Wh-4", \
+                      "\t\tSR^Wh-5", \
+                      "\t\tSR^Wh-6", \
+                      "\t\tSR^Wh-7", \
+                      "\tn_jets > 0, H_T < 200 GeV", \
+                      "\t\tSR^Wh-8", \
+                      "\t\tSR^Wh-9", \
+                      "\t\tSR^Wh-10", \
+                      "\t\tSR^Wh-11", \
+                      "\t\tSR^Wh-12", \
+                      "\t\tSR^Wh-13", \
+                      "\t\tSR^Wh-14", \
+                      "\t\tSR^Wh-15", \
+                      "\t\tSR^Wh-16", \
+                      "\t\tSR^Wh-17", \
+                      "\t\tSR^Wh-18", \
+                      "\t\tSR^Wh-19"
+
+                define_cutflow("BM::WZ_300_200", {ATLAS_SUSY_2019_09_BM_CUTS_WZ},
+                       {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 13, 13, 12, 18, 18, 18, 18, 12, 11, 24, 25, 25, 25, 25, 24, 30, 30, 30, 30, 11, 35, 36, 37, 37, 37, 37, 11});
+                define_cutflow("BM::WZ_600_100", {ATLAS_SUSY_2019_09_BM_CUTS_WZ},
+                       {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 13, 13, 12, 18, 18, 18, 18, 12, 11, 24, 25, 25, 25, 25, 24, 30, 30, 30, 30, 11, 35, 36, 37, 37, 37, 37, 11});
+                define_cutflow("BM::Wh_190_60", {ATLAS_SUSY_2019_09_BM_CUTS_Wh},
+                       {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 12, 12, 12, 12, 11, 20, 20, 20, 20, 20, 20, 20, 20, 20, 10, 10, 10});
+
+        #undef ATLAS_SUSY_2019_09_BM_CUTS_WZ
+        #undef ATLAS_SUSY_2019_09_BM_CUTS_Wh
+      }
+
       //
       // Main event analysis
       //
       void run(const HEPUtils::Event *event)
       {
-
         //
         // Baseline objects
         //
@@ -566,232 +569,222 @@ namespace Gambit
         //   // TODO: Needs E_T^miss significance reconstruction
         // }
 
-#ifdef CHECK_CUTFLOW
+      if (cutflow_enabled())
       {
-        // --- Cutflow diagnostics: WZ_300_200 (booked as BM::WZ_300_200) ---
-        // This cutflow is a tree (0-jet vs n-jet branches), so we use:
-        //   - fillinit + fillnext(vector<bool>) for the linear prefix
-        //   - fill(icut, ...) for the branching section
-        // NOTE: cutflows have "Preselection" at index 0, so user cuts are at icut = j+1.
-
-        // Base counting is in "number of events" units (as in the legacy _cutflow_GAMBIT implementation)
-        constexpr double one = 1.0;
         {
-          _cutflows["BM::WZ_300_200"].fillinit(one);
-
-          // Linear prefix: j=0..4 (unit weight)
+          // --- Cutflow diagnostics: WZ_300_200 (booked as BM::WZ_300_200) ---
+          const double base_weight = event->weight();
           {
-            std::vector<bool> cuts01 = {
-                true,                           // j==0: Total events
-                true,                           // j==1: Total events x leptonic BR (applied later in scaling)
-                (nFilterLeptons > 1),           // j==2
-                (bLeptons && met > 50),         // j==3
-                (bLeptons && met > 50 && bSFOS) // j==4
-            };
-            _cutflows["BM::WZ_300_200"].fillnext(cuts01, one);
+
+            // Linear prefix: j=0..4 (event weight)
+            {
+              std::vector<bool> cuts01 = {
+                  true,                           // j==0: Total events
+                  true,                           // j==1: Total events x leptonic BR (applied later in scaling)
+                  (nFilterLeptons > 1),           // j==2
+                  (bLeptons && met > 50),         // j==3
+                  (bLeptons && met > 50 && bSFOS) // j==4
+              };
+              record_cuts("BM::WZ_300_200", 1, cuts01, base_weight);
+            }
+
+            // Linear prefix: j=5..9 (trigger weight)
+            {
+              std::vector<bool> cuts59 = {
+                  (bLeptons && met > 50 && bSFOS),                                                // j==5
+                  (bLeptons && met > 50 && bSFOS && nb == 0),                                     // j==6
+                  (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12),                         // j==7
+                  (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12 && fabs(mlll - mZ) > 15), // j==8
+                  (bPreselWZ)                                                                     // j==9
+              };
+              record_cuts("BM::WZ_300_200", 6, cuts59, base_weight * weight_trigger_WZ);
+            }
+
+            // Branching part (fill by explicit cut index icut=j+1)
+            const double w_0j = base_weight * weight_trigger_WZ * weight_SR1_8_WZ;
+            const double w_nj = base_weight * weight_trigger_WZ * weight_SR9_16_WZ;
+            const double w_ht = base_weight * weight_trigger_WZ * weight_SR17_20_WZ;
+
+            // j==10: with MC to data weight
+            const double w_mc2data = (njets == 0) ? w_0j : (HT < 200) ? w_nj : w_ht; // HT >= 200
+            if (bPreselWZ) record_cut("BM::WZ_300_200", 10 + 1, w_mc2data);
+
+            // 0-jet branch: j==11..22
+            if ((bPreselWZ && njets == 0)) record_cut("BM::WZ_300_200", 11 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160)) record_cut("BM::WZ_300_200", 12 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 50 && met < 100)) record_cut("BM::WZ_300_200", 13 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 100 && met < 150)) record_cut("BM::WZ_300_200", 14 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 150 && met < 200)) record_cut("BM::WZ_300_200", 15 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 200)) record_cut("BM::WZ_300_200", 16 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160)) record_cut("BM::WZ_300_200", 17 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 50 && met < 150)) record_cut("BM::WZ_300_200", 18 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 150 && met < 200)) record_cut("BM::WZ_300_200", 19 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 200 && met < 350)) record_cut("BM::WZ_300_200", 20 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 350)) record_cut("BM::WZ_300_200", 21 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && met > 50)) record_cut("BM::WZ_300_200", 22 + 1, w_0j);
+
+            // n-jet, low HT branch: j==23..33
+            if ((bPreselWZ && njets > 0 && HT < 200)) record_cut("BM::WZ_300_200", 23 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160)) record_cut("BM::WZ_300_200", 24 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150)) record_cut("BM::WZ_300_200", 25 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150 && met < 250)) record_cut("BM::WZ_300_200", 26 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 250 && met < 300)) record_cut("BM::WZ_300_200", 27 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 300)) record_cut("BM::WZ_300_200", 28 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160)) record_cut("BM::WZ_300_200", 29 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 50 && met < 150)) record_cut("BM::WZ_300_200", 30 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 150 && met < 250)) record_cut("BM::WZ_300_200", 31 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 250 && met < 400)) record_cut("BM::WZ_300_200", 32 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 400)) record_cut("BM::WZ_300_200", 33 + 1, w_nj);
+
+            // n-jet, high HT branch: j==34..41
+            if ((bPreselWZ && njets > 0 && HT > 200)) record_cut("BM::WZ_300_200", 34 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350)) record_cut("BM::WZ_300_200", 35 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100)) record_cut("BM::WZ_300_200", 36 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 150 && met < 200)) record_cut("BM::WZ_300_200", 37 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 200 && met < 300)) record_cut("BM::WZ_300_200", 38 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 300 && met < 400)) record_cut("BM::WZ_300_200", 39 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 400)) record_cut("BM::WZ_300_200", 40 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && mT > 100 && (met > 100 || (mT > 160 && met > 50) || (HTlep < 350 && met > 150)))) record_cut("BM::WZ_300_200", 41 + 1, w_ht); // TODO: Same caveat as legacy comment
+          }
+          // --- Cutflow diagnostics: WZ_600_100 (booked as BM::WZ_600_100) ---
+          {
+
+            // Linear prefix: j=0..4 (event weight)
+            {
+              std::vector<bool> cuts01 = {
+                  true,                           // j==0
+                  true,                           // j==1
+                  (nFilterLeptons > 1),           // j==2
+                  (bLeptons && met > 50),         // j==3
+                  (bLeptons && met > 50 && bSFOS) // j==4
+              };
+              record_cuts("BM::WZ_600_100", 1, cuts01, base_weight);
+            }
+
+            // Linear prefix: j=5..9 (trigger weight)
+            {
+              std::vector<bool> cuts59 = {
+                  (bLeptons && met > 50 && bSFOS),                                                // j==5
+                  (bLeptons && met > 50 && bSFOS && nb == 0),                                     // j==6
+                  (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12),                         // j==7
+                  (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12 && fabs(mlll - mZ) > 15), // j==8
+                  (bPreselWZ)                                                                     // j==9
+              };
+              record_cuts("BM::WZ_600_100", 6, cuts59, base_weight * weight_trigger_WZ);
+            }
+
+            // Branching part (fill by explicit cut index icut=j+1)
+            const double w_0j = base_weight * weight_trigger_WZ * weight_SR1_8_WZ;
+            const double w_nj = base_weight * weight_trigger_WZ * weight_SR9_16_WZ;
+            const double w_ht = base_weight * weight_trigger_WZ * weight_SR17_20_WZ;
+
+            // j==10
+            const double w_mc2data = (njets == 0) ? w_0j : (HT < 200) ? w_nj : w_ht;
+            if (bPreselWZ) record_cut("BM::WZ_600_100", 10 + 1, w_mc2data);
+
+            // 0-jet branch: j==11..22
+            if ((bPreselWZ && njets == 0)) record_cut("BM::WZ_600_100", 11 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160)) record_cut("BM::WZ_600_100", 12 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 50 && met < 100)) record_cut("BM::WZ_600_100", 13 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 100 && met < 150)) record_cut("BM::WZ_600_100", 14 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 150 && met < 200)) record_cut("BM::WZ_600_100", 15 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 200)) record_cut("BM::WZ_600_100", 16 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160)) record_cut("BM::WZ_600_100", 17 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 50 && met < 150)) record_cut("BM::WZ_600_100", 18 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 150 && met < 200)) record_cut("BM::WZ_600_100", 19 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 200 && met < 350)) record_cut("BM::WZ_600_100", 20 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 160 && met > 350)) record_cut("BM::WZ_600_100", 21 + 1, w_0j);
+            if ((bPreselWZ && njets == 0 && mT > 100 && met > 50)) record_cut("BM::WZ_600_100", 22 + 1, w_0j);
+
+            // n-jet, low HT branch: j==23..33
+            if ((bPreselWZ && njets > 0 && HT < 200)) record_cut("BM::WZ_600_100", 23 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160)) record_cut("BM::WZ_600_100", 24 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150)) record_cut("BM::WZ_600_100", 25 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150 && met < 250)) record_cut("BM::WZ_600_100", 26 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 250 && met < 300)) record_cut("BM::WZ_600_100", 27 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 300)) record_cut("BM::WZ_600_100", 28 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160)) record_cut("BM::WZ_600_100", 29 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 50 && met < 150)) record_cut("BM::WZ_600_100", 30 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 150 && met < 250)) record_cut("BM::WZ_600_100", 31 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 250 && met < 400)) record_cut("BM::WZ_600_100", 32 + 1, w_nj);
+            if ((bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 400)) record_cut("BM::WZ_600_100", 33 + 1, w_nj);
+
+            // n-jet, high HT branch: j==34..41
+            if ((bPreselWZ && njets > 0 && HT > 200)) record_cut("BM::WZ_600_100", 34 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350)) record_cut("BM::WZ_600_100", 35 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100)) record_cut("BM::WZ_600_100", 36 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 150 && met < 200)) record_cut("BM::WZ_600_100", 37 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 200 && met < 300)) record_cut("BM::WZ_600_100", 38 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 300 && met < 400)) record_cut("BM::WZ_600_100", 39 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 400)) record_cut("BM::WZ_600_100", 40 + 1, w_ht);
+            if ((bPreselWZ && njets > 0 && mT > 100 && (met > 100 || (mT > 160 && met > 50) || (HTlep < 350 && met > 150)))) record_cut("BM::WZ_600_100", 41 + 1, w_ht); // TODO: Same caveat as legacy comment
           }
 
-          // Linear prefix: j=5..9 (trigger weight)
+          // --- Cutflow diagnostics: Wh_190_60 (booked as BM::Wh_190_60) ---
           {
-            std::vector<bool> cuts59 = {
-                (bLeptons && met > 50 && bSFOS),                                                // j==5
-                (bLeptons && met > 50 && bSFOS && nb == 0),                                     // j==6
-                (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12),                         // j==7
-                (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12 && fabs(mlll - mZ) > 15), // j==8
-                (bPreselWZ)                                                                     // j==9
-            };
-            _cutflows["BM::WZ_300_200"].fillnext(cuts59, weight_trigger_WZ);
+
+            // Linear prefix: j=0..3 (event weight)
+            {
+              std::vector<bool> cuts03 = {
+                  true,                  // j==0: Total events
+                  true,                  // j==1: Total events x leptonic BR (applied later in scaling)
+                  (nFilterLeptons > 1),  // j==2
+                  (bLeptons && met > 50) // j==3
+              };
+              record_cuts("BM::Wh_190_60", 1, cuts03, base_weight);
+            }
+
+            // Trigger + object-level cuts: j=4..8 (trigger weight)
+            {
+              std::vector<bool> cuts48 = {
+                  (bLeptons && met > 50),                                                        // j==4: Trigger (handled via weight)
+                  (bLeptons && met > 50 && nb == 0),                                             // j==5
+                  (bLeptons && met > 50 && nb == 0 && bSFOS),                                    // j==6: nSFOS > 0
+                  (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12),                        // j==7
+                  (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12 && fabs(mlll - mZ) > 15) // j==8
+              };
+              record_cuts("BM::Wh_190_60", 5, cuts48, base_weight * weight_trigger_Wh);
+            }
+
+            // From "MC to data weight" onwards we include the SFOS MC-to-data weight
+            const double w_sfos = base_weight * weight_trigger_Wh * weight_SR_SFOS_Wh;
+            const bool bWhSFOS = (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12 && fabs(mlll - mZ) > 15);
+
+            // j==9: with MC to data weight
+            if (bWhSFOS) record_cut("BM::Wh_190_60", 9 + 1, w_sfos);
+
+            // j==10: m_ll < 75 GeV
+            if ((bWhSFOS && mll < 75)) record_cut("BM::Wh_190_60", 10 + 1, w_sfos);
+
+            // 0-jet, low mll branch
+            if ((bWhSFOS && mll < 75 && njets == 0)) record_cut("BM::Wh_190_60", 11 + 1, w_sfos);
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met < 100)) record_cut("BM::Wh_190_60", 12 + 1, w_sfos);              // SR-Wh-1
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met > 100 && met < 150)) record_cut("BM::Wh_190_60", 13 + 1, w_sfos); // SR-Wh-2
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met > 150)) record_cut("BM::Wh_190_60", 14 + 1, w_sfos);              // SR-Wh-3
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT > 100 && mT < 160 && met < 100)) record_cut("BM::Wh_190_60", 15 + 1, w_sfos);  // SR-Wh-4
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT > 100 && mT < 160 && met > 100)) record_cut("BM::Wh_190_60", 16 + 1, w_sfos);  // SR-Wh-5
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT > 160 && met < 100)) record_cut("BM::Wh_190_60", 17 + 1, w_sfos);              // SR-Wh-6
+            if ((bWhSFOS && mll < 75 && njets == 0 && mT > 160 && met > 100)) record_cut("BM::Wh_190_60", 18 + 1, w_sfos);              // SR-Wh-7
+
+            // n-jet, low HT, low mll branch
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200)) record_cut("BM::Wh_190_60", 19 + 1, w_sfos);
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 50 && met < 100)) record_cut("BM::Wh_190_60", 20 + 1, w_sfos);                           // SR-Wh-8
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 50 && mT < 100 && met < 100)) record_cut("BM::Wh_190_60", 21 + 1, w_sfos);               // SR-Wh-9
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 100 && met > 100 && met < 150)) record_cut("BM::Wh_190_60", 22 + 1, w_sfos);             // SR-Wh-10
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 100 && met > 150)) record_cut("BM::Wh_190_60", 23 + 1, w_sfos);                          // SR-Wh-11
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met < 100)) record_cut("BM::Wh_190_60", 24 + 1, w_sfos);              // SR-Wh-12
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150)) record_cut("BM::Wh_190_60", 25 + 1, w_sfos); // SR-Wh-13
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150)) record_cut("BM::Wh_190_60", 26 + 1, w_sfos);              // SR-Wh-14
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 160 && met < 150)) record_cut("BM::Wh_190_60", 27 + 1, w_sfos);                          // SR-Wh-15
+            if ((bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 160 && met > 150)) record_cut("BM::Wh_190_60", 28 + 1, w_sfos);                          // SR-Wh-16
+
+            // High-m_ll (m_ll > 105) region as in the SR list (kept consistent with the existing analysis code intent)
+            if ((bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met < 100)) record_cut("BM::Wh_190_60", 29 + 1, w_sfos);              // SR-Wh-17
+            if ((bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met > 100 && met < 200)) record_cut("BM::Wh_190_60", 30 + 1, w_sfos); // SR-Wh-18
+            if ((bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met > 200)) record_cut("BM::Wh_190_60", 31 + 1, w_sfos);              // SR-Wh-19
           }
-
-          // Branching part (fill by explicit cut index icut=j+1)
-          const double w_0j = weight_trigger_WZ * weight_SR1_8_WZ;
-          const double w_nj = weight_trigger_WZ * weight_SR9_16_WZ;
-          const double w_ht = weight_trigger_WZ * weight_SR17_20_WZ;
-
-          // j==10: with MC to data weight
-          const double w_mc2data = (njets == 0) ? w_0j : (HT < 200) ? w_nj : w_ht; // HT >= 200
-          _cutflows["BM::WZ_300_200"].fill(10 + 1, bPreselWZ, w_mc2data);
-
-          // 0-jet branch: j==11..22
-          _cutflows["BM::WZ_300_200"].fill(11 + 1, (bPreselWZ && njets == 0), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(12 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(13 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 50 && met < 100), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(14 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 100 && met < 150), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(15 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 150 && met < 200), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(16 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 200), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(17 + 1, (bPreselWZ && njets == 0 && mT > 160), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(18 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 50 && met < 150), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(19 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 150 && met < 200), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(20 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 200 && met < 350), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(21 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 350), w_0j);
-          _cutflows["BM::WZ_300_200"].fill(22 + 1, (bPreselWZ && njets == 0 && mT > 100 && met > 50), w_0j);
-
-          // n-jet, low HT branch: j==23..33
-          _cutflows["BM::WZ_300_200"].fill(23 + 1, (bPreselWZ && njets > 0 && HT < 200), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(24 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(25 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(26 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150 && met < 250), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(27 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 250 && met < 300), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(28 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 300), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(29 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(30 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 50 && met < 150), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(31 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 150 && met < 250), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(32 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 250 && met < 400), w_nj);
-          _cutflows["BM::WZ_300_200"].fill(33 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 400), w_nj);
-
-          // n-jet, high HT branch: j==34..41
-          _cutflows["BM::WZ_300_200"].fill(34 + 1, (bPreselWZ && njets > 0 && HT > 200), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(35 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(36 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(37 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 150 && met < 200), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(38 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 200 && met < 300), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(39 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 300 && met < 400), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(40 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 400), w_ht);
-          _cutflows["BM::WZ_300_200"].fill(41 + 1, (bPreselWZ && njets > 0 && mT > 100 && (met > 100 || (mT > 160 && met > 50) || (HTlep < 350 && met > 150))),
-                                           w_ht); // TODO: Same caveat as legacy comment
-        }
-        // --- Cutflow diagnostics: WZ_600_100 (booked as BM::WZ_600_100) ---
-        {
-          _cutflows["BM::WZ_600_100"].fillinit(one);
-
-          // Linear prefix: j=0..4 (unit weight)
-          {
-            std::vector<bool> cuts01 = {
-                true,                           // j==0
-                true,                           // j==1
-                (nFilterLeptons > 1),           // j==2
-                (bLeptons && met > 50),         // j==3
-                (bLeptons && met > 50 && bSFOS) // j==4
-            };
-            _cutflows["BM::WZ_600_100"].fillnext(cuts01, one);
-          }
-
-          // Linear prefix: j=5..9 (trigger weight)
-          {
-            std::vector<bool> cuts59 = {
-                (bLeptons && met > 50 && bSFOS),                                                // j==5
-                (bLeptons && met > 50 && bSFOS && nb == 0),                                     // j==6
-                (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12),                         // j==7
-                (bLeptons && met > 50 && bSFOS && nb == 0 && mll > 12 && fabs(mlll - mZ) > 15), // j==8
-                (bPreselWZ)                                                                     // j==9
-            };
-            _cutflows["BM::WZ_600_100"].fillnext(cuts59, weight_trigger_WZ);
-          }
-
-          // Branching part (fill by explicit cut index icut=j+1)
-          const double w_0j = weight_trigger_WZ * weight_SR1_8_WZ;
-          const double w_nj = weight_trigger_WZ * weight_SR9_16_WZ;
-          const double w_ht = weight_trigger_WZ * weight_SR17_20_WZ;
-
-          // j==10
-          const double w_mc2data = (njets == 0) ? w_0j : (HT < 200) ? w_nj : w_ht;
-          _cutflows["BM::WZ_600_100"].fill(10 + 1, bPreselWZ, w_mc2data);
-
-          // 0-jet branch: j==11..22
-          _cutflows["BM::WZ_600_100"].fill(11 + 1, (bPreselWZ && njets == 0), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(12 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(13 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 50 && met < 100), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(14 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 100 && met < 150), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(15 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 150 && met < 200), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(16 + 1, (bPreselWZ && njets == 0 && mT > 100 && mT < 160 && met > 200), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(17 + 1, (bPreselWZ && njets == 0 && mT > 160), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(18 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 50 && met < 150), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(19 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 150 && met < 200), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(20 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 200 && met < 350), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(21 + 1, (bPreselWZ && njets == 0 && mT > 160 && met > 350), w_0j);
-          _cutflows["BM::WZ_600_100"].fill(22 + 1, (bPreselWZ && njets == 0 && mT > 100 && met > 50), w_0j);
-
-          // n-jet, low HT branch: j==23..33
-          _cutflows["BM::WZ_600_100"].fill(23 + 1, (bPreselWZ && njets > 0 && HT < 200), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(24 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(25 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(26 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150 && met < 250), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(27 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 250 && met < 300), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(28 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 300), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(29 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(30 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 50 && met < 150), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(31 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 150 && met < 250), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(32 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 250 && met < 400), w_nj);
-          _cutflows["BM::WZ_600_100"].fill(33 + 1, (bPreselWZ && njets > 0 && HT < 200 && mT > 160 && met > 400), w_nj);
-
-          // n-jet, high HT branch: j==34..41
-          _cutflows["BM::WZ_600_100"].fill(34 + 1, (bPreselWZ && njets > 0 && HT > 200), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(35 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(36 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(37 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 150 && met < 200), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(38 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 200 && met < 300), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(39 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 300 && met < 400), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(40 + 1, (bPreselWZ && njets > 0 && HT > 200 && HTlep < 350 && mT > 100 && met > 400), w_ht);
-          _cutflows["BM::WZ_600_100"].fill(41 + 1, (bPreselWZ && njets > 0 && mT > 100 && (met > 100 || (mT > 160 && met > 50) || (HTlep < 350 && met > 150))),
-                                           w_ht); // TODO: Same caveat as legacy comment
-        }
-
-        // --- Cutflow diagnostics: Wh_190_60 (booked as BM::Wh_190_60) ---
-        {
-          _cutflows["BM::Wh_190_60"].fillinit(one);
-
-          // Linear prefix: j=0..3 (unit weight)
-          {
-            std::vector<bool> cuts03 = {
-                true,                  // j==0: Total events
-                true,                  // j==1: Total events x leptonic BR (applied later in scaling)
-                (nFilterLeptons > 1),  // j==2
-                (bLeptons && met > 50) // j==3
-            };
-            _cutflows["BM::Wh_190_60"].fillnext(cuts03, one);
-          }
-
-          // Trigger + object-level cuts: j=4..8 (trigger weight)
-          {
-            std::vector<bool> cuts48 = {
-                (bLeptons && met > 50),                                                        // j==4: Trigger (handled via weight)
-                (bLeptons && met > 50 && nb == 0),                                             // j==5
-                (bLeptons && met > 50 && nb == 0 && bSFOS),                                    // j==6: nSFOS > 0
-                (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12),                        // j==7
-                (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12 && fabs(mlll - mZ) > 15) // j==8
-            };
-            _cutflows["BM::Wh_190_60"].fillnext(cuts48, weight_trigger_Wh);
-          }
-
-          // From "MC to data weight" onwards we include the SFOS MC-to-data weight
-          const double w_sfos = weight_trigger_Wh * weight_SR_SFOS_Wh;
-          const bool bWhSFOS = (bLeptons && met > 50 && nb == 0 && bSFOS && mll > 12 && fabs(mlll - mZ) > 15);
-
-          // j==9: with MC to data weight
-          _cutflows["BM::Wh_190_60"].fill(9 + 1, bWhSFOS, w_sfos);
-
-          // j==10: m_ll < 75 GeV
-          _cutflows["BM::Wh_190_60"].fill(10 + 1, (bWhSFOS && mll < 75), w_sfos);
-
-          // 0-jet, low mll branch
-          _cutflows["BM::Wh_190_60"].fill(11 + 1, (bWhSFOS && mll < 75 && njets == 0), w_sfos);
-          _cutflows["BM::Wh_190_60"].fill(12 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met < 100), w_sfos);              // SR-Wh-1
-          _cutflows["BM::Wh_190_60"].fill(13 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met > 100 && met < 150), w_sfos); // SR-Wh-2
-          _cutflows["BM::Wh_190_60"].fill(14 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT < 100 && met > 150), w_sfos);              // SR-Wh-3
-          _cutflows["BM::Wh_190_60"].fill(15 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT > 100 && mT < 160 && met < 100), w_sfos);  // SR-Wh-4
-          _cutflows["BM::Wh_190_60"].fill(16 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT > 100 && mT < 160 && met > 100), w_sfos);  // SR-Wh-5
-          _cutflows["BM::Wh_190_60"].fill(17 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT > 160 && met < 100), w_sfos);              // SR-Wh-6
-          _cutflows["BM::Wh_190_60"].fill(18 + 1, (bWhSFOS && mll < 75 && njets == 0 && mT > 160 && met > 100), w_sfos);              // SR-Wh-7
-
-          // n-jet, low HT, low mll branch
-          _cutflows["BM::Wh_190_60"].fill(19 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200), w_sfos);
-          _cutflows["BM::Wh_190_60"].fill(20 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 50 && met < 100), w_sfos);                           // SR-Wh-8
-          _cutflows["BM::Wh_190_60"].fill(21 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 50 && mT < 100 && met < 100), w_sfos);               // SR-Wh-9
-          _cutflows["BM::Wh_190_60"].fill(22 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 100 && met > 100 && met < 150), w_sfos);             // SR-Wh-10
-          _cutflows["BM::Wh_190_60"].fill(23 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT < 100 && met > 150), w_sfos);                          // SR-Wh-11
-          _cutflows["BM::Wh_190_60"].fill(24 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met < 100), w_sfos);              // SR-Wh-12
-          _cutflows["BM::Wh_190_60"].fill(25 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 100 && met < 150), w_sfos); // SR-Wh-13
-          _cutflows["BM::Wh_190_60"].fill(26 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 100 && mT < 160 && met > 150), w_sfos);              // SR-Wh-14
-          _cutflows["BM::Wh_190_60"].fill(27 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 160 && met < 150), w_sfos);                          // SR-Wh-15
-          _cutflows["BM::Wh_190_60"].fill(28 + 1, (bWhSFOS && mll < 75 && njets > 0 && HT < 200 && mT > 160 && met > 150), w_sfos);                          // SR-Wh-16
-
-          // High-m_ll (m_ll > 105) region as in the SR list (kept consistent with the existing analysis code intent)
-          _cutflows["BM::Wh_190_60"].fill(29 + 1, (bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met < 100), w_sfos);              // SR-Wh-17
-          _cutflows["BM::Wh_190_60"].fill(30 + 1, (bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met > 100 && met < 200), w_sfos); // SR-Wh-18
-          _cutflows["BM::Wh_190_60"].fill(31 + 1, (bWhSFOS && njets == 0 && mll > 105 && mT > 100 && met > 200), w_sfos);              // SR-Wh-19
         }
       }
-#endif
 
     } // End of event analysis
 
@@ -844,7 +837,6 @@ namespace Gambit
       //        add_result(SignalRegionData(_counters.at("SR-Wh-DFOS-2"),  10., {  7.0,  2.3}));
       // WZ off-shell
 
-      COMMIT_CUTFLOWS;
     }
 
     void analysis_specific_reset()

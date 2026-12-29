@@ -28,10 +28,7 @@ namespace Gambit
         Analysis_Dummy()
         {
 
-          // Define a single signal region and the associated cuts
-          // defineSignalRegion(SRNAME, CF1, CF2, ...)
-          // Fills _counters and _cutflows variables
-          // By default the Preselection and Final cuts are always defined
+          // Physical signal regions are independent of the diagnostic paths below.
           defineSignalRegion("SR");
 
           // Define multiple signal regions at one, number 1..N
@@ -40,7 +37,13 @@ namespace Gambit
 
           set_analysis_name("Dummy");
           set_luminosity(137.0);
+        }
 
+        void book_diagnostics() override
+        {
+          define_cutflow("SR", {"Preselection", "Two leptons", "Final"});
+          for (int i = 1; i <= 2; ++i)
+            define_cutflow("SR" + std::to_string(i), {"Preselection", "Two leptons", "Same sign", "Final"});
         }
 
         void run(const HEPUtils::Event* event)
@@ -116,11 +119,10 @@ namespace Gambit
           //////////////////
           // Preselection //
 
-          BEGIN_PRESELECTION
             if(nLeptons < 3 and nSSpairs == 0) return;
             if(nBJets > 0) return;
             if(nOSSFpairs > 0 and mossf.at(0) < 12.0) return;
-          END_PRESELECTION
+          RECORD_ALL(1, event->weight());
 
 
           ///////////////////////////////////
@@ -128,18 +130,18 @@ namespace Gambit
 
           if(nLeptons == 2)
           {
-            LOG_CUT("SR", "SR1", "SR2")
+            RECORD_PATHS(2, event->weight(), "SR", "SR1", "SR2");
 
             if(nSSpairs == 1)
             {
-              LOG_CUT("SR1", "SR2")
+              RECORD_PATHS(3, event->weight(), "SR1", "SR2");
 
-              if(met >= 100. and met < 200) { FILL_SIGNAL_REGION("SR1"); }
-              if(met >= 200.) { FILL_SIGNAL_REGION("SR2"); }
+              if(met >= 100. and met < 200) { FILL_SIGNAL_REGION("SR1"); RECORD_FINAL("SR1", event->weight()); }
+              if(met >= 200.) { FILL_SIGNAL_REGION("SR2"); RECORD_FINAL("SR2", event->weight()); }
             }
             else
             {
-              if(met <  100.) { FILL_SIGNAL_REGION("SR"); }
+              if(met <  100.) { FILL_SIGNAL_REGION("SR"); RECORD_FINAL("SR", event->weight()); }
             }
           }
           else
@@ -159,7 +161,6 @@ namespace Gambit
           COMMIT_SIGNAL_REGION("SR", 53., 34., 2.)
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
       protected:

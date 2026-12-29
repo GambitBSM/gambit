@@ -24,7 +24,6 @@
 #include "gambit/ColliderBit/mt2_bisect.h"
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -44,9 +43,7 @@ namespace Gambit {
 
         Analysis_CMS_SUS_19_008()
         {
-            #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow(CUTFLOW_NAME, {"Trigger_and_2leptons", "At_least_one_SS_lepton_pair", "Baseline"});
-            #endif
+
 
             // Counters for the number of accepted events for each signal region
             // HH
@@ -250,11 +247,12 @@ namespace Gambit {
             bool operator() (const HEPUtils::Particle* i,const HEPUtils::Particle* j) {return (i->pT()>j->pT());}
         } comparePt;
 
-        void run(const HEPUtils::Event* event) {
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fillinit();
-            #endif
+        void book_diagnostics() override
+        {
+          define_cutflow(CUTFLOW_NAME, {"Trigger_and_2leptons", "At_least_one_SS_lepton_pair", "Baseline"});
+        }
 
+        void run(const HEPUtils::Event* event) {
             // Missing energy
             double met = event->met();
             HEPUtils::P4 ptot = event->missingmom();
@@ -360,21 +358,15 @@ namespace Gambit {
                     if ((leptons[i]->mom()+leptons[j]->mom()).m()<8) return;
                 }
             }
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(1);
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
             // One SS lepton pair
             if (SS_1.size()==0) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(2);
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
             // At least two jets and MET>50
             if (Nj<2 or  met<50) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(3);
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
             // Find the only SS lepton pair
             size_t SS1 = SS_1[0];
@@ -985,7 +977,6 @@ namespace Gambit {
 
             // set_covariance(BKGCOV);
 
-            COMMIT_CUTFLOWS;
             return;
         }
 

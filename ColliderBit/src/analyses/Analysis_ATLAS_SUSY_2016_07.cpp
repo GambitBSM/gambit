@@ -77,38 +77,35 @@ namespace Gambit {
         vector<const char*> variablesNames = {"met", "nJets", "HT", "pTjetOne", "pTjetTwo", "pTjetThree", "sumpTj", "etamax_2", "etamax_4", "dphimin_123", "dphimin_more", "aplanarity"};
         // plots_beginning = new Perf_Plot(analysisRunName+"_beginning", &variablesNames);
         // plots_firstcut = new Perf_Plot(analysisRunName+"_firstcut", &variablesNames);
+      }
 
-        // Book cut-flows
+      void book_diagnostics() override
+      {
         const vector<string> cuts23j = {"Pre-sel+MET+pT1+meff", "Njet", "Dphi_min(j123,MET)", "Dphi_min(j4+,MET)", "pT2", "eta_j12", "MET/sqrtHT", "m_eff(incl)"};
-        _cutflows.addCutflow("2j-1200", cuts23j);
-        _cutflows.addCutflow("2j-1600", cuts23j);
-        _cutflows.addCutflow("2j-2000", cuts23j);
-        _cutflows.addCutflow("2j-2100", cuts23j);
-        _cutflows.addCutflow("2j-2400", cuts23j);
-        _cutflows.addCutflow("2j-2800", cuts23j);
-        _cutflows.addCutflow("2j-3600", cuts23j);
-        _cutflows.addCutflow("3j-1300", cuts23j);
+        define_cutflow("2j-1200", cuts23j);
+        define_cutflow("2j-1600", cuts23j);
+        define_cutflow("2j-2000", cuts23j);
+        define_cutflow("2j-2100", cuts23j);
+        define_cutflow("2j-2400", cuts23j);
+        define_cutflow("2j-2800", cuts23j);
+        define_cutflow("2j-3600", cuts23j);
+        define_cutflow("3j-1300", cuts23j);
         const vector<string> cuts456j = {"Pre-sel+MET+pT1+meff", "Njet", "Dphi_min(j123,MET)", "Dphi_min(j4+,MET)", "pT4", "eta_j1234", "Aplanarity", "MET/m_eff(Nj)", "m_eff(incl)"};
-        _cutflows.addCutflow("4j-1000", cuts456j);
-        _cutflows.addCutflow("4j-1400", cuts456j);
-        _cutflows.addCutflow("4j-1800", cuts456j);
-        _cutflows.addCutflow("4j-2200", cuts456j);
-        _cutflows.addCutflow("4j-2600", cuts456j);
-        _cutflows.addCutflow("4j-3000", cuts456j);
-        _cutflows.addCutflow("5j-1600", cuts456j);
-        _cutflows.addCutflow("5j-1700", cuts456j);
-        _cutflows.addCutflow("6j-1200", cuts456j);
-        _cutflows.addCutflow("6j-1800", cuts456j);
-        _cutflows.addCutflow("6j-2200", cuts456j);
-        _cutflows.addCutflow("6j-2600", cuts456j);
-
+        define_cutflow("4j-1000", cuts456j);
+        define_cutflow("4j-1400", cuts456j);
+        define_cutflow("4j-1800", cuts456j);
+        define_cutflow("4j-2200", cuts456j);
+        define_cutflow("4j-2600", cuts456j);
+        define_cutflow("4j-3000", cuts456j);
+        define_cutflow("5j-1600", cuts456j);
+        define_cutflow("5j-1700", cuts456j);
+        define_cutflow("6j-1200", cuts456j);
+        define_cutflow("6j-1800", cuts456j);
+        define_cutflow("6j-2200", cuts456j);
+        define_cutflow("6j-2600", cuts456j);
       }
 
       void run(const Event* event) {
-
-        #ifdef CHECK_CUTFLOW
-        _cutflows.fillinit();
-        #endif
 
         // Missing energy
         const P4 pmiss = event->missingmom();
@@ -256,7 +253,6 @@ namespace Gambit {
         const double aplanarity = 1.5 * mineigenvalue;
 
 
-
         //TP July 2019:
         //Some values I want to obtain just for plotting:
 
@@ -281,7 +277,6 @@ namespace Gambit {
 
         ////////////////////////////////
         // Fill signal regions
-
 
 
         const bool leptonCut = (nElectrons == 0 && nMuons == 0);
@@ -365,47 +360,48 @@ namespace Gambit {
           //std::cout << "\n -- -- End Of Event -- -- \n";
 
           // Cutflows
-          #ifdef CHECK_CUTFLOW
-          const vector<string> cuts23j = {"Pre-sel+MET+pT1+meff", "Njet", "Dphi_min(j123,MET)", "Dphi_min(j4+,MET)", "pT2", "eta_j12", "MET/sqrtHT", "m_eff(incl)"};
+          if (cutflow_enabled())
+          {
+            const vector<string> cuts23j = {"Pre-sel+MET+pT1+meff", "Njet", "Dphi_min(j123,MET)", "Dphi_min(j4+,MET)", "pT2", "eta_j12", "MET/sqrtHT", "m_eff(incl)"};
 
 
-          //These entries don't have enough rows:
-          /*if (nJets >= 2) _cutflows["2j-1200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 250, etamax_2 < 0.8, met_sqrtHT > 14, meff_incl > 1200});
-          if (nJets >= 2) _cutflows["2j-1600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 300, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 1600});
-          if (nJets >= 2) _cutflows["2j-2000"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2000});
-          if (nJets >= 2) _cutflows["2j-2100"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 600, true, met_sqrtHT > 26, meff_incl > 2100});
-          if (nJets >= 2) _cutflows["2j-2400"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2400});
-          if (nJets >= 2) _cutflows["2j-2800"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2800});
-          if (nJets >= 2) _cutflows["2j-3600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, true, met_sqrtHT > 18, meff_incl > 3600});
-          *///We need to add a row for njets, even though this is always true.
-          if (nJets >= 2) _cutflows["2j-1200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 250, etamax_2 < 0.8, met_sqrtHT > 14, meff_incl > 1200});
-          if (nJets >= 2) _cutflows["2j-1600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 300, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 1600});
-          if (nJets >= 2) _cutflows["2j-2000"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2000});
-          if (nJets >= 2) _cutflows["2j-2100"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 600, true, met_sqrtHT > 26, meff_incl > 2100});
-          if (nJets >= 2) _cutflows["2j-2400"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2400});
-          if (nJets >= 2) _cutflows["2j-2800"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2800});
-          if (nJets >= 2) _cutflows["2j-3600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, true, met_sqrtHT > 18, meff_incl > 3600});
+            //These entries don't have enough rows:
+            /*if (nJets >= 2) _cutflows["2j-1200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 250, etamax_2 < 0.8, met_sqrtHT > 14, meff_incl > 1200});
+            if (nJets >= 2) _cutflows["2j-1600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 300, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 1600});
+            if (nJets >= 2) _cutflows["2j-2000"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2000});
+            if (nJets >= 2) _cutflows["2j-2100"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 600, true, met_sqrtHT > 26, meff_incl > 2100});
+            if (nJets >= 2) _cutflows["2j-2400"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2400});
+            if (nJets >= 2) _cutflows["2j-2800"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2800});
+            if (nJets >= 2) _cutflows["2j-3600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, true, met_sqrtHT > 18, meff_incl > 3600});
+            *///We need to add a row for njets, even though this is always true.
+            if (nJets >= 2) record_cuts("2j-1200", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 250, etamax_2 < 0.8, met_sqrtHT > 14, meff_incl > 1200}, event->weight());
+            if (nJets >= 2) record_cuts("2j-1600", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 300, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 1600}, event->weight());
+            if (nJets >= 2) record_cuts("2j-2000", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2000}, event->weight());
+            if (nJets >= 2) record_cuts("2j-2100", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 600, true, met_sqrtHT > 26, meff_incl > 2100}, event->weight());
+            if (nJets >= 2) record_cuts("2j-2400", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2400}, event->weight());
+            if (nJets >= 2) record_cuts("2j-2800", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, etamax_2 < 1.2, met_sqrtHT > 18, meff_incl > 2800}, event->weight());
+            if (nJets >= 2) record_cuts("2j-3600", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets >= 2, dphimin_123 > 0.8, dphimin_more > 0.4, signalJets[1]->pT() > 350, true, met_sqrtHT > 18, meff_incl > 3600}, event->weight());
 
 
-          //if (nJets >= 3) _cutflows["3j-1300"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700, true, met_sqrtHT > 18, meff_incl > 1300});
-          //Tomek Procter: 3 Jets region filling fixed (I think) - it didn't include a 3 jet cut before!!!
-          if (nJets >= 3) _cutflows["3j-1300"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets >= 3, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700, true, met_sqrtHT > 18, meff_incl > 1300});
+            //if (nJets >= 3) _cutflows["3j-1300"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700, true, met_sqrtHT > 18, meff_incl > 1300});
+            //Tomek Procter: 3 Jets region filling fixed (I think) - it didn't include a 3 jet cut before!!!
+            if (nJets >= 3) record_cuts("3j-1300", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets >= 3, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700, true, met_sqrtHT > 18, meff_incl > 1300}, event->weight());
 
-          if (nJets >= 4) _cutflows["4j-1000"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 1.2, aplanarity > 0.04, met_meff_4 > 0.3, meff_incl > 1000});
-          if (nJets >= 4) _cutflows["4j-1400"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 1400});
-          if (nJets >= 4) _cutflows["4j-1800"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 1800});
-          if (nJets >= 4) _cutflows["4j-2200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 2200});
-          if (nJets >= 4) _cutflows["4j-2600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 150, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.2, meff_incl > 2600});
-          if (nJets >= 4) _cutflows["4j-3000"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 150, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.2, meff_incl > 3000});
+            if (nJets >= 4) record_cuts("4j-1000", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 1.2, aplanarity > 0.04, met_meff_4 > 0.3, meff_incl > 1000}, event->weight());
+            if (nJets >= 4) record_cuts("4j-1400", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 1400}, event->weight());
+            if (nJets >= 4) record_cuts("4j-1800", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 1800}, event->weight());
+            if (nJets >= 4) record_cuts("4j-2200", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 100, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.25, meff_incl > 2200}, event->weight());
+            if (nJets >= 4) record_cuts("4j-2600", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 150, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.2, meff_incl > 2600}, event->weight());
+            if (nJets >= 4) record_cuts("4j-3000", 1, {meff_incl > 800 && signalJets[0]->pT() > 200. , nJets>=4, dphimin_123 > 0.4, dphimin_more > 0.4, signalJets[3]->pT() > 150, etamax_4 < 2.0, aplanarity > 0.04, met_meff_4 > 0.2, meff_incl > 3000}, event->weight());
 
-          if (nJets >= 5) _cutflows["5j-1600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=5, dphimin_123 > 0.4, dphimin_more > 0.2, true, true, aplanarity > 0.08, met_meff_5 > 0.15, meff_incl > 1600});
-          if (nJets >= 5) _cutflows["5j-1700"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=5, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700., true, true, met_meff_5 > 0.3, meff_incl > 1700});
-          if (nJets >= 6) _cutflows["6j-1200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=6, dphimin_123 > 0.4, dphimin_more > 0.2, true, etamax_6 < 2.0, true, met_meff_6 > 0.25, meff_incl > 1200});
-          if (nJets >= 6) _cutflows["6j-1800"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, etamax_6 < 2.0, aplanarity > 0.04, met_meff_6 > 0.2, meff_incl > 1800});
-          if (nJets >= 6) _cutflows["6j-2200"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, true, aplanarity > 0.08, met_meff_6 > 0.2, meff_incl > 2200});
-          if (nJets >= 6) _cutflows["6j-2600"].filltail({meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, true, aplanarity > 0.08, met_meff_6 > 0.15, meff_incl > 2600});
-          //QUESTION: Filling cutflows information it uses nJets but in the actual code above it uses nJets50???
-          #endif
+            if (nJets >= 5) record_cuts("5j-1600", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=5, dphimin_123 > 0.4, dphimin_more > 0.2, true, true, aplanarity > 0.08, met_meff_5 > 0.15, meff_incl > 1600}, event->weight());
+            if (nJets >= 5) record_cuts("5j-1700", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=5, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[0]->pT() > 700., true, true, met_meff_5 > 0.3, meff_incl > 1700}, event->weight());
+            if (nJets >= 6) record_cuts("6j-1200", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets50>=6, dphimin_123 > 0.4, dphimin_more > 0.2, true, etamax_6 < 2.0, true, met_meff_6 > 0.25, meff_incl > 1200}, event->weight());
+            if (nJets >= 6) record_cuts("6j-1800", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, etamax_6 < 2.0, aplanarity > 0.04, met_meff_6 > 0.2, meff_incl > 1800}, event->weight());
+            if (nJets >= 6) record_cuts("6j-2200", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, true, aplanarity > 0.08, met_meff_6 > 0.2, meff_incl > 2200}, event->weight());
+            if (nJets >= 6) record_cuts("6j-2600", 1, {meff_incl > 800 && signalJets[0]->pT() > 200., nJets>=6, dphimin_123 > 0.4, dphimin_more > 0.2, signalJets[5]->pT() > 100, true, aplanarity > 0.08, met_meff_6 > 0.15, meff_incl > 2600}, event->weight());
+            //QUESTION: Filling cutflows information it uses nJets but in the actual code above it uses nJets50???
+          }
 
         }
       }
@@ -435,7 +431,6 @@ namespace Gambit {
         add_result(SignalRegionData(_counters.at("6j-2200"), 3, { 3.1,  1.3}));
         add_result(SignalRegionData(_counters.at("6j-2600"), 1, { 2.2,  1.4}));
 
-COMMIT_CUTFLOWS
         // plots_beginning->createFile(luminosity(),(36.1/100000));
         // plots_firstcut->createFile(luminosity(),(36.1/100000));
 

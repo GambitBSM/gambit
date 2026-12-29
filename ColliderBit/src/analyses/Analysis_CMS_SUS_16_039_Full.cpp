@@ -26,9 +26,7 @@
 
 using namespace std;
 
-// #define CHECK_CUTFLOW
 
-#define FILL_SR(NAME) FILL_SIGNAL_REGION(NAME)
 
 // Renamed from: 
 //        Analysis_CMS_13TeV_MultiLEP_Full_36invfb
@@ -205,14 +203,17 @@ namespace Gambit
         defineSignalRegion("SR58");
 
 
-
         set_analysis_name("CMS_SUS_16_039_Full");
         set_luminosity(35.9);
       }
 
 
-      void run(const HEPUtils::Event* event) {
+      void book_diagnostics() override
+      {
+        for (const auto& sr : _counters) define_cutflow(sr.first, {"Preselection", "Final"});
+      }
 
+      void run(const HEPUtils::Event* event) {
         double met = event->met();
 
         // Baseline objects
@@ -377,10 +378,7 @@ namespace Gambit
         }
         if (bjet_veto && low_mass_veto)preselection=true;
 
-#ifdef CHECK_CUTFLOW
-        BEGIN_PRESELECTION
-        if (preselection) END_PRESELECTION
-#endif
+        if (preselection) RECORD_ALL(1, event->weight());
 
 
         // Increment signal region counters: 2 same-sign leptons
@@ -396,42 +394,42 @@ namespace Gambit
               if (num_ISRjets==0) {
 
                 // The 0 jet regions
-                if(mT < 100 && pT_ll < 50 && met < 100) FILL_SR("SS01");
-                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && pp) FILL_SR("SS02");
-                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && mm) FILL_SR("SS03");
-                if(mT < 100 && pT_ll < 50 && met >= 150 && met < 200) FILL_SR("SS04");
-                if(mT < 100 && pT_ll < 50 && met > 200) FILL_SR("SS05");
-                if(mT < 100 && pT_ll > 50 && met < 100) FILL_SR("SS06");
-                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && pp) FILL_SR("SS07");
-                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && mm) FILL_SR("SS08");
-                if(mT < 100 && pT_ll > 50 && met >= 150 && met < 200) FILL_SR("SS09");
-                if(mT < 100 && pT_ll > 50 && met > 200) FILL_SR("SS10");
-                if(mT > 100 && met < 100) FILL_SR("SS11");
-                if(mT > 100 && met >= 100 && met < 150 && pp) FILL_SR("SS12");
-                if(mT > 100 && met >= 100 && met < 150 && mm) FILL_SR("SS13");
-                if(mT > 100 && met >= 150 && met < 200) FILL_SR("SS14");
-                if(mT > 100 && met > 200) FILL_SR("SS15");
+                if(mT < 100 && pT_ll < 50 && met < 100) { FILL_SIGNAL_REGION("SS01"); RECORD_FINAL("SS01", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS02"); RECORD_FINAL("SS02", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS03"); RECORD_FINAL("SS03", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS04"); RECORD_FINAL("SS04", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met > 200) { FILL_SIGNAL_REGION("SS05"); RECORD_FINAL("SS05", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met < 100) { FILL_SIGNAL_REGION("SS06"); RECORD_FINAL("SS06", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS07"); RECORD_FINAL("SS07", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS08"); RECORD_FINAL("SS08", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS09"); RECORD_FINAL("SS09", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met > 200) { FILL_SIGNAL_REGION("SS10"); RECORD_FINAL("SS10", event->weight()); }
+                if(mT > 100 && met < 100) { FILL_SIGNAL_REGION("SS11"); RECORD_FINAL("SS11", event->weight()); }
+                if(mT > 100 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS12"); RECORD_FINAL("SS12", event->weight()); }
+                if(mT > 100 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS13"); RECORD_FINAL("SS13", event->weight()); }
+                if(mT > 100 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS14"); RECORD_FINAL("SS14", event->weight()); }
+                if(mT > 100 && met > 200) { FILL_SIGNAL_REGION("SS15"); RECORD_FINAL("SS15", event->weight()); }
 
               }
 
               if (num_ISRjets==1){
 
                 // The 1 jet regions
-                if(mT < 100 && pT_ll < 50 && met < 100) FILL_SR("SS16");
-                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && pp) FILL_SR("SS17");
-                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && mm) FILL_SR("SS18");
-                if(mT < 100 && pT_ll < 50 && met >= 150 && met < 200) FILL_SR("SS19");
-                if(mT < 100 && pT_ll < 50 && met > 200) FILL_SR("SS20");
-                if(mT < 100 && pT_ll > 50 && met < 100) FILL_SR("SS21");
-                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && pp) FILL_SR("SS22");
-                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && mm) FILL_SR("SS23");
-                if(mT < 100 && pT_ll > 50 && met >= 150 && met < 200) FILL_SR("SS24");
-                if(mT < 100 && pT_ll > 50 && met > 200) FILL_SR("SS25");
-                if(mT > 100 && met < 100) FILL_SR("SS26");
-                if(mT > 100 && met >= 100 && met < 150 && pp) FILL_SR("SS27");
-                if(mT > 100 && met >= 100 && met < 150 && mm) FILL_SR("SS28");
-                if(mT > 100 && met >= 150 && met < 200) FILL_SR("SS29");
-                if(mT > 100 && met > 200) FILL_SR("SS30");
+                if(mT < 100 && pT_ll < 50 && met < 100) { FILL_SIGNAL_REGION("SS16"); RECORD_FINAL("SS16", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS17"); RECORD_FINAL("SS17", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS18"); RECORD_FINAL("SS18", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS19"); RECORD_FINAL("SS19", event->weight()); }
+                if(mT < 100 && pT_ll < 50 && met > 200) { FILL_SIGNAL_REGION("SS20"); RECORD_FINAL("SS20", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met < 100) { FILL_SIGNAL_REGION("SS21"); RECORD_FINAL("SS21", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS22"); RECORD_FINAL("SS22", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS23"); RECORD_FINAL("SS23", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS24"); RECORD_FINAL("SS24", event->weight()); }
+                if(mT < 100 && pT_ll > 50 && met > 200) { FILL_SIGNAL_REGION("SS25"); RECORD_FINAL("SS25", event->weight()); }
+                if(mT > 100 && met < 100) { FILL_SIGNAL_REGION("SS26"); RECORD_FINAL("SS26", event->weight()); }
+                if(mT > 100 && met >= 100 && met < 150 && pp) { FILL_SIGNAL_REGION("SS27"); RECORD_FINAL("SS27", event->weight()); }
+                if(mT > 100 && met >= 100 && met < 150 && mm) { FILL_SIGNAL_REGION("SS28"); RECORD_FINAL("SS28", event->weight()); }
+                if(mT > 100 && met >= 150 && met < 200) { FILL_SIGNAL_REGION("SS29"); RECORD_FINAL("SS29", event->weight()); }
+                if(mT > 100 && met > 200) { FILL_SIGNAL_REGION("SS30"); RECORD_FINAL("SS30", event->weight()); }
 
               }
 
@@ -448,56 +446,56 @@ namespace Gambit
 
                 // The three light lepton signal regions
 
-                if(mT < 100 && met >=50 && met < 100 && mll < 75) FILL_SR("A01");
-                if(mT < 100 && met >=100 && met < 150 && mll < 75) FILL_SR("A02");
-                if(mT < 100 && met >=150 && met < 200 && mll < 75) FILL_SR("A03");
-                if(mT < 100 && met >=200 && met < 250 && mll < 75) FILL_SR("A04");
-                if(mT < 100 && met >=250 && mll < 75) FILL_SR("A05");
+                if(mT < 100 && met >=50 && met < 100 && mll < 75) { FILL_SIGNAL_REGION("A01"); RECORD_FINAL("A01", event->weight()); }
+                if(mT < 100 && met >=100 && met < 150 && mll < 75) { FILL_SIGNAL_REGION("A02"); RECORD_FINAL("A02", event->weight()); }
+                if(mT < 100 && met >=150 && met < 200 && mll < 75) { FILL_SIGNAL_REGION("A03"); RECORD_FINAL("A03", event->weight()); }
+                if(mT < 100 && met >=200 && met < 250 && mll < 75) { FILL_SIGNAL_REGION("A04"); RECORD_FINAL("A04", event->weight()); }
+                if(mT < 100 && met >=250 && mll < 75) { FILL_SIGNAL_REGION("A05"); RECORD_FINAL("A05", event->weight()); }
 
-                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll < 75) FILL_SR("A06");
-                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll < 75) FILL_SR("A07");
-                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll < 75) FILL_SR("A08");
-                if(mT >= 100 && mT < 160 && met >=200 && mll < 75) FILL_SR("A09");
-                if(mT >= 160 && met >=50 && met < 100 && mll < 75) FILL_SR("A10");
-                if(mT >= 160 && met >=100 && met < 150 && mll < 75) FILL_SR("A11");
-                if(mT >= 160 && met >=150 && met < 200 && mll < 75) FILL_SR("A12");
-                if(mT >= 160 && met >=200 && met < 250 && mll < 75) FILL_SR("A13");
-                if(mT >= 160 && met >=250 && mll < 75) FILL_SR("A14");
+                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll < 75) { FILL_SIGNAL_REGION("A06"); RECORD_FINAL("A06", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll < 75) { FILL_SIGNAL_REGION("A07"); RECORD_FINAL("A07", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll < 75) { FILL_SIGNAL_REGION("A08"); RECORD_FINAL("A08", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=200 && mll < 75) { FILL_SIGNAL_REGION("A09"); RECORD_FINAL("A09", event->weight()); }
+                if(mT >= 160 && met >=50 && met < 100 && mll < 75) { FILL_SIGNAL_REGION("A10"); RECORD_FINAL("A10", event->weight()); }
+                if(mT >= 160 && met >=100 && met < 150 && mll < 75) { FILL_SIGNAL_REGION("A11"); RECORD_FINAL("A11", event->weight()); }
+                if(mT >= 160 && met >=150 && met < 200 && mll < 75) { FILL_SIGNAL_REGION("A12"); RECORD_FINAL("A12", event->weight()); }
+                if(mT >= 160 && met >=200 && met < 250 && mll < 75) { FILL_SIGNAL_REGION("A13"); RECORD_FINAL("A13", event->weight()); }
+                if(mT >= 160 && met >=250 && mll < 75) { FILL_SIGNAL_REGION("A14"); RECORD_FINAL("A14", event->weight()); }
 
                 // SR A15 overlaps with a CR and is not used for the results in arxiv:1709.05406
-                // if(mT < 100 && met >=50 && met < 100 && mll >= 75 && mll < 105) FILL_SR("A15");
-                if(mT < 100 && met >=100 && met < 150 && mll >= 75 && mll < 105) FILL_SR("A16");
-                if(mT < 100 && met >=150 && met < 200 && mll >= 75 && mll < 105) FILL_SR("A17");
-                if(mT < 100 && met >=200 && met < 250 && mll >= 75 && mll < 105) FILL_SR("A18");
-                if(mT < 100 && met >=250 && met < 400 && mll >= 75 && mll < 105) FILL_SR("A19");
-                if(mT < 100 && met >=400 && met < 550 && mll >= 75 && mll < 105) FILL_SR("A20");
-                if(mT < 100 && met >=550 && mll >= 75 && mll < 105) FILL_SR("A21");
-                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll >= 75 && mll < 105) FILL_SR("A22");
-                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll >= 75 && mll < 105) FILL_SR("A23");
-                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll >= 75 && mll < 105) FILL_SR("A24");
-                if(mT >= 100 && mT < 160 && met >=200 && mll >= 75 && mll < 105) FILL_SR("A25");
+                // if(mT < 100 && met >=50 && met < 100 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A15"); RECORD_FINAL("A15", event->weight()); }
+                if(mT < 100 && met >=100 && met < 150 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A16"); RECORD_FINAL("A16", event->weight()); }
+                if(mT < 100 && met >=150 && met < 200 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A17"); RECORD_FINAL("A17", event->weight()); }
+                if(mT < 100 && met >=200 && met < 250 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A18"); RECORD_FINAL("A18", event->weight()); }
+                if(mT < 100 && met >=250 && met < 400 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A19"); RECORD_FINAL("A19", event->weight()); }
+                if(mT < 100 && met >=400 && met < 550 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A20"); RECORD_FINAL("A20", event->weight()); }
+                if(mT < 100 && met >=550 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A21"); RECORD_FINAL("A21", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A22"); RECORD_FINAL("A22", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A23"); RECORD_FINAL("A23", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A24"); RECORD_FINAL("A24", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=200 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A25"); RECORD_FINAL("A25", event->weight()); }
 
-                if(mT >= 160 && met >=50 && met < 100 && mll >= 75 && mll < 105) FILL_SR("A26");
-                if(mT >= 160 && met >=100 && met < 150 && mll >= 75 && mll < 105) FILL_SR("A27");
-                if(mT >= 160 && met >=150 && met < 200 && mll >= 75 && mll < 105) FILL_SR("A28");
-                if(mT >= 160 && met >=200 && met < 250 && mll >= 75 && mll < 105) FILL_SR("A29");
-                if(mT >= 160 && met >=250 && met < 400 && mll >= 75 && mll < 105) FILL_SR("A30");
-                if(mT >= 160 && met >= 400 && mll >= 75 && mll < 105) FILL_SR("A31");
+                if(mT >= 160 && met >=50 && met < 100 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A26"); RECORD_FINAL("A26", event->weight()); }
+                if(mT >= 160 && met >=100 && met < 150 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A27"); RECORD_FINAL("A27", event->weight()); }
+                if(mT >= 160 && met >=150 && met < 200 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A28"); RECORD_FINAL("A28", event->weight()); }
+                if(mT >= 160 && met >=200 && met < 250 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A29"); RECORD_FINAL("A29", event->weight()); }
+                if(mT >= 160 && met >=250 && met < 400 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A30"); RECORD_FINAL("A30", event->weight()); }
+                if(mT >= 160 && met >= 400 && mll >= 75 && mll < 105) { FILL_SIGNAL_REGION("A31"); RECORD_FINAL("A31", event->weight()); }
 
-                if(mT < 100 && met >=50 && met < 100 && mll >= 105) FILL_SR("A32");
-                if(mT < 100 && met >=100 && met < 150 && mll >= 105) FILL_SR("A33");
-                if(mT < 100 && met >=150 && met < 200 && mll >= 105) FILL_SR("A34");
-                if(mT < 100 && met >=200 && met < 250 && mll >= 105) FILL_SR("A35");
-                if(mT < 100 && met >=250 && mll >= 105) FILL_SR("A36");
+                if(mT < 100 && met >=50 && met < 100 && mll >= 105) { FILL_SIGNAL_REGION("A32"); RECORD_FINAL("A32", event->weight()); }
+                if(mT < 100 && met >=100 && met < 150 && mll >= 105) { FILL_SIGNAL_REGION("A33"); RECORD_FINAL("A33", event->weight()); }
+                if(mT < 100 && met >=150 && met < 200 && mll >= 105) { FILL_SIGNAL_REGION("A34"); RECORD_FINAL("A34", event->weight()); }
+                if(mT < 100 && met >=200 && met < 250 && mll >= 105) { FILL_SIGNAL_REGION("A35"); RECORD_FINAL("A35", event->weight()); }
+                if(mT < 100 && met >=250 && mll >= 105) { FILL_SIGNAL_REGION("A36"); RECORD_FINAL("A36", event->weight()); }
 
-                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll >= 105) FILL_SR("A37");
-                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll >= 105) FILL_SR("A38");
-                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll >= 105) FILL_SR("A39");
-                if(mT >= 100 && mT < 160 && met >=200 && mll >= 105) FILL_SR("A40");
-                if(mT >= 160 && met >=50 && met < 100 && mll >= 105) FILL_SR("A41");
-                if(mT >= 160 && met >=100 && met < 150 && mll >= 105) FILL_SR("A42");
-                if(mT >= 160 && met >=150 && met < 200 && mll >= 105) FILL_SR("A43");
-                if(mT >= 160 && met >=200 && mll >= 105) FILL_SR("A44");
+                if(mT >= 100 && mT < 160 && met >=50 && met < 100 && mll >= 105) { FILL_SIGNAL_REGION("A37"); RECORD_FINAL("A37", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=100 && met < 150 && mll >= 105) { FILL_SIGNAL_REGION("A38"); RECORD_FINAL("A38", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=150 && met < 200 && mll >= 105) { FILL_SIGNAL_REGION("A39"); RECORD_FINAL("A39", event->weight()); }
+                if(mT >= 100 && mT < 160 && met >=200 && mll >= 105) { FILL_SIGNAL_REGION("A40"); RECORD_FINAL("A40", event->weight()); }
+                if(mT >= 160 && met >=50 && met < 100 && mll >= 105) { FILL_SIGNAL_REGION("A41"); RECORD_FINAL("A41", event->weight()); }
+                if(mT >= 160 && met >=100 && met < 150 && mll >= 105) { FILL_SIGNAL_REGION("A42"); RECORD_FINAL("A42", event->weight()); }
+                if(mT >= 160 && met >=150 && met < 200 && mll >= 105) { FILL_SIGNAL_REGION("A43"); RECORD_FINAL("A43", event->weight()); }
+                if(mT >= 160 && met >=200 && mll >= 105) { FILL_SIGNAL_REGION("A44"); RECORD_FINAL("A44", event->weight()); }
 
               }
             }
@@ -513,77 +511,77 @@ namespace Gambit
               if (nSignalLightLeptons==3 && nSignalTaus==0) {
 
                 // The three light lepton signal regions
-                if(mll < 75 && mT < 100 && HT < 200 && met > 50 && met < 100) FILL_SR("SR01");
-                if(mll < 75 && mT < 100 && HT < 200 && met > 100 && met < 150) FILL_SR("SR02");
-                if(mll < 75 && mT < 100 && HT < 200 && met > 150 && met < 200) FILL_SR("SR03");
-                if(mll < 75 && mT < 100 && HT < 200 && met > 200) FILL_SR("SR04");
+                if(mll < 75 && mT < 100 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR01"); RECORD_FINAL("SR01", event->weight()); }
+                if(mll < 75 && mT < 100 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR02"); RECORD_FINAL("SR02", event->weight()); }
+                if(mll < 75 && mT < 100 && HT < 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR03"); RECORD_FINAL("SR03", event->weight()); }
+                if(mll < 75 && mT < 100 && HT < 200 && met > 200) { FILL_SIGNAL_REGION("SR04"); RECORD_FINAL("SR04", event->weight()); }
 
-                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 50 && met < 100) FILL_SR("SR05");
-                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 100 && met < 150) FILL_SR("SR06");
-                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 150) FILL_SR("SR07");
+                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR05"); RECORD_FINAL("SR05", event->weight()); }
+                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR06"); RECORD_FINAL("SR06", event->weight()); }
+                if(mll < 75 && mT > 100 && mT < 160 && HT < 200 && met > 150) { FILL_SIGNAL_REGION("SR07"); RECORD_FINAL("SR07", event->weight()); }
 
-                if(mll < 75 && mT > 160 && HT < 200 && met > 50 && met < 100) FILL_SR("SR08");
-                if(mll < 75 && mT > 160 && HT < 200 && met > 100 && met < 150) FILL_SR("SR09");
-                if(mll < 75 && mT > 160 && HT < 200 && met > 150 && met < 200) FILL_SR("SR10");
-                if(mll < 75 && mT > 160 && HT < 200 && met > 200) FILL_SR("SR11");
+                if(mll < 75 && mT > 160 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR08"); RECORD_FINAL("SR08", event->weight()); }
+                if(mll < 75 && mT > 160 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR09"); RECORD_FINAL("SR09", event->weight()); }
+                if(mll < 75 && mT > 160 && HT < 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR10"); RECORD_FINAL("SR10", event->weight()); }
+                if(mll < 75 && mT > 160 && HT < 200 && met > 200) { FILL_SIGNAL_REGION("SR11"); RECORD_FINAL("SR11", event->weight()); }
 
-                if(mll < 75 && mT < 100 && HT > 200 && met > 50) FILL_SR("SR12");
-                if(mll < 75 && mT > 100 && mT < 160 && HT > 200 && met > 50) FILL_SR("SR13");
-                if(mll < 75 && mT > 160 && HT > 200 && met > 50) FILL_SR("SR14");
+                if(mll < 75 && mT < 100 && HT > 200 && met > 50) { FILL_SIGNAL_REGION("SR12"); RECORD_FINAL("SR12", event->weight()); }
+                if(mll < 75 && mT > 100 && mT < 160 && HT > 200 && met > 50) { FILL_SIGNAL_REGION("SR13"); RECORD_FINAL("SR13", event->weight()); }
+                if(mll < 75 && mT > 160 && HT > 200 && met > 50) { FILL_SIGNAL_REGION("SR14"); RECORD_FINAL("SR14", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 100 && met < 150) FILL_SR("SR15");
-                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 150 && met < 200) FILL_SR("SR16");
-                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 200 && met < 250) FILL_SR("SR17");
-                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 250) FILL_SR("SR18");
+                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR15"); RECORD_FINAL("SR15", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR16"); RECORD_FINAL("SR16", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 200 && met < 250) { FILL_SIGNAL_REGION("SR17"); RECORD_FINAL("SR17", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT < 100 && met > 250) { FILL_SIGNAL_REGION("SR18"); RECORD_FINAL("SR18", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 50 && met < 100) FILL_SR("SR19");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 100 && met < 150) FILL_SR("SR20");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 150 && met < 200) FILL_SR("SR21");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 200) FILL_SR("SR22");
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR19"); RECORD_FINAL("SR19", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR20"); RECORD_FINAL("SR20", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR21"); RECORD_FINAL("SR21", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT < 100 && met > 200) { FILL_SIGNAL_REGION("SR22"); RECORD_FINAL("SR22", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 50 && met < 100) FILL_SR("SR23");
-                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 100 && met < 150) FILL_SR("SR24");
-                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 150 && met < 200) FILL_SR("SR25");
-                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 200) FILL_SR("SR26");
+                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR23"); RECORD_FINAL("SR23", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR24"); RECORD_FINAL("SR24", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR25"); RECORD_FINAL("SR25", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT < 100 && met > 200) { FILL_SIGNAL_REGION("SR26"); RECORD_FINAL("SR26", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 50 && met < 100) FILL_SR("SR27");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 100 && met < 150) FILL_SR("SR28");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 150 && met < 200) FILL_SR("SR29");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 200 && met < 250) FILL_SR("SR30");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 250) FILL_SR("SR31");
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR27"); RECORD_FINAL("SR27", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR28"); RECORD_FINAL("SR28", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR29"); RECORD_FINAL("SR29", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 200 && met < 250) { FILL_SIGNAL_REGION("SR30"); RECORD_FINAL("SR30", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 100 && HT < 200 && met > 250) { FILL_SIGNAL_REGION("SR31"); RECORD_FINAL("SR31", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 50 && met < 100) FILL_SR("SR32");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 100 && met < 150) FILL_SR("SR33");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 150 && met < 200) FILL_SR("SR34");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 200) FILL_SR("SR35");
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR32"); RECORD_FINAL("SR32", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR33"); RECORD_FINAL("SR33", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR34"); RECORD_FINAL("SR34", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 100 && HT < 200 && met > 200) { FILL_SIGNAL_REGION("SR35"); RECORD_FINAL("SR35", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 50 && met < 100) FILL_SR("SR36");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 100 && met < 150) FILL_SR("SR37");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 150 && met < 200) FILL_SR("SR38");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 200) FILL_SR("SR39");
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR36"); RECORD_FINAL("SR36", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR37"); RECORD_FINAL("SR37", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR38"); RECORD_FINAL("SR38", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 100 && HT < 200 && met > 200) { FILL_SIGNAL_REGION("SR39"); RECORD_FINAL("SR39", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 50 && met < 150) FILL_SR("SR40");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 150 && met < 250) FILL_SR("SR41");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 250 && met < 350) FILL_SR("SR42");
-                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 350) FILL_SR("SR43");
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 50 && met < 150) { FILL_SIGNAL_REGION("SR40"); RECORD_FINAL("SR40", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 150 && met < 250) { FILL_SIGNAL_REGION("SR41"); RECORD_FINAL("SR41", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 250 && met < 350) { FILL_SIGNAL_REGION("SR42"); RECORD_FINAL("SR42", event->weight()); }
+                if(mll > 75 && mll < 105 && mT < 100 && HT > 200 && met > 350) { FILL_SIGNAL_REGION("SR43"); RECORD_FINAL("SR43", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 50 && met < 100) FILL_SR("SR44");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 100 && met < 150) FILL_SR("SR45");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 150 && met < 200) FILL_SR("SR46");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 200 && met < 250) FILL_SR("SR47");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 250 && met < 300) FILL_SR("SR48");
-                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 300) FILL_SR("SR49");
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR44"); RECORD_FINAL("SR44", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR45"); RECORD_FINAL("SR45", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR46"); RECORD_FINAL("SR46", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 200 && met < 250) { FILL_SIGNAL_REGION("SR47"); RECORD_FINAL("SR47", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 250 && met < 300) { FILL_SIGNAL_REGION("SR48"); RECORD_FINAL("SR48", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 100 && mT < 160 && HT > 200 && met > 300) { FILL_SIGNAL_REGION("SR49"); RECORD_FINAL("SR49", event->weight()); }
 
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 50 && met < 100) FILL_SR("SR50");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 100 && met < 150) FILL_SR("SR51");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 150 && met < 200) FILL_SR("SR52");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 200 && met < 250) FILL_SR("SR53");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 250 && met < 300) FILL_SR("SR54");
-                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 300) FILL_SR("SR55");
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 50 && met < 100) { FILL_SIGNAL_REGION("SR50"); RECORD_FINAL("SR50", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 100 && met < 150) { FILL_SIGNAL_REGION("SR51"); RECORD_FINAL("SR51", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 150 && met < 200) { FILL_SIGNAL_REGION("SR52"); RECORD_FINAL("SR52", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 200 && met < 250) { FILL_SIGNAL_REGION("SR53"); RECORD_FINAL("SR53", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 250 && met < 300) { FILL_SIGNAL_REGION("SR54"); RECORD_FINAL("SR54", event->weight()); }
+                if(mll > 75 && mll < 105 && mT > 160 && HT > 200 && met > 300) { FILL_SIGNAL_REGION("SR55"); RECORD_FINAL("SR55", event->weight()); }
 
-                if(mll > 105 && mT < 100 && met > 50) FILL_SR("SR56");
-                if(mll > 105 && mT > 100 && mT < 160 && met > 50) FILL_SR("SR57");
-                if(mll > 105 && mT > 160 && met > 50) FILL_SR("SR58");
+                if(mll > 105 && mT < 100 && met > 50) { FILL_SIGNAL_REGION("SR56"); RECORD_FINAL("SR56", event->weight()); }
+                if(mll > 105 && mT > 100 && mT < 160 && met > 50) { FILL_SIGNAL_REGION("SR57"); RECORD_FINAL("SR57", event->weight()); }
+                if(mll > 105 && mT > 160 && met > 50) { FILL_SIGNAL_REGION("SR58"); RECORD_FINAL("SR58", event->weight()); }
 
               }
             }
@@ -596,7 +594,6 @@ namespace Gambit
 
       // This function can be overridden by the derived SR-specific classes
       virtual void collect_results() {
-        COMMIT_CUTFLOWS
 
         //Now fill a results object with the results for each SR
 
@@ -798,8 +795,6 @@ namespace Gambit
     DEFINE_ANALYSIS_FACTORY(CMS_SUS_16_039_Full)
 
 
-
-
     //
     // Derived analysis class for the 2Lep0Jets SRs
     //
@@ -811,7 +806,6 @@ namespace Gambit
       }
 
       virtual void collect_results() {
-        COMMIT_CUTFLOWS
 
         add_result(SignalRegionData(_counters.at("SS01"), 1193., {1430., 180.}));
         add_result(SignalRegionData(_counters.at("SS02"), 50., {56., 9.}));
@@ -852,7 +846,6 @@ namespace Gambit
     DEFINE_ANALYSIS_FACTORY(CMS_SUS_16_039_Full_2SSLep)
 
 
-
     //
     // Derived analysis class for the 3Lep SRs
     //
@@ -864,7 +857,6 @@ namespace Gambit
       }
 
       virtual void collect_results() {
-        COMMIT_CUTFLOWS
 
         add_result(SignalRegionData(_counters.at("A01"), 186., {185., 22.}));
         add_result(SignalRegionData(_counters.at("A02"), 34., {35., 6.}));
@@ -970,7 +962,6 @@ namespace Gambit
     DEFINE_ANALYSIS_FACTORY(CMS_SUS_16_039_Full_3Lep)
 
 
-
     //
     // Derived analysis class for the 3Lep SRs (rebinned version)
     //
@@ -982,7 +973,6 @@ namespace Gambit
       }
 
       virtual void collect_results() {
-        COMMIT_CUTFLOWS
 
         add_result(SignalRegionData(_counters.at("SR01"), 166., {175., 20.}));
         add_result(SignalRegionData(_counters.at("SR02"), 23., {27., 4.}));

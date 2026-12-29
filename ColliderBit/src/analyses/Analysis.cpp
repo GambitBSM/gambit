@@ -34,13 +34,140 @@
 #include <vector>
 #include "HEPUtils/Event.h"
 #include "gambit/ColliderBit/analyses/Analysis.hpp"
+#include "gambit/Utils/yaml_options.hpp"
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
 namespace Gambit
 {
   namespace ColliderBit
   {
+
+    bool cutflow_requested(const Options& options, bool fallback)
+    {
+      const bool display = options.getValueOrDef<bool>(false, "print_cutflows");
+      const bool enabled = options.getValueOrDef<bool>(display || fallback, "check_cutflow");
+      if (display && !enabled)
+        throw std::invalid_argument("print_cutflows requires check_cutflow");
+#ifndef CHECK_CUTFLOW
+      if (enabled)
+        throw std::invalid_argument("check_cutflow requires a build with -DCUTFLOW=ON");
+#endif
+      return enabled;
+    }
+
+    CutflowReferences cutflow_references(const Options& options)
+    {
+      CutflowReferences result;
+      if (!options.hasKey("cutflow_references")) return result;
+      const auto refs = options.getValue<YAML::Node>("cutflow_references");
+      if (!refs.IsMap()) throw std::invalid_argument("cutflow_references must be a map");
+      for (const auto& analysis : refs)
+      {
+        const auto name = analysis.first.as<std::string>();
+        if (!analysis.second.IsMap())
+          throw std::invalid_argument("Expected cutflow paths for " + name);
+        for (const auto& entry : analysis.second)
+        {
+          const auto path = entry.first.as<std::string>();
+          const auto label = entry.second["cut"].as<std::string>();
+          const auto target = entry.second["target"].as<double>();
+          if (label.empty() || !std::isfinite(target) || target < 0
+              || !result[name].emplace(path, std::make_pair(label, target)).second)
+            throw std::invalid_argument("Invalid cutflow reference for " + name + "/" + path);
+        }
+      }
+      return result;
+    }
+
+    static size_t reference_index(const Cutflow& cf, const std::string& label)
+    {
+      const auto it = std::find(cf.cuts.begin(), cf.cuts.end(), label);
+      if (label == "initial" && it == cf.cuts.end()) return 0;
+      if (label == "initial" || it == cf.cuts.end() || std::find(it + 1, cf.cuts.end(), label) != cf.cuts.end())
+        throw std::invalid_argument("Unknown or ambiguous reference cut " + cf.name + "/" + label);
+      return 1 + (it - cf.cuts.begin());
+    }
+
+    void validate_cutflow_references(const CutflowReferences& refs, const std::vector<AnalysisData*>& analyses)
+    {
+      for (const auto& entry : refs)
+      {
+        const auto analysis = std::find_if(analyses.begin(), analyses.end(), [&](const AnalysisData* data)
+        {
+          return data->analysis_name == entry.first;
+        });
+        if (analysis == analyses.end() || !(*analysis)->cutflows)
+          throw std::invalid_argument("No cutflows available for " + entry.first);
+        const auto& flows = *(*analysis)->cutflows;
+        for (const auto& path : entry.second)
+          reference_index(flows[path.first], path.second.first);
+      }
+    }
+
+    std::vector<CutflowRow> cutflow_rows(const Cutflow& cf, double factor,
+                                         const std::pair<std::string, double>* reference)
+    {
+      const double missing = std::numeric_limits<double>::quiet_NaN();
+      const auto ratio = [missing](double value, double total)
+      {
+        return total != 0 && std::isfinite(total) && std::isfinite(value / total) ? value / total : missing;
+      };
+      double ref_factor = missing;
+      if (reference)
+        ref_factor = ratio(reference->second, cf.counts.at(reference_index(cf, reference->first)).sumW);
+      std::vector<CutflowRow> rows;
+      for (size_t i = 0; i < cf.counts.size(); ++i)
+      {
+        const auto& c = cf.counts[i];
+        const int parent = cf.parents[i];
+        rows.push_back({i ? cf.cuts[i - 1] : "initial", ratio(c.sumW, cf.counts.front().sumW),
+                        parent < 0 ? missing : ratio(c.sumW, cf.counts.at(parent).sumW),
+                        factor * c.sumW, std::abs(factor) * std::sqrt(c.sumW2), ref_factor * c.sumW});
+      }
+      return rows;
+    }
+
+    void print_cutflows(std::ostream& output, const Cutflows& flows, const std::string& analysis,
+                        const CutflowReferences& references, bool show_yields)
+    {
+      std::ostringstream table;
+      const auto field = [&](double value)
+      {
+        table << std::setw(14);
+        if (std::isfinite(value)) table << value;
+        else table << "-";
+      };
+      for (const auto& cf : flows.cfs)
+      {
+        const auto* ref = cutflow_reference(references, analysis, cf.name);
+        const auto rows = cutflow_rows(cf, flows.yield_factor, ref);
+        size_t width = 8;
+        for (const auto& row : rows) width = std::max(width, row.label.size() + 1);
+        table << "  Cutflow: " << cf.name;
+        if (ref) table << "  [" << ref->first << " = " << ref->second << "]";
+        table << "\n  " << std::left << std::setw(width) << "Cut" << std::right << std::setw(12) << "N";
+        for (const auto label : {"SumW", "SumW2", "A_cumu", "A_incr"}) table << std::setw(14) << label;
+        if (show_yields) table << std::setw(14) << "Yield" << std::setw(14) << "MC stat";
+        if (ref) table << std::setw(14) << "Reference";
+        table << '\n';
+        for (size_t i = 0; i < rows.size(); ++i)
+        {
+          const auto& row = rows[i];
+          table << "  " << std::left << std::setw(width) << row.label << std::right << std::setw(12) << cf.counts[i].n;
+          field(cf.counts[i].sumW);
+          field(cf.counts[i].sumW2);
+          field(row.cumulative);
+          field(row.incremental);
+          if (show_yields) { field(row.yield); field(row.mc_error); }
+          if (ref) field(row.reference);
+          table << '\n';
+        }
+      }
+      output << table.str();
+    }
 
     Analysis::Analysis() : _luminosity(0), _luminosity_is_set(false), _is_scaled(false), _needs_collection(true), _collider_name(""), _counters(_results._counters) {}
 
@@ -51,7 +178,7 @@ namespace Gambit
       _needs_collection = true;
       _results.clear();
       for (auto& counter : _counters) counter.second.reset();
-      _cutflows.reset();
+      if (_cutflows) _cutflows->reset();
       _histograms = Histograms();
       analysis_specific_reset();
     }
@@ -65,6 +192,12 @@ namespace Gambit
       _needs_collection = true;
       try
       {
+        // Count the input once, including events rejected by an early return.
+        if (cutflow_enabled())
+        {
+          const double weight = e->weight();
+          for (auto& cf : _cutflows->cfs) cf.fill(0, weight);
+        }
         run(e);
       }
       catch (const std::out_of_range& error)
@@ -165,11 +298,20 @@ namespace Gambit
     /// Add the given result to the internal results list.
     void Analysis::add_result(const SignalRegionData& sr) { _results.add(sr); }
 
-    /// Get the cutflows
-    const Cutflows& Analysis::get_cutflows() { return _results.cutflows; }
-
-    /// Add cutflows to the internal results list
-    void Analysis::add_cutflows(const Cutflows& cf) { _results.add_cutflows(cf); }
+    void Analysis::configure_cutflows(bool enabled)
+    {
+#ifdef CHECK_CUTFLOW
+      if (enabled && !_cutflows)
+      {
+        _cutflows.reset(new Cutflows);
+        book_diagnostics();
+        if (_cutflows->cfs.empty()) _cutflows.reset();
+      }
+      if (!enabled) _cutflows.reset();
+#else
+      (void)enabled;
+#endif
+    }
 
     /// Get the histograms
     const Histograms& Analysis::get_histograms() { return _results.histograms; }
@@ -200,6 +342,11 @@ namespace Gambit
       double factor = luminosity() * xsec_per_event;
       assert(factor >= 0);
       for (SignalRegionData& sr : _results) { sr.scale_signal(factor); }
+      if (_cutflows)
+      {
+        _cutflows->yield_factor = factor;
+        _results.cutflows = std::make_shared<const Cutflows>(*_cutflows);
+      }
       _results.histograms.scale(factor);
       _is_scaled = true;
     }
@@ -217,14 +364,16 @@ namespace Gambit
         return;
       }
 
-      const AnalysisData otherResults = other->get_results();
+      const AnalysisData& otherResults = other->get_results();
       /// @todo Access by name, including merging disjoint region sets?
       assert(otherResults.size() == _results.size());
 
       for (size_t i = 0; i < _results.size(); ++i) { _results[i].combine_SR_MC_signal(otherResults[i]); }
       for (auto& pair : _counters) { pair.second += other->_counters.at(pair.first); }
 
-      _results.cutflows.combine(otherResults.cutflows);
+      if (bool(_cutflows) != bool(other->_cutflows))
+        throw std::logic_error("Inconsistent cutflow configuration for " + _analysis_name);
+      if (_cutflows) _cutflows->combine(*other->_cutflows);
       _results.histograms.combine(otherResults.histograms);
       _needs_collection = false;
     }

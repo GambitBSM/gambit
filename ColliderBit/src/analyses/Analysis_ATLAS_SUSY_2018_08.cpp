@@ -9,15 +9,12 @@
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-//#define CHECK_CUTFLOW
 
 using namespace std;
 
 // Renamed from: Analysis_ATLAS_13TeV_2LEPStop_139invfb
 //               Analysis_ATLAS_13TeV_2LEPStop_inclusive_139invfb
 //               Analysis_ATLAS_13TeV_2LEPStop_exclusive_139invfb
-
-
 
 
 /*
@@ -81,36 +78,32 @@ namespace Gambit
             _counters["SR2bInc220"] = EventCounter("SR2bInc220");
 
 
-
             set_analysis_name("ATLAS_SUSY_2018_08");
             set_luminosity(139.);
+        }
 
-            #ifdef CHECK_CUTFLOW
-                // Book cutflows
-                _cutflows.addCutflow("SR2b",{"no cut",
-                                             "2 leptons",
-                                             "2 signal leptons",
-                                             "pT(l1) > 25, pT(l2) > 20",
-                                             "trigger",
-                                             "OS leptons",
-                                             "mll > 20",
-                                             "SF w/ |mll - mZ| > 20 or DF",
-                                             "n_bjets >= 1",
-                                             "Delta phi_boost < 1.5",
-                                             "ETmiss significance > 12",
-                                             "mT2 >= 110"});
-            #endif
-
+        void book_diagnostics() override
+        {
+          define_cutflow("SR2b",{"no cut",
+                                       "2 leptons",
+                                       "2 signal leptons",
+                                       "pT(l1) > 25, pT(l2) > 20",
+                                       "trigger",
+                                       "OS leptons",
+                                       "mll > 20",
+                                       "SF w/ |mll - mZ| > 20 or DF",
+                                       "n_bjets >= 1",
+                                       "Delta phi_boost < 1.5",
+                                       "ETmiss significance > 12",
+                                       "mT2 >= 110"});
         }
 
         void run(const HEPUtils::Event* event)
         {
-
-            #ifdef CHECK_CUTFLOW
-                const double w = event->weight();
-                _cutflows.fillinit(w);
-                _cutflows.fillnext(w);  // no cut
-            #endif
+                if (cutflow_enabled())
+                {
+                  record_all(1, event->weight());  // no cut
+                }
 
 
             //
@@ -408,19 +401,20 @@ namespace Gambit
             }
 
             // Fill cutflow
-            #ifdef CHECK_CUTFLOW
-                if (SR2b_2leptons) _cutflows["SR2b"].fillnext(w);              // "2 leptons"
-                if (SR2b_2signalleptons) _cutflows["SR2b"].fillnext(w);        // "2 signal leptons"
-                if (SR2b_pTl1_pTl2) _cutflows["SR2b"].fillnext(w);             // "pT(l1) > 25, pT(l2) > 20"
-                if (SR2b_trigger) _cutflows["SR2b"].fillnext(w);               // "trigger"
-                if (SR2b_OS) _cutflows["SR2b"].fillnext(w);                    // "OS leptons"
-                if (SR2b_mll) _cutflows["SR2b"].fillnext(w);                   // "mll > 20"
-                if (SR2b_SF_mll_req || SR2b_DF) _cutflows["SR2b"].fillnext(w); // "SF w/ |mll - mZ| > 20 or DF"
-                if (SR2b_nbjets) _cutflows["SR2b"].fillnext(w);                // "n_bjets >= 1"
-                if (SR2b_dphiboost) _cutflows["SR2b"].fillnext(w);             // "Delta phi_boost < 1.5"
-                if (SR2b_ETmiss_sig) _cutflows["SR2b"].fillnext(w);            // "ETmiss significance > 12"
-                if (SR2b_mT2) _cutflows["SR2b"].fillnext(w);                   // "mT2 >= 110"
-            #endif
+                if (cutflow_enabled())
+                {
+                  if (SR2b_2leptons) record_cut("SR2b", 2, event->weight());              // "2 leptons"
+                  if (SR2b_2signalleptons) record_cut("SR2b", 3, event->weight());        // "2 signal leptons"
+                  if (SR2b_pTl1_pTl2) record_cut("SR2b", 4, event->weight());             // "pT(l1) > 25, pT(l2) > 20"
+                  if (SR2b_trigger) record_cut("SR2b", 5, event->weight());               // "trigger"
+                  if (SR2b_OS) record_cut("SR2b", 6, event->weight());                    // "OS leptons"
+                  if (SR2b_mll) record_cut("SR2b", 7, event->weight());                   // "mll > 20"
+                  if (SR2b_SF_mll_req || SR2b_DF) record_cut("SR2b", 8, event->weight()); // "SF event->weight()/ |mll - mZ| > 20 or DF"
+                  if (SR2b_nbjets) record_cut("SR2b", 9, event->weight());                // "n_bjets >= 1"
+                  if (SR2b_dphiboost) record_cut("SR2b", 10, event->weight());             // "Delta phi_boost < 1.5"
+                  if (SR2b_ETmiss_sig) record_cut("SR2b", 11, event->weight());            // "ETmiss significance > 12"
+                  if (SR2b_mT2) record_cut("SR2b", 12, event->weight());                   // "mT2 >= 110"
+                }
 
 
             // Fill SR counters
@@ -461,7 +455,6 @@ namespace Gambit
         }
 
 
-
         virtual void collect_results()
         {
             // Two-body SRs (SR2b*)
@@ -488,7 +481,6 @@ namespace Gambit
             add_result(SignalRegionData(_counters.at("SR2bDF180"),  1., { 3.25, 0.45}));
             add_result(SignalRegionData(_counters.at("SR2bDF220"),  3., { 3.11, 0.67}));
 
-            COMMIT_CUTFLOWS;
         }
 
 
@@ -501,7 +493,6 @@ namespace Gambit
     };
 
     DEFINE_ANALYSIS_FACTORY(ATLAS_SUSY_2018_08)
-
 
 
     //
@@ -528,7 +519,6 @@ namespace Gambit
             add_result(SignalRegionData(_counters.at("SR2bInc200"), 10., { 11.3, 1.7}));
             add_result(SignalRegionData(_counters.at("SR2bInc220"),  8., {  8.0, 1.4}));
 
-            COMMIT_CUTFLOWS;
 
         }
 
@@ -566,7 +556,6 @@ namespace Gambit
             add_result(SignalRegionData(_counters.at("SR2bDF180"),  1., { 3.25, 0.45}));
             add_result(SignalRegionData(_counters.at("SR2bDF220"),  3., { 3.11, 0.67}));
 
-            COMMIT_CUTFLOWS;
 
         }
 

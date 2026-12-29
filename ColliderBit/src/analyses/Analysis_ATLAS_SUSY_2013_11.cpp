@@ -46,8 +46,7 @@ namespace Gambit
     {
       private:
         vector<double> cutFlowIncrements;
-        vector<string> legacyCutNames;
-        const static int NCUTS=90;
+        static constexpr int NCUTS = 82;
 
         // Debug histos
   //      Perf_Plot* plots_mt2_NOmt2_SF;  // SR-mT2, no mt2 cut, SF
@@ -83,107 +82,6 @@ namespace Gambit
           _counters["WWc_DF"] = EventCounter("WWc_DF");
           _counters["Zjets"] = EventCounter("Zjets");
 
-          #ifdef CHECK_CUTFLOW
-            for(int i=0;i<NCUTS;i++)
-            {
-              legacyCutNames.push_back("");
-              cutFlowIncrements.push_back(0.);
-
-              //        vector<const char*> variablesNames = {"mll","met","mt2"};
-              //        plots_mt2_NOmt2_SF = new Perf_Plot(analysis_name()+"_SF_SR-mT2_no-mt2-cut", &variablesNames);
-              //        plots_mt2_NOmt2_DF = new Perf_Plot(analysis_name()+"_DF_SR-mT2_no-mt2-cut", &variablesNames);
-              //        plots_Zjets_NOmet_SF = new Perf_Plot(analysis_name()+"_SF_SR-Zjets_no-met-cut", &variablesNames);
-              //        plots_WWa_NOmll_SF = new Perf_Plot(analysis_name()+"_SF_SR-WWa_no-mll-cut", &variablesNames);
-              //        plots_WWa_NOmll_DF = new Perf_Plot(analysis_name()+"_DF_SR-WWa_no-mll-cut", &variablesNames);
-              //        plots_WWa_NOmllORmet_SF = new Perf_Plot(analysis_name()+"_SF_SR-WWa_no-mll-met-cuts", &variablesNames);
-              //        plots_WWa_NOmllORmet_DF = new Perf_Plot(analysis_name()+"_DF_SR-WWa_no-mll-met-cuts", &variablesNames);
-            }
-
-            legacyCutNames[0] = "No cuts ";
-            legacyCutNames[1] = "2 electrons ";
-            legacyCutNames[2] = "Lepton pT cuts (trigger) ";
-            legacyCutNames[3] = "mll cuts ";
-            legacyCutNames[4] = "OS leptons ";
-            legacyCutNames[5] = "tau veto ";
-            legacyCutNames[6] = "e+e-: Jet veto ";
-            legacyCutNames[7] = "e+e-: Z veto ";
-            legacyCutNames[8] = "e+e-: SR-MT290 ";
-            legacyCutNames[9] = "e+e-: SR-MT2120 ";
-            legacyCutNames[10] = "e+e-: SR-MT2150 ";
-            legacyCutNames[11] = "mu+mu-: 2 signal leptons ";
-            legacyCutNames[12] = "mu+mu-: Jet veto ";
-            legacyCutNames[13] = "mu+mu-: Z veto ";
-            legacyCutNames[14] = "mu+mu-: SR-MT290 ";
-            legacyCutNames[15] = "mu+mu-: SR-MT2120 ";
-            legacyCutNames[16] = "mu+mu-: SR-MT2150 ";
-            legacyCutNames[17] = "e+-mu-+: 2 signal leptons ";
-            legacyCutNames[18] = "e+-mu-+: Jet veto ";
-            legacyCutNames[19] = "e+-mu-+: SR-MT290 ";
-            legacyCutNames[20] = "e+-mu-+: SR-MT2120 ";
-            legacyCutNames[21] = "e+-mu-+: SR-MT2150 ";
-            legacyCutNames[22] = "SRZjets e+e-: 2 signal leptons ";
-            legacyCutNames[23] = "SRZjets e+e-: >=2 light jets ";
-            legacyCutNames[24] = "SRZjets e+e-: No b and forward jets ";
-            legacyCutNames[25] = "SRZjets e+e-: Z window ";
-            legacyCutNames[26] = "SRZjets e+e-: pTll > 80 ";
-            legacyCutNames[27] = "SRZjets e+e-: ETmissrel ";
-            legacyCutNames[28] = "SRZjets e+e-: dRll ";
-            legacyCutNames[29] = "SRZjets e+e-: mjj ";
-            legacyCutNames[30] = "SRZjets e+e-: jet pT ";
-            legacyCutNames[31] = "SRZjets mu+mu-: 2 signal leptons ";
-            legacyCutNames[32] = "SRZjets mu+mu-: >=2 light jets ";
-            legacyCutNames[33] = "SRZjets mu+mu-: No b and forward jets ";
-            legacyCutNames[34] = "SRZjets mu+mu-: Z window ";
-            legacyCutNames[35] = "SRZjets mu+mu-: pTll > 80 ";
-            legacyCutNames[36] = "SRZjets mu+mu-: ETmissrel ";
-            legacyCutNames[37] = "SRZjets mu+mu-: dRll ";
-            legacyCutNames[38] = "SRZjets mu+mu-: mjj ";
-            legacyCutNames[39] = "SRZjets mu+mu-: jet pT ";
-            legacyCutNames[40] = "SRWWa e+e-: 2 leptons ";
-            legacyCutNames[41] = "SRWWa e+e-: Jet veto ";
-            legacyCutNames[42] = "SRWWa e+e-: Z veto ";
-            legacyCutNames[43] = "SRWWa e+e-: pTll ";
-            legacyCutNames[44] = "SRWWa e+e-: ETmissrel ";
-            legacyCutNames[45] = "SRWWa e+e-: mll ";
-            legacyCutNames[46] = "SRWWa mu+mu-: 2 leptons ";
-            legacyCutNames[47] = "SRWWa mu+mu-: Jet veto ";
-            legacyCutNames[48] = "SRWWa mu+mu-: Z veto ";
-            legacyCutNames[49] = "SRWWa mu+mu-: pTll ";
-            legacyCutNames[50] = "SRWWa mu+mu-: ETmissrel ";
-            legacyCutNames[51] = "SRWWa mu+mu-: mll ";
-            legacyCutNames[52] = "SRWWa e+mu-: 2 leptons ";
-            legacyCutNames[53] = "SRWWa e+mu-: Jet veto ";
-            legacyCutNames[54] = "SRWWa e+mu-: pTll ";
-            legacyCutNames[55] = "SRWWa e+mu-: ETmissrel ";
-            legacyCutNames[56] = "SRWWa e+mu-: mll ";
-            legacyCutNames[57] = "SRWWb e+e-: 2 leptons ";
-            legacyCutNames[58] = "SRWWb e+e-: Jet veto ";
-            legacyCutNames[59] = "SRWWb e+e-: Z veto ";
-            legacyCutNames[60] = "SRWWb e+e-: mT2 > 90 ";
-            legacyCutNames[61] = "SRWWb e+e-: mll < 170 ";
-            legacyCutNames[62] = "SRWWb mu+mu-: 2 leptons ";
-            legacyCutNames[63] = "SRWWb mu+mu-: Jet veto ";
-            legacyCutNames[64] = "SRWWb mu+mu-: Z veto ";
-            legacyCutNames[65] = "SRWWb mu+mu-: mT2 > 90 ";
-            legacyCutNames[66] = "SRWWb mu+mu-: mll < 170 ";
-            legacyCutNames[67] = "SRWWb e+mu-: 2 leptons ";
-            legacyCutNames[68] = "SRWWb e+mu-: Jet veto ";
-            legacyCutNames[69] = "SRWWb e+mu-: mT2 > 90 ";
-            legacyCutNames[70] = "SRWWb e+mu-: mll < 170 ";
-            legacyCutNames[71] = "SRWWc e+e-: 2 leptons ";
-            legacyCutNames[72] = "SRWWc e+e-: Jet veto ";
-            legacyCutNames[73] = "SRWWc e+e-: Z veto ";
-            legacyCutNames[74] = "SRWWc e+e-: mT2 > 100 ";
-            legacyCutNames[75] = "SRWWc mu+mu-: 2 leptons ";
-            legacyCutNames[76] = "SRWWc mu+mu-: Jet veto ";
-            legacyCutNames[77] = "SRWWc mu+mu-: Z veto ";
-            legacyCutNames[78] = "SRWWc mu+mu-: mT2 > 100 ";
-            legacyCutNames[79] = "SRWWc e+mu-: 2 leptons ";
-            legacyCutNames[80] = "SRWWc e+mu-: Jet veto ";
-            legacyCutNames[81] = "SRWWc e+mu-: mT2 > 100 ";
-
-            _cutflows.addCutflow(analysis_name(), legacyCutNames);
-          #endif
 
         }
 
@@ -330,9 +228,99 @@ namespace Gambit
           lepvec=Survivors;
         }
 
+        void book_diagnostics() override
+        {
+          vector<string> legacyCutNames(NCUTS);
+          cutFlowIncrements.resize(NCUTS);
+
+          legacyCutNames[0] = "No cuts ";
+          legacyCutNames[1] = "2 electrons ";
+          legacyCutNames[2] = "Lepton pT cuts (trigger) ";
+          legacyCutNames[3] = "mll cuts ";
+          legacyCutNames[4] = "OS leptons ";
+          legacyCutNames[5] = "tau veto ";
+          legacyCutNames[6] = "e+e-: Jet veto ";
+          legacyCutNames[7] = "e+e-: Z veto ";
+          legacyCutNames[8] = "e+e-: SR-MT290 ";
+          legacyCutNames[9] = "e+e-: SR-MT2120 ";
+          legacyCutNames[10] = "e+e-: SR-MT2150 ";
+          legacyCutNames[11] = "mu+mu-: 2 signal leptons ";
+          legacyCutNames[12] = "mu+mu-: Jet veto ";
+          legacyCutNames[13] = "mu+mu-: Z veto ";
+          legacyCutNames[14] = "mu+mu-: SR-MT290 ";
+          legacyCutNames[15] = "mu+mu-: SR-MT2120 ";
+          legacyCutNames[16] = "mu+mu-: SR-MT2150 ";
+          legacyCutNames[17] = "e+-mu-+: 2 signal leptons ";
+          legacyCutNames[18] = "e+-mu-+: Jet veto ";
+          legacyCutNames[19] = "e+-mu-+: SR-MT290 ";
+          legacyCutNames[20] = "e+-mu-+: SR-MT2120 ";
+          legacyCutNames[21] = "e+-mu-+: SR-MT2150 ";
+          legacyCutNames[22] = "SRZjets e+e-: 2 signal leptons ";
+          legacyCutNames[23] = "SRZjets e+e-: >=2 light jets ";
+          legacyCutNames[24] = "SRZjets e+e-: No b and forward jets ";
+          legacyCutNames[25] = "SRZjets e+e-: Z window ";
+          legacyCutNames[26] = "SRZjets e+e-: pTll > 80 ";
+          legacyCutNames[27] = "SRZjets e+e-: ETmissrel ";
+          legacyCutNames[28] = "SRZjets e+e-: dRll ";
+          legacyCutNames[29] = "SRZjets e+e-: mjj ";
+          legacyCutNames[30] = "SRZjets e+e-: jet pT ";
+          legacyCutNames[31] = "SRZjets mu+mu-: 2 signal leptons ";
+          legacyCutNames[32] = "SRZjets mu+mu-: >=2 light jets ";
+          legacyCutNames[33] = "SRZjets mu+mu-: No b and forward jets ";
+          legacyCutNames[34] = "SRZjets mu+mu-: Z window ";
+          legacyCutNames[35] = "SRZjets mu+mu-: pTll > 80 ";
+          legacyCutNames[36] = "SRZjets mu+mu-: ETmissrel ";
+          legacyCutNames[37] = "SRZjets mu+mu-: dRll ";
+          legacyCutNames[38] = "SRZjets mu+mu-: mjj ";
+          legacyCutNames[39] = "SRZjets mu+mu-: jet pT ";
+          legacyCutNames[40] = "SRWWa e+e-: 2 leptons ";
+          legacyCutNames[41] = "SRWWa e+e-: Jet veto ";
+          legacyCutNames[42] = "SRWWa e+e-: Z veto ";
+          legacyCutNames[43] = "SRWWa e+e-: pTll ";
+          legacyCutNames[44] = "SRWWa e+e-: ETmissrel ";
+          legacyCutNames[45] = "SRWWa e+e-: mll ";
+          legacyCutNames[46] = "SRWWa mu+mu-: 2 leptons ";
+          legacyCutNames[47] = "SRWWa mu+mu-: Jet veto ";
+          legacyCutNames[48] = "SRWWa mu+mu-: Z veto ";
+          legacyCutNames[49] = "SRWWa mu+mu-: pTll ";
+          legacyCutNames[50] = "SRWWa mu+mu-: ETmissrel ";
+          legacyCutNames[51] = "SRWWa mu+mu-: mll ";
+          legacyCutNames[52] = "SRWWa e+mu-: 2 leptons ";
+          legacyCutNames[53] = "SRWWa e+mu-: Jet veto ";
+          legacyCutNames[54] = "SRWWa e+mu-: pTll ";
+          legacyCutNames[55] = "SRWWa e+mu-: ETmissrel ";
+          legacyCutNames[56] = "SRWWa e+mu-: mll ";
+          legacyCutNames[57] = "SRWWb e+e-: 2 leptons ";
+          legacyCutNames[58] = "SRWWb e+e-: Jet veto ";
+          legacyCutNames[59] = "SRWWb e+e-: Z veto ";
+          legacyCutNames[60] = "SRWWb e+e-: mT2 > 90 ";
+          legacyCutNames[61] = "SRWWb e+e-: mll < 170 ";
+          legacyCutNames[62] = "SRWWb mu+mu-: 2 leptons ";
+          legacyCutNames[63] = "SRWWb mu+mu-: Jet veto ";
+          legacyCutNames[64] = "SRWWb mu+mu-: Z veto ";
+          legacyCutNames[65] = "SRWWb mu+mu-: mT2 > 90 ";
+          legacyCutNames[66] = "SRWWb mu+mu-: mll < 170 ";
+          legacyCutNames[67] = "SRWWb e+mu-: 2 leptons ";
+          legacyCutNames[68] = "SRWWb e+mu-: Jet veto ";
+          legacyCutNames[69] = "SRWWb e+mu-: mT2 > 90 ";
+          legacyCutNames[70] = "SRWWb e+mu-: mll < 170 ";
+          legacyCutNames[71] = "SRWWc e+e-: 2 leptons ";
+          legacyCutNames[72] = "SRWWc e+e-: Jet veto ";
+          legacyCutNames[73] = "SRWWc e+e-: Z veto ";
+          legacyCutNames[74] = "SRWWc e+e-: mT2 > 100 ";
+          legacyCutNames[75] = "SRWWc mu+mu-: 2 leptons ";
+          legacyCutNames[76] = "SRWWc mu+mu-: Jet veto ";
+          legacyCutNames[77] = "SRWWc mu+mu-: Z veto ";
+          legacyCutNames[78] = "SRWWc mu+mu-: mT2 > 100 ";
+          legacyCutNames[79] = "SRWWc e+mu-: 2 leptons ";
+          legacyCutNames[80] = "SRWWc e+mu-: Jet veto ";
+          legacyCutNames[81] = "SRWWc e+mu-: mT2 > 100 ";
+
+          define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+        }
+
         void run(const HEPUtils::Event* event)
         {
-
           // Missing energy
           HEPUtils::P4 ptot = event->missingmom();
           double met = event->met();
@@ -715,9 +703,8 @@ namespace Gambit
   //        if(tauVeto && leptonPTCut && mllCut && isOS && ((numElectrons==0 && numMuons==2) || (numElectrons==2 && numMuons==0)) && numCentralNonBJets==0 && numCentralBJets==0 && numForwardJets==0 && passZVeto_WWa && passPTll_WWa)plots_WWa_NOmllORmet_SF->fill(&variables);
   //        if(tauVeto && leptonPTCut && mllCut && isOS && (numElectrons==1 && numMuons==1) && numCentralNonBJets==0 && numCentralBJets==0 && numForwardJets==0 && passPTll_WWa)plots_WWa_NOmllORmet_DF->fill(&variables);
 
-          #ifdef CHECK_CUTFLOW
-            _cutflows[analysis_name()].fillinit(event->weight());
-
+          if (cutflow_enabled())
+          {
             for(int j = 0; j < NCUTS; j++)
             {
               if(j>=0 && j<=10)  cutFlowIncrements[j]=0.97;
@@ -855,17 +842,16 @@ namespace Gambit
                 (j==81 && tauVeto && leptonPTCut && mllCut && isOS && (numElectrons==1 && numMuons==1) && numCentralNonBJets==0 && numCentralBJets==0 && numForwardJets==0 && passMT2_WWc)
 
               ) {
-                if (cutFlowIncrements[j] > 0) _cutflows[analysis_name()].fill(j+1, true, cutFlowIncrements[j]*event->weight());
+                if (cutFlowIncrements[j] > 0) record_cut(analysis_name(), j+1, cutFlowIncrements[j]*event->weight());
               }
             }
-          #endif
+          }
           return;
         }
 
         void collect_results()
         {
 
-          COMMIT_CUTFLOWS;
 
           // add_result(SignalRegionData(_counters.at("SR label"), n_obs, {n_bkg, n_bkg_err}));
 

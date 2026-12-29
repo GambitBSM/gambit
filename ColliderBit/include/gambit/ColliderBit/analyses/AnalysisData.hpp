@@ -91,6 +91,7 @@ namespace Gambit
       /// @todo It'd be good to *not* have to re-enter most of the SRData and the covariance on every point: they don't change
       void clear()
       {
+        cutflows.reset();
         for (auto& sr : srdata)
         {
           sr.n_sig_MC = 0;
@@ -150,12 +151,6 @@ namespace Gambit
         check();
       }
 
-      /// Add cutflows
-      void add_cutflows(const Cutflows &cf)
-      {
-        cutflows = cf;
-      }
-
       /// Add histograms
       void add_histograms(const Histograms &h)
       {
@@ -210,7 +205,7 @@ namespace Gambit
       std::string bkgjson_path;
 
       /// Collection of cutflows
-      Cutflows cutflows;
+      std::shared_ptr<const Cutflows> cutflows;
 
       /// Collection of histograms
       Histograms histograms;

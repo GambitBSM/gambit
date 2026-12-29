@@ -43,6 +43,8 @@ namespace Gambit
       /// Independently enable terminal output and JSON output to the specified path.
       struct OutputConfig
       {
+        bool check_cutflow = false;
+        CutflowReferences references;
         bool screen_output = true;
         bool write_file = false;
         std::string output_file;

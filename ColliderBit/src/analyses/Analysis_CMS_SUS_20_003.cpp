@@ -22,7 +22,6 @@
 #include "HEPUtils/FastJet.h"
 
 using namespace std;
-//#define CHECK_CUTFLOW
 
 namespace Gambit
 {
@@ -47,40 +46,40 @@ namespace Gambit
 
         set_analysis_name("CMS_SUS_20_003");
         set_luminosity(137.0);
+      }
 
-        #ifdef CHECK_CUTFLOW
-          const vector<string> cutnames = {
-                                  "no cut",
-                                  "Pre-selection",
-                                  "No-veto-Lepton",
-                                  "No-veto-hadronic taus",
-                                  "1 Single Lepton",
-                                  "mT(l) >= 150 GeV",
-                                  "N_bjet = 2",
-                                  "N_jet = 2",
-                                  "N_jet = 3",
-                                  "ETmiss >= 125 GeV",
-                                  "90 GeV <= mbb <= 150 GeV",
-                                  "mCT >= 200 GeV",
-                                  "1 AK8 Jet",
-                                  "1 Higgs Jet",
-                                  "Selection criteria",
-                                  "SR2J-0H",
-                                  "SR2J-1H",
-                                  "SR3J-0H",
-                                  "SR3J-1H"
-                                  };
-          _cutflows.addCutflow(CUTFLOW_NAME, cutnames);
-        #endif
+      void book_diagnostics() override
+      {
+        const vector<string> cutnames = {
+                                "no cut",
+                                "Pre-selection",
+                                "No-veto-Lepton",
+                                "No-veto-hadronic taus",
+                                "1 Single Lepton",
+                                "mT(l) >= 150 GeV",
+                                "N_bjet = 2",
+                                "N_jet = 2",
+                                "N_jet = 3",
+                                "ETmiss >= 125 GeV",
+                                "90 GeV <= mbb <= 150 GeV",
+                                "mCT >= 200 GeV",
+                                "1 AK8 Jet",
+                                "1 Higgs Jet",
+                                "Selection criteria",
+                                "SR2J-0H",
+                                "SR2J-1H",
+                                "SR3J-0H",
+                                "SR3J-1H"
+                                };
+        define_cutflow(CUTFLOW_NAME, cutnames, {-1, 0, 1, 2, 3, 4, 5, 4, 7, 7, 4, 7, 7, 7, 13, 4, 15, 15, 15, 15});
       }
 
       void run(const HEPUtils::Event *event)
       {
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          _cutflows[CUTFLOW_NAME].fillinit(w);
-          _cutflows[CUTFLOW_NAME].fillnext(w); // no cut
-        #endif
+          if (cutflow_enabled())
+          {
+            record_cut(CUTFLOW_NAME, 1, event->weight());
+          }
         ////////////////////////
         // Useful definiitons //
         // Baseline objects
@@ -214,21 +213,15 @@ namespace Gambit
         removeOverlap(signalBJets, signalLeptons, 0.4);
 
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(2, w); // no cut
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
         if (vetoLeptons.size() > 1) return;
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(3, w); // no cut
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
         if (baselineTaus.size() > 0) return;
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(4, w); // no cut
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
         // flag of preselection requirement; Table 3
         bool nlepton_ps = false;
         bool nsRjs_ps = false;
@@ -246,44 +239,40 @@ namespace Gambit
         if (signalLeptons.size() == 1)
         {
           nlepton_ps = true;
-          #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(5, w); // no cut
-          #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight());
 
           mTl = mT(signalLeptons.at(0)->mom(), event->missingmom());
 
           if (mTl > 150.)
           {
             mt_ps = true;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(6, w); // no cut
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight());
           }
         }
         if (Njets == 2 && signalBJets.size() == 2)
         {
           nsRjs_ps = true;
-          #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(7, w); // no cut
-            _cutflows[CUTFLOW_NAME].fill(8, w); // no cut
-          #endif
+            if (cutflow_enabled())
+            {
+              record_cut(CUTFLOW_NAME, 7, event->weight());
+              record_cut(CUTFLOW_NAME, 8, event->weight());
+            }
         }
 
         if (Njets == 3 && signalBJets.size() == 2)
         {
           if (signalJets_AK4[0]->pT() < 300.){
             nsRjs_ps = true;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(7, w); // no cut
-              _cutflows[CUTFLOW_NAME].fill(9, w); // no cut
-            #endif
+              if (cutflow_enabled())
+              {
+                record_cut(CUTFLOW_NAME, 7, event->weight());
+                record_cut(CUTFLOW_NAME, 9, event->weight());
+              }
           }
         }
         if (met > 125.){
           ptmiss_ps = true;
-          #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(10, w); // no cut
-          #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 10, event->weight());
         }
 
         if (nsRjs_ps)
@@ -293,28 +282,20 @@ namespace Gambit
           if (mbb > 90. && mbb < 150.)
           {
             mbb_ps = true;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(11, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 11, event->weight());
           }
           if (mct > 200.)
           {
             mct_ps = true;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(12, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 12, event->weight());
           }
           if (signalJets_AK8.size() == 1)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(13, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 13, event->weight());
             if ((signalJets_AK8.at(0)->mom().deltaR_eta(signalBJets.at(0)->mom()) < 0.8) && (signalJets_AK8.at(0)->mom().deltaR_eta(signalBJets.at(1)->mom()) < 0.8))
             {
               NHjet = 1;
-              #ifdef CHECK_CUTFLOW
-                _cutflows[CUTFLOW_NAME].fill(14, w);
-              #endif
+                if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 14, event->weight());
             }
           }
         }
@@ -324,9 +305,7 @@ namespace Gambit
         // if (nlepton_ps && nsRjs_ps && ptmiss_ps && mbb_ps && mt_ps && mct_ps)
         if (nlepton_ps && nsRjs_ps && ptmiss_ps && mbb_ps && mt_ps && mct_ps)
         {
-          #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(15, w);
-          #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 15, event->weight());
 
           if (NHjet == 0 && Njets == 2)
           {
@@ -335,9 +314,7 @@ namespace Gambit
             if (met >= 300. && met < 400.) {_counters.at("SR2J-0H-3").add_event(event);}
             if (met >= 400.)               {_counters.at("SR2J-0H-4").add_event(event);}
 
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(16, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 16, event->weight());
 
           }
 
@@ -346,9 +323,7 @@ namespace Gambit
             if (met >= 125. && met < 300.) {_counters.at("SR2J-1H-1").add_event(event);}
             if (met >= 300.)               {_counters.at("SR2J-1H-2").add_event(event);}
 
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(17, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 17, event->weight());
 
           }
 
@@ -359,9 +334,7 @@ namespace Gambit
             if (met >= 300. && met < 400.) {_counters.at("SR3J-0H-3").add_event(event);}
             if (met >= 400.)               {_counters.at("SR3J-0H-4").add_event(event);}
 
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(18, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 18, event->weight());
           }
 
           if (NHjet == 1 && Njets == 3)
@@ -369,9 +342,7 @@ namespace Gambit
             if (met >= 125. && met < 300.) {_counters.at("SR3J-1H-1").add_event(event);}
             if (met >= 300.)               {_counters.at("SR3J-1H-2").add_event(event);}
 
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(19, w);
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 19, event->weight());
           }
         }
 
@@ -397,7 +368,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR3J-1H-1"), 10., {5.9,  2.1}));
         add_result(SignalRegionData(_counters.at("SR3J-1H-2"), 0.,  {2.1,  0.6}));
 
-        COMMIT_CUTFLOWS;
       }
 
       double mT(const HEPUtils::P4 &pV, const HEPUtils::P4 &pI)

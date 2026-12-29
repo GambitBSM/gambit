@@ -17,7 +17,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-//#define CHECK_CUTFLOW
 
 // Renamed from: Analysis_ATLAS_13TeV_PhotonGGM_1Photon_139invfb
 
@@ -66,31 +65,31 @@ namespace Gambit
 
         set_analysis_name("ATLAS_SUSY_2018_11");
         set_luminosity(139.);
+      }
 
-        _cutflows.addCutflow("SRL", {"Trigger (one photon pT > 140 GeV)",
+      void book_diagnostics() override
+      {
+        define_cutflow("SRL", {"Trigger (one photon pT > 140 GeV)",
                                      "At least one photon", "Lepton veto",
                                      "Leading photon pT > 145 GeV", "MET > 250 GeV",
                                      "njets >= 5", "dPhi(jet,MET) > 0.4",
                                      "dPhi(gamma,MET)>0.4", "HT > 2000 GeV", "RT4<0.9",});
 
-        _cutflows.addCutflow("SRM", {"Trigger (one photon pT > 140 GeV)",
+        define_cutflow("SRM", {"Trigger (one photon pT > 140 GeV)",
                                      "At least one photon", "Lepton veto",
                                      "Leading photon pT > 300 GeV", "MET > 300 GeV",
                                      "njets >= 5", "dPhi(jet,MET) > 0.4",
                                      "dPhi(gamma,MET)>0.4", "HT > 1600 GeV", "RT4<0.9",});
 
-        _cutflows.addCutflow("SRH", {"Trigger (one photon pT > 140 GeV)",
+        define_cutflow("SRH", {"Trigger (one photon pT > 140 GeV)",
                                      "At least one photon", "Lepton veto",
                                      "Leading photon pT > 400 GeV", "MET > 600 GeV",
                                      "njets >= 3", "dPhi(jet,MET) > 0.4",
                                      "dPhi(gamma,MET)>0.4", "HT > 1600 GeV",});
-
-
       }
 
       void run(const HEPUtils::Event* event)
       {
-
         // Missing energy
         double met = event->met();
         HEPUtils::P4 pmiss = event->missingmom();
@@ -254,28 +253,28 @@ namespace Gambit
 
         // Increment cutflows for debugging
 
-        #ifdef CHECK_CUTFLOW
-        const double w = event->weight();
-        _cutflows.fillinit(w);
+        if (cutflow_enabled())
+        {
+          const double w = event->weight();
 
-        _cutflows["SRL"].fillnext({
-                  nPhotons>=1 && pTLeadingPhoton > 140.,
-                  nPhotons>=1, nLep==0,
-                  pTLeadingPhoton>145., met>250., nJets>=5,
-                  deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 2000., RT4<0.9}, w);
+          record_cuts("SRL", 1, {
+                    nPhotons>=1 && pTLeadingPhoton > 140.,
+                    nPhotons>=1, nLep==0,
+                    pTLeadingPhoton>145., met>250., nJets>=5,
+                    deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 2000., RT4<0.9}, w);
 
-        _cutflows["SRM"].fillnext({
-                  nPhotons>=1 && pTLeadingPhoton > 140.,
-                  nPhotons>=1, nLep==0,
-                  pTLeadingPhoton>300., met>300., nJets>=5,
-                  deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 1600., RT4<0.9}, w);
+          record_cuts("SRM", 1, {
+                    nPhotons>=1 && pTLeadingPhoton > 140.,
+                    nPhotons>=1, nLep==0,
+                    pTLeadingPhoton>300., met>300., nJets>=5,
+                    deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 1600., RT4<0.9}, w);
 
-        _cutflows["SRH"].fillnext({
-                  nPhotons>=1 && pTLeadingPhoton > 140.,
-                  nPhotons>=1, nLep==0,
-                  pTLeadingPhoton>400., met>600., nJets>=3,
-                  deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 1600.}, w);
-        #endif
+          record_cuts("SRH", 1, {
+                    nPhotons>=1 && pTLeadingPhoton > 140.,
+                    nPhotons>=1, nLep==0,
+                    pTLeadingPhoton>400., met>600., nJets>=3,
+                    deltaPhiJetPmiss > 0.4, deltaPhiPhotonPmiss > 0.4, HT > 1600.}, w);
+        }
         return;
 
       }
@@ -287,7 +286,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SRM"), 0., { 2.55, 0.64}));
         add_result(SignalRegionData(_counters.at("SRH"), 5., { 2.55, 0.44}));
 
-        COMMIT_CUTFLOWS
         return;
       }
 

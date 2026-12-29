@@ -33,7 +33,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/Utils.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -57,31 +56,7 @@ namespace Gambit {
 
         Analysis_CMS_SUS_20_004()
         {
-          #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow(CUTFLOW_NAME, {
-              "Filters",
-              "N_vl=N_tk=0",
-              "4<=N_jet<=5",
-              "N_b>=2",
-              "P_T^miss_quality",
-              "Dmbb<40,mbb<200",
-              "DRmax<2.2",
-              "100<m<140",
-              "Nb>=3",
-              "Nb==4",
-              "PT^miss>200",
-              "PT^miss>300",
-              "PT^miss>400",
-              "------", // 14
-              "HadronicBaseline", 
-              "NAK8>=2",
-              "mJ1&2[60,260]",
-              "ResolvedEventVeto",
-              "mJ1&2[95,145]",
-              "DbbJ1xor2>0.7",
-              "DbbJ1&2>0.7"
-          });
-          #endif
+
 
             set_analysis_name("CMS_SUS_20_004");
             set_luminosity(137);
@@ -107,11 +82,34 @@ namespace Gambit {
             bool operator() (const HEPUtils::Particle* i,const HEPUtils::Particle* j) {return (i->pT()>j->pT());}
         } comparePt;
 
-        void run(const HEPUtils::Event* event) {
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fillinit();
-            #endif
+        void book_diagnostics() override
+        {
+            define_cutflow(CUTFLOW_NAME, {
+              "Filters",
+              "N_vl=N_tk=0",
+              "4<=N_jet<=5",
+              "N_b>=2",
+              "P_T^miss_quality",
+              "Dmbb<40,mbb<200",
+              "DRmax<2.2",
+              "100<m<140",
+              "Nb>=3",
+              "Nb==4",
+              "PT^miss>200",
+              "PT^miss>300",
+              "PT^miss>400",
+              "------", // 14
+              "HadronicBaseline",
+              "NAK8>=2",
+              "mJ1&2[60,260]",
+              "ResolvedEventVeto",
+              "mJ1&2[95,145]",
+              "DbbJ1xor2>0.7",
+              "DbbJ1&2>0.7"
+          }, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, -1, 0, 15, 16, 17, 18, 19, 19});
+        }
 
+        void run(const HEPUtils::Event* event) {
             // Missing energy
             double met = event->met();
             HEPUtils::P4 ptot = event->missingmom();
@@ -145,9 +143,7 @@ namespace Gambit {
             SIGNAL_JETS(baselineBJets_AK8, signalBJets_AK8)
 
             // for the boosted signature
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(14);
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 14, event->weight());
             if (met > 300. 
                 and baselineElectrons.size() == 0 and baselineMuons.size() == 0 
                 and signalJets_AK4.size()>=4){
@@ -157,31 +153,19 @@ namespace Gambit {
                 DeltaPhiVeto = deltaR_eta(ptot, signalJets_AK4.at(ii)->mom()) < deltaPhi_cut;
               }
               if (not DeltaPhiVeto) {
-                #ifdef CHECK_CUTFLOW
-                _cutflows[CUTFLOW_NAME].fill(15); 
-                #endif
+                if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 15, event->weight());
                 if ( signalJets_AK8.size()>=2 ) { // N_AK8>=2
-                  #ifdef CHECK_CUTFLOW
-                  _cutflows[CUTFLOW_NAME].fill(16);
-                  #endif
+                  if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 16, event->weight());
                   double mj1 = (signalJets_AK8.at(0)->mom()).m();
                   double mj2 = (signalJets_AK8.at(1)->mom()).m();
                   if ( min(mj1,mj2)>60 and max(mj1,mj2)<260){// m_J1&J2 [60,260] GeV
-                    #ifdef CHECK_CUTFLOW
-                    _cutflows[CUTFLOW_NAME].fill(17);
-                    #endif
+                    if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 17, event->weight());
                     // TODO reseolved event veto?
-                    #ifdef CHECK_CUTFLOW
-                    _cutflows[CUTFLOW_NAME].fill(18);
-                    #endif
+                    if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 18, event->weight());
                     if (min(mj1,mj2)>95 and max(mj1,mj2)<145){
-                      #ifdef CHECK_CUTFLOW
-                      _cutflows[CUTFLOW_NAME].fill(19);
-                      #endif
+                      if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 19, event->weight());
                       if (signalBJets_AK8.size()==1){ // N_H=1
-                        #ifdef CHECK_CUTFLOW
-                        _cutflows[CUTFLOW_NAME].fill(20);
-                        #endif
+                        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 20, event->weight());
                         if (met < 500.) {
                           _counters.at("SR17").add_event(event);
                         } else if (met < 700.) {
@@ -190,9 +174,7 @@ namespace Gambit {
                           _counters.at("SR19").add_event(event);
                         }
                       }else if (signalBJets_AK8.size()==2) { // N_H=2
-                        #ifdef CHECK_CUTFLOW
-                        _cutflows[CUTFLOW_NAME].fill(21);
-                        #endif
+                        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 21, event->weight());
                         if (met < 500.) {
                           _counters.at("SR20").add_event(event);
                         } else if (met < 700.) {
@@ -209,30 +191,20 @@ namespace Gambit {
 
             // the resolved signature
             if(met < 150.) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(1); // MET>150
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight()); // MET>150
             if (baselineElectrons.size()>0 or baselineMuons.size()>0 ) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(2); // N_vl=N_tk=0
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight()); // N_vl=N_tk=0
             if (signalJets_AK4.size()<4 or signalJets_AK4.size()>5) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(3); // 4<=N_jet<=5
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight()); // 4<=N_jet<=5
             if (signalBJets_T.size()<2 or signalBJets_M.size()<2) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(4); // N_b>=2
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight()); // N_b>=2
 
             for (int ii=0; ii<4; ii++)
             {
               double deltaPhi_cut =  ii<2 ? 0.5 : 0.3;
               if ( deltaR_eta(ptot, signalJets_AK4.at(ii)->mom()) < deltaPhi_cut) return;
             }
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(5); // DeltaPhi cuts
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight()); // DeltaPhi cuts
 
             // Instead of using four jets with the highest b-tag
             // discriminator values, we use the four hardest jets.
@@ -255,48 +227,31 @@ namespace Gambit {
               }
             }
             if (mbb_delta_smallest>40 or mbb_average>200) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(6); // Delta_m_bb < 40 GeV, <m_bb> < 200 GeV
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight()); // Delta_m_bb < 40 GeV, <m_bb> < 200 GeV
 
             double Delta_R_max = max(deltaR_eta(signalJets_AK4.at(pair1[i_smallest][0])->mom(), signalJets_AK4.at(pair1[i_smallest][1])->mom()),
                                      deltaR_eta(signalJets_AK4.at(pair2[i_smallest][0])->mom(), signalJets_AK4.at(pair2[i_smallest][1])->mom()));
             if (Delta_R_max > 2.2) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(7); // Delta_R_max< 2.2
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight()); // Delta_R_max< 2.2
 
             if (mbb_average>140 or mbb_average<100) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(8); // 100 < <m_bb> < 140 GeV
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 8, event->weight()); // 100 < <m_bb> < 140 GeV
 
             if (signalBJets_M.size() >= 3 and signalBJets_L.size() >= 3 ) { // Nb>=3
-              #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(9); // Nb>=3
-              #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 9, event->weight()); // Nb>=3
               if (signalBJets_M.size() >= 3 and signalBJets_L.size() >= 4 ) { // Nb==4
-                #ifdef CHECK_CUTFLOW
-                _cutflows[CUTFLOW_NAME].fill(10); // Nb==4
-                #endif
+                if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 10, event->weight()); // Nb==4
                 if (met > 200.) {
-                  #ifdef CHECK_CUTFLOW
-                  _cutflows[CUTFLOW_NAME].fill(11); 
-                  #endif
+                  if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 11, event->weight());
                   if (met > 300.) {
-                    #ifdef CHECK_CUTFLOW
-                    _cutflows[CUTFLOW_NAME].fill(12);
-                    #endif
+                    if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 12, event->weight());
                     if (met > 400.) {
-                      #ifdef CHECK_CUTFLOW
-                      _cutflows[CUTFLOW_NAME].fill(13); 
-                      #endif
+                      if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 13, event->weight());
                     }
                   }
                 }
               }
             }
-
 
 
             if (Delta_R_max>1.1) { // && Delta_R_max<2.2
@@ -385,7 +340,6 @@ namespace Gambit {
 
             // set_covariance(BKGCOV);
 
-            COMMIT_CUTFLOWS;
             return;
         }
 

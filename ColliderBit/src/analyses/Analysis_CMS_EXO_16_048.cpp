@@ -16,7 +16,6 @@ namespace Gambit
     using namespace std;
     using namespace HEPUtils;
 
-    // #define CHECK_CUTFLOW
 
     /// @brief CMS Run 2 monojet analysis (no W/Z region) with 36/fb of data
     ///
@@ -44,12 +43,13 @@ namespace Gambit
         set_luminosity(35.9);
       }
 
+      void book_diagnostics() override
+      {
+        for (const auto& sr : _counters) define_cutflow(sr.first, {"Preselection", "Final"});
+      }
+
       void run(const Event* event)
       {
-
-      #ifdef CHECK_CUTFLOW
-        BEGIN_PRESELECTION
-      #endif
 
         // Require large MET
         const P4 pmiss = event->missingmom();
@@ -104,9 +104,7 @@ namespace Gambit
         if (jets4.empty()) return;
         if (jets4[0]->pT() < 100*GeV || jets4[0]->abseta() > 2.4) return;
 
-        #ifdef CHECK_CUTFLOW
-          END_PRESELECTION
-        #endif
+        RECORD_ALL(1, event->weight());
 
         // Identify the ptmiss bin and fill the counter
         const static vector<double> metedges = {250, 280, 310, 340, 370, 400, 430, 470, 510, 550, 590,
@@ -117,16 +115,13 @@ namespace Gambit
           const std::string sr_name = "SR-" + std::to_string(i_sr);
           const double weight = trigweight * event->weight();
           _counters.at(sr_name).add_event(event, weight, trigweight * event->weight_err());
-          #ifdef CHECK_CUTFLOW
-            if (Cutflow::check_cutflow()) _cutflows[sr_name].fillnext(weight);
-          #endif
+          if (cutflow_enabled()) record_cut(sr_name, 2, weight);
         }
       }
 
       /// Register results objects with the results for each SR; obs & bkg numbers from the CONF note
       void collect_results()
       {
-        COMMIT_CUTFLOWS
         add_result(SignalRegionData(_counters.at("SR-0"), 136865, {134500, 3700}));
         add_result(SignalRegionData(_counters.at("SR-1"), 74340, {73400, 2000}));
         add_result(SignalRegionData(_counters.at("SR-2"), 42540, {42320, 810}));

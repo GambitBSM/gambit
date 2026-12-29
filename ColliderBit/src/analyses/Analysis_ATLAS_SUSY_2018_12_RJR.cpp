@@ -12,7 +12,6 @@
 #include "gambit/cmake/restframes_variables.hpp"
 #ifndef EXCLUDE_ROOT
 #ifndef EXCLUDE_RESTFRAMES
-// #define CHECK_CUTFLOW
 
 #include <vector>
 #include <cmath>
@@ -116,35 +115,6 @@ namespace Gambit
 
                 // enable_progress_tracking(1000);
 
-#ifdef CHECK_CUTFLOW
-                _cutflows.addCutflow("SRC",
-                                     {
-                                         "MET > 250",
-                                         "njets >= 4",
-                                         "nbjets >= 1",
-                                         "Lepton veto",
-                                         "pT j4 > 40 GeV",
-                                         "pT j2 > 80 GeV",
-                                         "dPhimin(pT1-4, MET) > 0.2",
-                                         "Pass MET trigger",
-                                         "S > 5",
-                                         "njS >= 4",
-                                         "nbS >= 2",
-                                         "mS > 400 GeV",
-                                         "pT1 Sb > 40 GeV",
-                                         "dPhi(pTISR, MET) > 3.00",
-                                         "pTISR > 400 GeV",
-                                         "pT4S > 50 GeV",
-                                         "S >= 5.",
-                                         "METtrack > 30 GeV",
-                                         "dPhi(MET, METtrack) < pi/3",
-                                         "0.3 <= RISR < 0.4 (SRC-1)",
-                                         "0.4 <= RISR < 0.5 (SRC-2)",
-                                         "0.5 <= RISR < 0.6 (SRC-3)",
-                                         "0.6 <= RISR < 0.7 (SRC-4)",
-                                         "RISR >= 0.7 (SRC-5)",
-                                     });
-#endif
 
 #pragma omp critical(init_ATLAS_SUSY_2018_12_RJR)
                 {
@@ -200,6 +170,37 @@ namespace Gambit
                         piped_errors.request(LOCAL_INFO, errmsg);
                     }
                 }
+            }
+
+            void book_diagnostics() override
+            {
+              define_cutflow("SRC",
+                                   {
+                                       "MET > 250",
+                                       "njets >= 4",
+                                       "nbjets >= 1",
+                                       "Lepton veto",
+                                       "pT j4 > 40 GeV",
+                                       "pT j2 > 80 GeV",
+                                       "dPhimin(pT1-4, MET) > 0.2",
+                                       "Pass MET trigger",
+                                       "S > 5",
+                                       "njS >= 4",
+                                       "nbS >= 2",
+                                       "mS > 400 GeV",
+                                       "pT1 Sb > 40 GeV",
+                                       "dPhi(pTISR, MET) > 3.00",
+                                       "pTISR > 400 GeV",
+                                       "pT4S > 50 GeV",
+                                       "S >= 5.",
+                                       "METtrack > 30 GeV",
+                                       "dPhi(MET, METtrack) < pi/3",
+                                       "0.3 <= RISR < 0.4 (SRC-1)",
+                                       "0.4 <= RISR < 0.5 (SRC-2)",
+                                       "0.5 <= RISR < 0.6 (SRC-3)",
+                                       "0.6 <= RISR < 0.7 (SRC-4)",
+                                       "RISR >= 0.7 (SRC-5)",
+                                   }, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 19, 19, 19, 19});
             }
 
             void run(const HEPUtils::Event *event)
@@ -491,40 +492,39 @@ namespace Gambit
                 if (SRC && CA_RISR >= 0.6 && CA_RISR < 0.7) _counters.at("SRC4").add_event(event);
                 if (SRC && CA_RISR >= 0.7) _counters.at("SRC5").add_event(event);
 
-#ifdef CHECK_CUTFLOW
-                const double w = event->weight();
-                _cutflows.fillinit(w);
-
-                _cutflows["SRC"].fillnext({Met > 250.,
-                                           nSignalJets >= 4,
-                                           nBJets >= 1,
-                                           nLep == 0,
-                                           nSignalJets >= 4 && signalJets[3]->pT() > 40,
-                                           nSignalJets >= 2 && signalJets[1]->pT() > 80,
-                                           dPhiJetMetMin2 > 0.4,
-                                           true,
-                                           MetSig > 5,
-                                           CA_NjV >= 4,
-                                           CA_NbV >= 2,
-                                           CA_MS > 400.,
-                                           CA_pTbV1 > 40.,
-                                           CA_dphiISRI > 3.0,
-                                           CA_PTISR > 400.,
-                                           CA_pTjV4 > 50.,
-                                           true,
-                                           true,
-                                           SRC},
-                                          w);
-
-                if (SRC)
+                if (cutflow_enabled())
                 {
-                    if (CA_RISR >= 0.3 && CA_RISR < 0.4) _cutflows["SRC"].fill(20, true, w);
-                    if (CA_RISR >= 0.4 && CA_RISR < 0.5) _cutflows["SRC"].fill(21, true, w);
-                    if (CA_RISR >= 0.5 && CA_RISR < 0.6) _cutflows["SRC"].fill(22, true, w);
-                    if (CA_RISR >= 0.6 && CA_RISR < 0.7) _cutflows["SRC"].fill(23, true, w);
-                    if (CA_RISR >= 0.7) _cutflows["SRC"].fill(24, true, w);
+                  const double w = event->weight();
+
+                  record_cuts("SRC", 1, {Met > 250.,
+                                             nSignalJets >= 4,
+                                             nBJets >= 1,
+                                             nLep == 0,
+                                             nSignalJets >= 4 && signalJets[3]->pT() > 40,
+                                             nSignalJets >= 2 && signalJets[1]->pT() > 80,
+                                             dPhiJetMetMin2 > 0.4,
+                                             true,
+                                             MetSig > 5,
+                                             CA_NjV >= 4,
+                                             CA_NbV >= 2,
+                                             CA_MS > 400.,
+                                             CA_pTbV1 > 40.,
+                                             CA_dphiISRI > 3.0,
+                                             CA_PTISR > 400.,
+                                             CA_pTjV4 > 50.,
+                                             true,
+                                             true,
+                                             SRC}, w);
+
+                  if (SRC)
+                  {
+                      if (CA_RISR >= 0.3 && CA_RISR < 0.4) record_cut("SRC", 20, w);
+                      if (CA_RISR >= 0.4 && CA_RISR < 0.5) record_cut("SRC", 21, w);
+                      if (CA_RISR >= 0.5 && CA_RISR < 0.6) record_cut("SRC", 22, w);
+                      if (CA_RISR >= 0.6 && CA_RISR < 0.7) record_cut("SRC", 23, w);
+                      if (CA_RISR >= 0.7) record_cut("SRC", 24, w);
+                  }
                 }
-#endif
 
                 return;
             }
@@ -537,7 +537,6 @@ namespace Gambit
                 add_result(SignalRegionData(_counters.at("SRC4"), 9., {11.8, 3.1}));
                 add_result(SignalRegionData(_counters.at("SRC5"), 4., {2.5, 0.7}));
 
-                COMMIT_CUTFLOWS;
                 return;
             }
 

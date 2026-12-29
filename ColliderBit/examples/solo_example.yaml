@@ -19,6 +19,8 @@ analyses:
 settings:
   # Allow explicitly unvalidated analyses only when debugging an analysis.
   debug: false
+  # Enable cutflow moments in JSON. Use report: full for the terminal table.
+  # Optional cutflow_references examples are in ColliderBit/tests/README.md.
   check_cutflow: false
   seed: -1
   event_file: susy10.hepmc

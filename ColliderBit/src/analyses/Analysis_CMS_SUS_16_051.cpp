@@ -69,20 +69,7 @@ namespace Gambit {
 
         Analysis_CMS_SUS_16_051()
         {
-            #ifdef CHECK_CUTFLOW
-                _cutflows.addCutflow(CUTFLOW_NAME, {
-                    "Trigger",
-                    "M_{T}>150",
-                    "N_b>=1",
-                    "N_l<2",
-                    "N_tau==0",
-                    "deltaPhi_j12>0.8",
-                    "MET>250",
-                    "**t_mod>0",
-                    "**t_mod>10",
-                    "**Mlb<175",
-                    "**Mlb>175"});
-            #endif
+
 
           // Numbers passing cuts
           // Aggregate SRs
@@ -130,11 +117,23 @@ namespace Gambit {
             set_luminosity(35.9);
         }
 
-        void run(const HEPUtils::Event* event) {
+        void book_diagnostics() override
+        {
+          define_cutflow(CUTFLOW_NAME, {
+              "Trigger",
+              "M_{T}>150",
+              "N_b>=1",
+              "N_l<2",
+              "N_tau==0",
+              "deltaPhi_j12>0.8",
+              "MET>250",
+              "**t_mod>0",
+              "**t_mod>10",
+              "**Mlb<175",
+              "**Mlb>175"}, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 7});
+        }
 
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fillinit();
-            #endif
+        void run(const HEPUtils::Event* event) {
 
             // Missing energy
             double met = event->met();
@@ -218,16 +217,12 @@ namespace Gambit {
                 if (mu->pT() > 22. && mu->abseta() < 2.4 ) lep_trigger=true;
             }
             if(!lep_trigger) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(1); //"Trigger"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight()); //"Trigger"
 
             // MT of lepton-MET system
             double MT=sqrt( 2.*Leptons.at(0)->pT()*met*(1.-std::cos(Leptons.at(0)->mom().deltaPhi(ptot))) );
             if(MT<150) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(2); //"M_{T}>150"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight()); //"M_{T}>150"
 
             // b-tagged jets
             vector<const HEPUtils::Jet*> bJets;
@@ -257,33 +252,23 @@ namespace Gambit {
             }
 
             if(mediumbJets.size()<1) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(3); //"N_b>=1"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight()); //"N_b>=1"
 
             if(Electrons.size()+Muons.size()>1) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(4); //"N_l<2"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight()); //"N_l<2"
 
             if(event->taus().size()>0) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(5); //"N_tau==0"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight()); //"N_tau==0"
 
             // Azimuthal angle between MET and two leading jets
             double deltaPhi_j1=baselineJets.at(0)->mom().deltaPhi(ptot);
             double deltaPhi_j2=baselineJets.at(1)->mom().deltaPhi(ptot);
             double deltaPhi_j12 = deltaPhi_j1<deltaPhi_j2 ? deltaPhi_j1:deltaPhi_j2;
             if (deltaPhi_j12<0.8) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(6); //"deltaPhi_j12>0.8"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight()); //"deltaPhi_j12>0.8"
 
             if (met<250) return;
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fill(7); //"MET>250"
-            #endif
+            if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight()); //"MET>250"
 
             // *MODIFIED* topness
             // 1612.03877 & 1212.4495
@@ -310,10 +295,11 @@ namespace Gambit {
                 if(tmod>tmod_tem) tmod=tmod_tem;
             }
 
-            #ifdef CHECK_CUTFLOW
-            if (tmod>0 ) _cutflows[CUTFLOW_NAME].fill(8); //"**t_mod>0"
-            if (tmod>10) _cutflows[CUTFLOW_NAME].fill(9); //"**t_mod>10"
-            #endif
+            if (cutflow_enabled())
+            {
+              if (tmod>0 ) record_cut(CUTFLOW_NAME, 8, event->weight()); //"**t_mod>0"
+              if (tmod>10) record_cut(CUTFLOW_NAME, 9, event->weight()); //"**t_mod>10"
+            }
 
 
             // Mlb
@@ -326,10 +312,11 @@ namespace Gambit {
                 }
             }
 
-            #ifdef CHECK_CUTFLOW
-            if (Mlb<175) _cutflows[CUTFLOW_NAME].fill(10); //"**Mlb<175"
-            if (Mlb>175 and N_tight_bJets>0) _cutflows[CUTFLOW_NAME].fill(11); //"**Mlb>175"
-            #endif
+            if (cutflow_enabled())
+            {
+              if (Mlb<175) record_cut(CUTFLOW_NAME, 10, event->weight()); //"**Mlb<175"
+              if (Mlb>175 and N_tight_bJets>0) record_cut(CUTFLOW_NAME, 11, event->weight()); //"**Mlb>175"
+            }
 
             /*********************************************************/
             /*                                                       */
@@ -472,7 +459,6 @@ namespace Gambit {
             // add_result(SignalRegionData(_counters.at("SR29"), 2., {3.7, 1.4}));
             // add_result(SignalRegionData(_counters.at("SR30"), 2., {4.8, 2.0}));
 
-            COMMIT_CUTFLOWS;
             return;
         }
 

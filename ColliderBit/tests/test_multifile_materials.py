@@ -62,13 +62,13 @@ class MaterialsTests(unittest.TestCase):
         scale = len(weights)/sum(weights)
         chosen = [weights[0]*scale, weights[2]*scale]
         factor = 10*5000/12
-        result = {"run": {"n_events": 12, "contur_evaluations": 0,
+        result = {"run": {"n_events": 12, "contur_evaluations": 0, "check_cutflow": False,
                           "input_files": [{"file": filename, "n_events": 12, "sum_weights": sum(weights),
                                            "sum_weights2": sum(w*w for w in weights), "weight_scale": scale}],
                           "event_sources": [dict(iteration=i+1, file=filename, file_event_index=i+1,
                                                  original_event_number=7) for i in range(12)],
                           "colliders": [dict(name="c", cross_section_fb=5000, n_events=12)]},
-                  "analyses": {"fixture": {"collider": "c", "luminosity": 10,
+                  "analyses": {"fixture": {"collider": "c", "luminosity": 10, "cutflows": [],
                      "signal_regions": {"SR": dict(accepted_event_ids=[1, 3], n_sig_MC=sum(chosen),
                          n_sig_MC_sumw2=sum(w*w for w in chosen), n_sig_MC_stat=math.sqrt(sum(w*w for w in chosen)),
                          n_sig_scaled=factor*sum(chosen), n_sig_scaled_err=factor*math.sqrt(sum(w*w for w in chosen)))}}}}
@@ -86,6 +86,26 @@ class MaterialsTests(unittest.TestCase):
         with self.assertRaises(AssertionError): acceptance.check_oracle(broken, card)
         broken = copy.deepcopy(result); broken["run"]["event_sources"].pop()
         with self.assertRaises(AssertionError): acceptance.check_oracle(broken, card)
+
+    def test_cutflow_oracle(self):
+        initial = dict(cut_index=0, cut_name="initial", parent=-1, n=2, sumW=4., sumW2=10.,
+                       count=4., mc_stat=2*math.sqrt(10.), acceptance_cumulative=1.,
+                       acceptance_incremental=None, acceptance_incremental_reason="no parent",
+                       reference_yield=80.)
+        initial["yield"] = 8.
+        cut = dict(cut_index=1, cut_name="selected", parent=0, n=1, sumW=1., sumW2=1.,
+                   count=1., mc_stat=2., acceptance_cumulative=.25,
+                   acceptance_incremental=.25, reference_yield=20.)
+        cut["yield"] = 2.
+        data = {"cutflows": [dict(cuts=[initial, cut], yield_factor=2.,
+                                  reference=dict(cut="initial", target=80.))]}
+        acceptance.check_cutflows(data, [1., 3.], 2.)
+        for index, key in [(0, "n"), (0, "sumW2"), (1, "yield"), (1, "mc_stat"),
+                           (1, "acceptance_incremental"), (1, "reference_yield")]:
+            broken = copy.deepcopy(data)
+            broken["cutflows"][0]["cuts"][index][key] *= 2
+            with self.subTest(field=key), self.assertRaises(AssertionError):
+                acceptance.check_cutflows(broken, [1., 3.], 2.)
 
     def test_parallel_source_coverage_is_independent_of_read_order(self):
         case = next(c for c in self.manifest["cases"] if c["name"] == "split_parallel")

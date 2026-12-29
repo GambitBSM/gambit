@@ -56,8 +56,7 @@ namespace Gambit {
 
     class Analysis_ATLAS_SUSY_2016_15 : public Analysis {
     private:
-      vector<string> legacyCutNames;
-      int NCUTS; //=16;
+      static constexpr int NCUTS = 83;
 
       // Define RestFrames objects
 
@@ -71,7 +70,6 @@ namespace Gambit {
       unique_ptr<RestFrames::CombinatoricGroup> VIS;
       unique_ptr<RestFrames::SetMassInvJigsaw>   InvMass;
       unique_ptr<RestFrames::MinMassesCombJigsaw> SplitVis;*/
-
 
 
       void LeptonLeptonOverlapRemoval(vector<const HEPUtils::Particle*> &lep1vec, vector<const HEPUtils::Particle*> &lep2vec, double DeltaRMax) {
@@ -178,125 +176,6 @@ namespace Gambit {
         set_analysis_name("ATLAS_SUSY_2016_15");
         set_luminosity(36.);
 
-        #ifdef CHECK_CUTFLOW
-          NCUTS=120;
-
-          for(int i = 0; i < NCUTS; i++) {
-            legacyCutNames.push_back("");
-          }
-
-          legacyCutNames[0] = "No cuts ";
-          legacyCutNames[1] = "Derivation skim";
-          legacyCutNames[2] = "Lepton veto ";
-          legacyCutNames[3] = "Njets >= 4 ";
-          legacyCutNames[4] = "Nbjets >= 1 ";
-          legacyCutNames[5] = "met > 250 GeV ";
-          legacyCutNames[6] = "dPhi(jet,MET) > 0.4 ";
-          legacyCutNames[7] = "pT jet 1 > 80 GeV ";
-          legacyCutNames[8] = "pT jet 3 > 40 GeV ";
-          legacyCutNames[9] = "m jet0, R=1.2 > 120 GeV ";
-          legacyCutNames[10] = "SRA-TT: m jet1, R=1.2 > 120 GeV";
-          legacyCutNames[11] = "SRA-TT: met > 400 GeV";
-          legacyCutNames[12] = "SRA-TT: m jet0, R=0.8 > 60 GeV ";
-          legacyCutNames[13] = "SRA-TT: mT(b,MET) min > 200 ";
-          legacyCutNames[14] = "SRA-TT: deltaR(b,b) > 1 ";
-          legacyCutNames[15] = "SRA-TT: mT2 > 400 GeV";
-          legacyCutNames[16] = "SRA-TT: Nbjets >=2 ";
-          legacyCutNames[17] = "SRA-TW: m jet1, R=1.2 < 120 GeV";
-          legacyCutNames[18] = "SRA-TW: m jet1, R=1.2 > 60 GeV";
-          legacyCutNames[19] = "SRA-TW: met > 500 GeV ";
-          legacyCutNames[20] = "SRA-TW: m jet0, R=0.8 > 60 GeV";
-          legacyCutNames[21] = "SRA-TW: mT(b,MET) min > 200 GeV";
-          legacyCutNames[22] = "SRA-TW: mT2 > 400 GeV ";
-          legacyCutNames[23] = "SRA-TW: Nbjets >=2 ";
-          legacyCutNames[24] = "SRA-T0: m jet1, R=1.2 < 60 GeV";
-          legacyCutNames[25] = "SRA-T0: m jet0, R=0.8 > 60 GeV";
-          legacyCutNames[26] = "SRA-T0: met > 550 GeV ";
-          legacyCutNames[27] = "SRA-T0: mT(b,MET) min > 200 GeV";
-          legacyCutNames[28] = "SRA-T0: mT2 > 500 GeV ";
-          legacyCutNames[29] = "SRA-T0: Nbjets >=2 ";
-          legacyCutNames[30] = "SRB-TT: m jet1, R=1.2 > 120 GeV";
-          legacyCutNames[31] = "SRB-TT: deltaR(b,b) > 1.2";
-          legacyCutNames[32] = "SRB-TT: mT(b,MET) max > 200 GeV";
-          legacyCutNames[33] = "SRB-TT: mT(b,MET) min > 200 GeV";
-          legacyCutNames[34] = "SRB-TT: Nbjets >=2 ";
-          legacyCutNames[35] = "SRB-TW: m jet1, R=1.2 < 120 GeV";
-          legacyCutNames[36] = "SRB-TW: m jet1, R=1.2 > 60 GeV";
-          legacyCutNames[37] = "SRB-TW: deltaR(b,b) > 1.2";
-          legacyCutNames[38] = "SRB-TW: mT(b,MET) max > 200 GeV";
-          legacyCutNames[39] = "SRB-TW: mT(b,MET) min > 200 GeV";
-          legacyCutNames[40] = "SRB-TW: Nbjets >=2 ";
-          legacyCutNames[41] = "SRB-T0: m jet1, R=1.2 < 60 GeV";
-          legacyCutNames[42] = "SRB-T0: mT(b,MET) min > 200 GeV";
-          legacyCutNames[43] = "SRB-T0: deltaR(b,b) > 1.2";
-          legacyCutNames[44] = "SRB-T0: mT(b,MET) max > 200 GeV";
-          legacyCutNames[45] = "SRB-T0: met > 250 GeV ";
-          legacyCutNames[46] = "SRB-T0: Nbjets >=2 ";
-
-          // Cutflow for SRD
-          legacyCutNames[47] = "SRD-high: No cuts ";
-          legacyCutNames[48] = "SRD-high: Derivation skim";
-          legacyCutNames[49] = "SRD-high: Lepton veto ";
-          legacyCutNames[50] = "SRD-high: Njets >= 4 ";
-          legacyCutNames[51] = "SRD-high: Nbjets >= 1 ";
-          legacyCutNames[52] = "SRD-high: met > 250 GeV ";
-          legacyCutNames[53] = "SRD-high: dPhi(jet,MET) > 0.4 ";
-          legacyCutNames[54] = "SRD-high: pT jet 1 > 80 GeV ";
-          legacyCutNames[55] = "SRD-high: pT jet 3 > 40 GeV ";
-          legacyCutNames[56] = "SRD-high: Njets >= 5 ";
-          legacyCutNames[57] = "SRD-high: pT jet 1 > 150 ";
-          legacyCutNames[58] = "SRD-high: pT jet 3 > 80 ";
-          legacyCutNames[59] = "SRD-high: pT jet 4 > 60 ";
-          legacyCutNames[60] = "SRD-high: mT(b,MET) min > 350 GeV ";
-          legacyCutNames[61] = "SRD-high: mT(b,MET) max > 450 GeV ";
-          legacyCutNames[62] = "SRD-high: Nbjets >=2 ";
-          legacyCutNames[63] = "SRD-high: met > 250 GeV ";
-          legacyCutNames[64] = "SRD-high: deltaR(b,b) > 0.8";
-          legacyCutNames[65] = "SRD-high: pT0b + pT1b > 400 GeV";
-          legacyCutNames[66] = "SRD-low: Njets >=5";
-          legacyCutNames[67] = "SRD-low: NBjets >=2";
-          legacyCutNames[68] = "SRD-low: met > 250 GeV";
-          legacyCutNames[69] = "SRD-low: mT(b,MET) min > 250 GeV ";
-          legacyCutNames[70] = "SRD-low: mT(b,MET) max > 300 GeV ";
-          legacyCutNames[71] = "SRD-low: deltaR(b,b) > 0.8";
-          legacyCutNames[72] = "SRD-low: pT jet 1 > 150 GeV ";
-          legacyCutNames[73] = "SRD-low: pT jet 3 > 100 GeV ";
-          legacyCutNames[74] = "SRD-low: pT jet 4 > 60 GeV ";
-          legacyCutNames[75] = "SRD-low: pT0b + pT1b > 300 GeV";
-
-          // Cutflow for SRE
-          legacyCutNames[76] = "SRE: met > 550 GeV";
-          legacyCutNames[77] = "SRE: m jet0, R = 0.8 > 120 GeV";
-          legacyCutNames[78] = "SRE: m jet1, R = 0.8 > 80 GeV";
-          legacyCutNames[79] = "SRE: HT > 800 GeV";
-          legacyCutNames[80] = "SRE: met/sqrt(HT) > 18 GeV^1/2";
-          legacyCutNames[81] = "SRE: mT(b,MET) min > 200 GeV";
-          legacyCutNames[82] = "SRE: NBjets >=2";
-
-          // Cutflow for SRC1
-          legacyCutNames[83] = "SRC: Derivation skim";
-          legacyCutNames[84] = "SRC: Lepton veto ";
-          legacyCutNames[85] = "SRC: Njets >= 4 ";
-          legacyCutNames[86] = "SRC: Nbjets >= 1 ";
-          legacyCutNames[87] = "SRC: met > 250 GeV ";
-          legacyCutNames[88] = "SRC: dPhi(jet,MET) > 0.4 ";
-          legacyCutNames[89] = "SRC: pT jet 1 > 80 GeV ";
-          legacyCutNames[90] = "SRC: pT jet 3 > 40 GeV ";
-          legacyCutNames[91] = "SRC: NSbjet >=1";
-          legacyCutNames[92] = "SRC: NSjet >=5";
-          legacyCutNames[93] = "SRC: pT0sb > 40";
-          legacyCutNames[94] = "SRC: mS > 300";
-          legacyCutNames[95] = "SRC: dPhi(ISR,met) > 3";
-          legacyCutNames[96] = "SRC: pTISR > 400";
-          legacyCutNames[97] = "SRC: pT4S > 50";
-          legacyCutNames[98] = "SRC1: 0.30 <= R_ISR <= 0.40";
-          legacyCutNames[99] = "SRC2: 0.40 <= R_ISR <= 0.50";
-          legacyCutNames[100] = "SRC3: 0.50 <= R_ISR <= 0.60";
-          legacyCutNames[101] = "SRC4: 0.60 <= R_ISR <= 0.70";
-          legacyCutNames[102] = "SRC5: 0.70 <= R_ISR <= 0.80";
-
-          _cutflows.addCutflow(analysis_name(), legacyCutNames);
-        #endif
 
         // RestFrames initialisation
 
@@ -344,9 +223,104 @@ namespace Gambit {
       }
 
 
+      void book_diagnostics() override
+      {
+        vector<string> legacyCutNames(NCUTS);
+
+        legacyCutNames[0] = "No cuts ";
+        legacyCutNames[1] = "Derivation skim";
+        legacyCutNames[2] = "Lepton veto ";
+        legacyCutNames[3] = "Njets >= 4 ";
+        legacyCutNames[4] = "Nbjets >= 1 ";
+        legacyCutNames[5] = "met > 250 GeV ";
+        legacyCutNames[6] = "dPhi(jet,MET) > 0.4 ";
+        legacyCutNames[7] = "pT jet 1 > 80 GeV ";
+        legacyCutNames[8] = "pT jet 3 > 40 GeV ";
+        legacyCutNames[9] = "m jet0, R=1.2 > 120 GeV ";
+        legacyCutNames[10] = "SRA-TT: m jet1, R=1.2 > 120 GeV";
+        legacyCutNames[11] = "SRA-TT: met > 400 GeV";
+        legacyCutNames[12] = "SRA-TT: m jet0, R=0.8 > 60 GeV ";
+        legacyCutNames[13] = "SRA-TT: mT(b,MET) min > 200 ";
+        legacyCutNames[14] = "SRA-TT: deltaR(b,b) > 1 ";
+        legacyCutNames[15] = "SRA-TT: mT2 > 400 GeV";
+        legacyCutNames[16] = "SRA-TT: Nbjets >=2 ";
+        legacyCutNames[17] = "SRA-TW: m jet1, R=1.2 < 120 GeV";
+        legacyCutNames[18] = "SRA-TW: m jet1, R=1.2 > 60 GeV";
+        legacyCutNames[19] = "SRA-TW: met > 500 GeV ";
+        legacyCutNames[20] = "SRA-TW: m jet0, R=0.8 > 60 GeV";
+        legacyCutNames[21] = "SRA-TW: mT(b,MET) min > 200 GeV";
+        legacyCutNames[22] = "SRA-TW: mT2 > 400 GeV ";
+        legacyCutNames[23] = "SRA-TW: Nbjets >=2 ";
+        legacyCutNames[24] = "SRA-T0: m jet1, R=1.2 < 60 GeV";
+        legacyCutNames[25] = "SRA-T0: m jet0, R=0.8 > 60 GeV";
+        legacyCutNames[26] = "SRA-T0: met > 550 GeV ";
+        legacyCutNames[27] = "SRA-T0: mT(b,MET) min > 200 GeV";
+        legacyCutNames[28] = "SRA-T0: mT2 > 500 GeV ";
+        legacyCutNames[29] = "SRA-T0: Nbjets >=2 ";
+        legacyCutNames[30] = "SRB-TT: m jet1, R=1.2 > 120 GeV";
+        legacyCutNames[31] = "SRB-TT: deltaR(b,b) > 1.2";
+        legacyCutNames[32] = "SRB-TT: mT(b,MET) max > 200 GeV";
+        legacyCutNames[33] = "SRB-TT: mT(b,MET) min > 200 GeV";
+        legacyCutNames[34] = "SRB-TT: Nbjets >=2 ";
+        legacyCutNames[35] = "SRB-TW: m jet1, R=1.2 < 120 GeV";
+        legacyCutNames[36] = "SRB-TW: m jet1, R=1.2 > 60 GeV";
+        legacyCutNames[37] = "SRB-TW: deltaR(b,b) > 1.2";
+        legacyCutNames[38] = "SRB-TW: mT(b,MET) max > 200 GeV";
+        legacyCutNames[39] = "SRB-TW: mT(b,MET) min > 200 GeV";
+        legacyCutNames[40] = "SRB-TW: Nbjets >=2 ";
+        legacyCutNames[41] = "SRB-T0: m jet1, R=1.2 < 60 GeV";
+        legacyCutNames[42] = "SRB-T0: mT(b,MET) min > 200 GeV";
+        legacyCutNames[43] = "SRB-T0: deltaR(b,b) > 1.2";
+        legacyCutNames[44] = "SRB-T0: mT(b,MET) max > 200 GeV";
+        legacyCutNames[45] = "SRB-T0: met > 250 GeV ";
+        legacyCutNames[46] = "SRB-T0: Nbjets >=2 ";
+
+        // Cutflow for SRD
+        legacyCutNames[47] = "SRD-high: No cuts ";
+        legacyCutNames[48] = "SRD-high: Derivation skim";
+        legacyCutNames[49] = "SRD-high: Lepton veto ";
+        legacyCutNames[50] = "SRD-high: Njets >= 4 ";
+        legacyCutNames[51] = "SRD-high: Nbjets >= 1 ";
+        legacyCutNames[52] = "SRD-high: met > 250 GeV ";
+        legacyCutNames[53] = "SRD-high: dPhi(jet,MET) > 0.4 ";
+        legacyCutNames[54] = "SRD-high: pT jet 1 > 80 GeV ";
+        legacyCutNames[55] = "SRD-high: pT jet 3 > 40 GeV ";
+        legacyCutNames[56] = "SRD-high: Njets >= 5 ";
+        legacyCutNames[57] = "SRD-high: pT jet 1 > 150 ";
+        legacyCutNames[58] = "SRD-high: pT jet 3 > 80 ";
+        legacyCutNames[59] = "SRD-high: pT jet 4 > 60 ";
+        legacyCutNames[60] = "SRD-high: mT(b,MET) min > 350 GeV ";
+        legacyCutNames[61] = "SRD-high: mT(b,MET) max > 450 GeV ";
+        legacyCutNames[62] = "SRD-high: Nbjets >=2 ";
+        legacyCutNames[63] = "SRD-high: met > 250 GeV ";
+        legacyCutNames[64] = "SRD-high: deltaR(b,b) > 0.8";
+        legacyCutNames[65] = "SRD-high: pT0b + pT1b > 400 GeV";
+        legacyCutNames[66] = "SRD-low: Njets >=5";
+        legacyCutNames[67] = "SRD-low: NBjets >=2";
+        legacyCutNames[68] = "SRD-low: met > 250 GeV";
+        legacyCutNames[69] = "SRD-low: mT(b,MET) min > 250 GeV ";
+        legacyCutNames[70] = "SRD-low: mT(b,MET) max > 300 GeV ";
+        legacyCutNames[71] = "SRD-low: deltaR(b,b) > 0.8";
+        legacyCutNames[72] = "SRD-low: pT jet 1 > 150 GeV ";
+        legacyCutNames[73] = "SRD-low: pT jet 3 > 100 GeV ";
+        legacyCutNames[74] = "SRD-low: pT jet 4 > 60 GeV ";
+        legacyCutNames[75] = "SRD-low: pT0b + pT1b > 300 GeV";
+
+        // Cutflow for SRE
+        legacyCutNames[76] = "SRE: met > 550 GeV";
+        legacyCutNames[77] = "SRE: m jet0, R = 0.8 > 120 GeV";
+        legacyCutNames[78] = "SRE: m jet1, R = 0.8 > 80 GeV";
+        legacyCutNames[79] = "SRE: HT > 800 GeV";
+        legacyCutNames[80] = "SRE: met/sqrt(HT) > 18 GeV^1/2";
+        legacyCutNames[81] = "SRE: mT(b,MET) min > 200 GeV";
+        legacyCutNames[82] = "SRE: NBjets >=2";
+
+        // Cutflow for SRC1
+
+        define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+      }
 
       void run(const HEPUtils::Event* event) {
-
         // Missing energy
         HEPUtils::P4 metVec = event->missingmom();
         double Met = event->met();
@@ -786,9 +760,8 @@ namespace Gambit {
         //if(devSkim && cut_LeptonVeto && signalJets.size()>3 && signalBJets.size()>1 && Met > 250. && cut_dPhiJets_AB && signalJets[1]->pT()>80. && signalJets[3]->pT()>40. && AntiKt12M_0>120. && AntiKt12M_1>120. && DRBB > 1.2 && MtBMax > 200. && MtBMin > 200.)std::cout << "Met " << Met << " AntiKt12M_0 " << AntiKt12M_0 << " AntiKt12M_1 " << AntiKt12M_1 << " DRBB " << DRBB << " MtBMax " << MtBMax << " MtBMin " << MtBMin << std::endl;
 
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[analysis_name()].fillinit(event->weight());
-
+        if (cutflow_enabled())
+        {
           for(int j = 0; j < NCUTS; j++) {
             if(
               (j==0) ||
@@ -910,11 +883,11 @@ namespace Gambit {
               (j==102  && devSkim && cut_LeptonVeto && signalJets.size()>3 && signalBJets.size()>0 && Met > 250. && cut_dPhiJets_AB && signalJets[1]->pT()>80. && signalJets[3]->pT()>40. && CA_NbV >= 1 && CA_NjV >= 5 && CA_pTbV1 > 40 && CA_MS > 300 && CA_dphiISRI > 3.00 && CA_PTISR > 400 && CA_pTjV4 > 50 && CA_RISR >= 0.70 && CA_RISR <= 0.8) */
 
             ){
-              _cutflows[analysis_name()].fill(j+1, true, event->weight());
+              record_cut(analysis_name(), j+1, event->weight());
             }
 
           }
-        #endif
+        }
 
 
         if(devSkim && cut_LeptonVeto && signalJets.size()>3 && signalBJets.size()>0 && Met > 400. && cut_dPhiJets_AB && signalJets[1]->pT()>80. && signalJets[3]->pT()>40. && AntiKt12M_0>120. && AntiKt12M_1>120. && AntiKt8M_0>60. && MtBMin > 200. && DRBB > 1. &&  MT2Chi2>400. && NBJets>=2)isSRA_TT=true;
@@ -968,7 +941,6 @@ namespace Gambit {
 
       void collect_results() {
 
-        COMMIT_CUTFLOWS;
 
         // double scale_by=1.;
         // cout << "------------------------------------------------------------------------------------------------------------------------------ "<<endl;

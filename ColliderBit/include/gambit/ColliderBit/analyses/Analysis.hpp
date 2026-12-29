@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include <memory>
 #include <string>
 
 #include "HEPUtils/Event.h"
@@ -93,9 +94,6 @@ namespace Gambit
         AnalysisData* get_results_ptr(str&);
         ///@}
 
-        // Get the collection of cutflows for the analysis
-        const Cutflows& get_cutflows();
-
         // Get the collection of histograms for the analysis
         const Histograms& get_histograms();
 
@@ -117,40 +115,73 @@ namespace Gambit
         /// Set the store_accepted_event_IDs bool for the EventCounter instances in this analysis
         void set_store_accepted_event_IDs(bool setting);
 
-        // Add a cutflow to the list of cutflows
-        void addCuts(std::vector<std::string>&) {}  // base case
+      protected:
 
-        template<typename First, typename... Rest>
-        void addCuts(std::vector<std::string>& v, First&& first, Rest&&... rest)
-        {
-          v.push_back(std::forward<First>(first));
-          addCuts(v, std::forward<Rest>(rest)...);
-        }
-
-        // Define a signal region by initializing the counter and cutflow
-        template<typename... Cuts>
-        void defineSignalRegion(const std::string& name, Cuts&&... cuts)
+        void defineSignalRegion(const std::string& name)
         {
           _counters[name] = EventCounter(name);
-          std::vector<std::string> all = {"Preselection"};
-          addCuts(all, std::forward<Cuts>(cuts)...);
-          all.push_back("Final");
-          _cutflows.addCutflow(name, all);
         }
 
-        /// Define multiple signal regions that share a common name and
-        /// only vary on sequential numbering
-        template<typename... Cuts>
-        void defineSignalRegions(const std::string& baseName, int count, const Cuts&... cuts)
+        void defineSignalRegions(const std::string& base, int count)
         {
-          for (int i = 1; i <= count; ++i)
-          {
-            defineSignalRegion(baseName + std::to_string(i), cuts...);
-          }
+          for (int i = 1; i <= count; ++i) defineSignalRegion(base + std::to_string(i));
         }
 
+        virtual void book_diagnostics() {}
 
-      protected:
+        bool cutflow_enabled() const
+        {
+#ifdef CHECK_CUTFLOW
+          return bool(_cutflows);
+#else
+          return false;
+#endif
+        }
+
+        template<class Function> void when_cutflow(Function&& action)
+        {
+          if (cutflow_enabled()) action();
+        }
+
+        void define_cutflow(const std::string& name, const std::vector<std::string>& steps,
+                            const std::vector<int>& parents = std::vector<int>())
+        {
+          if (!cutflow_enabled()) return;
+          _cutflows->addCutflow(name, steps, parents);
+        }
+
+        void record_cut(const std::string& name, size_t step, double weight)
+        {
+          if (!cutflow_enabled()) return;
+          if (!step) throw std::invalid_argument("The initial row is recorded by Analysis");
+          (*_cutflows)[name].fill(step, weight);
+        }
+
+        void record_all(size_t step, double weight)
+        {
+          if (!cutflow_enabled()) return;
+          if (!step) throw std::invalid_argument("The initial row is recorded by Analysis");
+          for (auto& cf : _cutflows->cfs) cf.fill(step, weight);
+        }
+
+        void record_final(const std::string& name, double weight)
+        {
+          if (!cutflow_enabled()) return;
+          auto& cf = (*_cutflows)[name];
+          cf.fill(cf.cuts.size(), weight);
+        }
+
+        /// A sequence of successive requirements, starting at an explicit row.
+        void record_cuts(const std::string& name, size_t first,
+                         const std::vector<bool>& passed, double weight)
+        {
+          if (!cutflow_enabled()) return;
+          auto& cf = (*_cutflows)[name];
+          if (!first) throw std::invalid_argument("The initial row is recorded by Analysis");
+          if (first > cf.counts.size() || passed.size() > cf.counts.size() - first)
+            throw std::out_of_range("Too many cuts for " + name);
+          for (size_t i = 0; i < passed.size() && passed[i]; ++i) cf.fill(first + i, weight);
+        }
 
         /// Reset the analysis-specific variables.
         virtual void analysis_specific_reset() = 0;
@@ -161,8 +192,6 @@ namespace Gambit
         virtual void run(const HEPUtils::Event*) = 0;
         /// Add the given result to the internal results list.
         void add_result(const SignalRegionData& sr);
-        /// Add cutflows to the internal results list
-        void add_cutflows(const Cutflows& cf);
         /// Add histograms to the internal results list
         void add_histograms(const Histograms& h);
         /// Set the covariance matrix, expressing SR correlations
@@ -175,14 +204,14 @@ namespace Gambit
         virtual void collect_results() = 0;
         ///@}
 
-        // Every analysis should store its cutflows
-        Cutflows _cutflows;
-
         // Every analysis should store its histograms
         Histograms _histograms;
 
       private:
 
+        friend class AnalysisContainer;
+        void configure_cutflows(bool enabled);
+        std::unique_ptr<Cutflows> _cutflows;
         double _luminosity;
         bool _luminosity_is_set;
         bool _is_scaled;

@@ -66,39 +66,43 @@ namespace Gambit
 
         // Counters for the number of accepted events for each signal region
         // 1/2 is used to represent the first or second bin of the met significance
-        defineSignalRegion("SRHigh8_1_cuts_0", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18",
-                                               "mt2 > 80 GeV", "njets >=2", "mjj: [60,110] GeV", "delta Rjj < 0.8");
-        defineSignalRegion("SRHigh8_2_cuts_0", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV",
-                                               "njets >=2", "mjj: [60,110] GeV", "delta Rjj < 0.8");
-        defineSignalRegion("SRHigh16_1_cuts_0", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV",
-                                                "njets >=2", "mjj: [60,110] GeV", "delta Rjj: [0.8,1.6]");
-        defineSignalRegion("SRHigh16_2_cuts_0", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV",
-                                                "njets >=2", "mjj: [60,110] GeV", "delta Rjj: [0.8,1.6]");
-        defineSignalRegion("SRHigh4_cuts_0", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 12", "mt2 > 80 GeV", "njets ==1");
-        defineSignalRegion("SRllbb_cuts_0", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "nbets >=2", "njets >=2");
+        defineSignalRegion("SRHigh8_1_cuts_0");
+        defineSignalRegion("SRHigh8_2_cuts_0");
+        defineSignalRegion("SRHigh16_1_cuts_0");
+        defineSignalRegion("SRHigh16_2_cuts_0");
+        defineSignalRegion("SRHigh4_cuts_0");
+        defineSignalRegion("SRllbb_cuts_0");
 
-        defineSignalRegion("SRInt_1_cuts_0", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [12,18]", "mt2 > 80 GeV",
-                                             "jet pt1 > 60 GeV", "njets >=2", "mjj: [60,110] GeV");
-        defineSignalRegion("SRInt_2_cuts_0", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [12,18]", "mt2 > 80 GeV",
-                                             "jet pt1 > 60 GeV", "njets >=2", "mjj: [60,110] GeV");
+        defineSignalRegion("SRInt_1_cuts_0");
+        defineSignalRegion("SRInt_2_cuts_0");
 
-        defineSignalRegion("SRLow_1_cuts_0", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,12]", "mt2 > 80 GeV",
-                                             "njets ==2", "mjj: [60,110] GeV", "Rll < 1");
-        defineSignalRegion("SRLow_2_cuts_0", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,12]", "mt2 > 80 GeV",
-                                             "njets ==2", "mjj: [60,110] GeV", "Rll < 1");
-        defineSignalRegion("SRLow2_cuts_0", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,9]", "mt2 < 80 GeV",
-                                            "njets ==2", "mjj: [60,110] GeV", "Rll < 1.6");
+        defineSignalRegion("SRLow_1_cuts_0");
+        defineSignalRegion("SRLow_2_cuts_0");
+        defineSignalRegion("SRLow2_cuts_0");
 
-        defineSignalRegion("SROffShell_1_cuts_0", "n bjets == 0", "mll: [12,71] GeV", "MET sig > 9", "mt2 > 100 GeV",
-                                                  "njets >=2", "jet pt1 > 100", "Rll < 1.6", "dphiJ1met > 2");
-        defineSignalRegion("SROffShell_2_cuts_0", "n bjets == 0", "mll: [12,71] GeV", "MET sig > 9", "mt2 > 100 GeV",
-                                                  "njets >=2", "jet pt1 > 100", "Rll < 1.6", "dphiJ1met > 2");
+        defineSignalRegion("SROffShell_1_cuts_0");
+        defineSignalRegion("SROffShell_2_cuts_0");
+      }
 
+      void book_diagnostics() override
+      {
+        define_cutflow("SRHigh8_1_cuts_0", {"Preselection", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "njets >=2", "mjj: [60,110] GeV", "delta Rjj < 0.8", "Final"});
+        define_cutflow("SRHigh8_2_cuts_0", {"Preselection", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "njets >=2", "mjj: [60,110] GeV", "delta Rjj < 0.8", "Final"});
+        define_cutflow("SRHigh16_1_cuts_0", {"Preselection", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "njets >=2", "mjj: [60,110] GeV", "delta Rjj: [0.8,1.6]", "Final"});
+        define_cutflow("SRHigh16_2_cuts_0", {"Preselection", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "njets >=2", "mjj: [60,110] GeV", "delta Rjj: [0.8,1.6]", "Final"});
+        define_cutflow("SRHigh4_cuts_0", {"Preselection", "n bjets <= 1", "mll: [71,111] GeV", "MET sig > 12", "mt2 > 80 GeV", "njets ==1", "Final"});
+        define_cutflow("SRllbb_cuts_0", {"Preselection", "mll: [71,111] GeV", "MET sig > 18", "mt2 > 80 GeV", "nbets >=2", "njets >=2", "Final"});
+        define_cutflow("SRInt_1_cuts_0", {"Preselection", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [12,18]", "mt2 > 80 GeV", "jet pt1 > 60 GeV", "njets >=2", "mjj: [60,110] GeV", "Final"});
+        define_cutflow("SRInt_2_cuts_0", {"Preselection", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [12,18]", "mt2 > 80 GeV", "jet pt1 > 60 GeV", "njets >=2", "mjj: [60,110] GeV", "Final"});
+        define_cutflow("SRLow_1_cuts_0", {"Preselection", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,12]", "mt2 > 80 GeV", "njets ==2", "mjj: [60,110] GeV", "Rll < 1", "Final"});
+        define_cutflow("SRLow_2_cuts_0", {"Preselection", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,12]", "mt2 > 80 GeV", "njets ==2", "mjj: [60,110] GeV", "Rll < 1", "Final"});
+        define_cutflow("SRLow2_cuts_0", {"Preselection", "n bjets == 0", "mll: [81,101] GeV", "MET sig: [6,9]", "mt2 < 80 GeV", "njets ==2", "mjj: [60,110] GeV", "Rll < 1.6", "Final"});
+        define_cutflow("SROffShell_1_cuts_0", {"Preselection", "n bjets == 0", "mll: [12,71] GeV", "MET sig > 9", "mt2 > 100 GeV", "njets >=2", "jet pt1 > 100", "Rll < 1.6", "dphiJ1met > 2", "Final"});
+        define_cutflow("SROffShell_2_cuts_0", {"Preselection", "n bjets == 0", "mll: [12,71] GeV", "MET sig > 9", "mt2 > 100 GeV", "njets >=2", "jet pt1 > 100", "Rll < 1.6", "dphiJ1met > 2", "Final"});
       }
 
       void run(const HEPUtils::Event* event)
       {
-
         // Baseline objects
         vector<const HEPUtils::Particle*> baselineElectrons;
         vector<const HEPUtils::Particle*> baselineMuons;
@@ -254,7 +258,6 @@ namespace Gambit
 
 
         // Perform all pre-selection cuts
-        BEGIN_PRESELECTION
         while(true)
         {
 
@@ -340,7 +343,7 @@ namespace Gambit
 
         // If event doesn't pass Pre-selection, exit early
         if (EWK_2Ljets_presel == false) return;
-        END_PRESELECTION
+        RECORD_ALL(1, event->weight());
 
         /* Signal Regions */
         // Avoiding repetition with some of the more commonly used cuts
@@ -363,37 +366,37 @@ namespace Gambit
         // SR_High_8/16_a/b
         while (true)
         {
-          if (nbjets <= 1) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (nbjets <= 1) {RECORD_PATHS(2, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
-          if (mll_71_111) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (mll_71_111) {RECORD_PATHS(3, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
-          if (metsig > 18) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (metsig > 18) {RECORD_PATHS(4, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
-          if (mt2_gt_80) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (mt2_gt_80) {RECORD_PATHS(5, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
-          if (n_jets >= 2) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (n_jets >= 2) {RECORD_PATHS(6, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
-          if (mjj_60_110) {LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")}
+          if (mjj_60_110) {RECORD_PATHS(7, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0", "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");}
           else {break;}
 
           if (Rjj_lt_8)
           {
-            LOG_CUT("SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0")
+            RECORD_PATHS(8, event->weight(), "SRHigh8_1_cuts_0", "SRHigh8_2_cuts_0");
 
-            if (metsig < 21) {FILL_SIGNAL_REGION("SRHigh8_1_cuts_0");}
-            else if (metsig > 21) {FILL_SIGNAL_REGION("SRHigh8_2_cuts_0");}
+            if (metsig < 21) { FILL_SIGNAL_REGION("SRHigh8_1_cuts_0"); RECORD_FINAL("SRHigh8_1_cuts_0", event->weight()); }
+            else if (metsig > 21) { FILL_SIGNAL_REGION("SRHigh8_2_cuts_0"); RECORD_FINAL("SRHigh8_2_cuts_0", event->weight()); }
           }
           else if (Rjj_8_16)
           {
-            LOG_CUT("SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0")
+            RECORD_PATHS(8, event->weight(), "SRHigh16_1_cuts_0", "SRHigh16_2_cuts_0");
 
-            if (metsig < 21) {FILL_SIGNAL_REGION("SRHigh16_1_cuts_0");}
-            else if (metsig > 21) {FILL_SIGNAL_REGION("SRHigh16_2_cuts_0");}
+            if (metsig < 21) { FILL_SIGNAL_REGION("SRHigh16_1_cuts_0"); RECORD_FINAL("SRHigh16_1_cuts_0", event->weight()); }
+            else if (metsig > 21) { FILL_SIGNAL_REGION("SRHigh16_2_cuts_0"); RECORD_FINAL("SRHigh16_2_cuts_0", event->weight()); }
           }
 
           // Applied all cuts
@@ -403,22 +406,22 @@ namespace Gambit
         // SRHigh4_cuts
         while (true)
         {
-          if (nbjets <= 1) {LOG_CUT("SRHigh4_cuts_0")}
+          if (nbjets <= 1) {RECORD_PATHS(2, event->weight(), "SRHigh4_cuts_0");}
           else {break;}
 
-          if (mll_71_111) {LOG_CUT("SRHigh4_cuts_0")}
+          if (mll_71_111) {RECORD_PATHS(3, event->weight(), "SRHigh4_cuts_0");}
           else {break;}
 
-          if (metsig > 12) {LOG_CUT("SRHigh4_cuts_0")}
+          if (metsig > 12) {RECORD_PATHS(4, event->weight(), "SRHigh4_cuts_0");}
           else {break;}
 
-          if (mt2_gt_80) {LOG_CUT("SRHigh4_cuts_0")}
+          if (mt2_gt_80) {RECORD_PATHS(5, event->weight(), "SRHigh4_cuts_0");}
           else {break;}
 
-          if (n_jets == 1) {LOG_CUT("SRHigh4_cuts_0")}
+          if (n_jets == 1) {RECORD_PATHS(6, event->weight(), "SRHigh4_cuts_0");}
           else {break;}
 
-          if (60 < jetm1 && jetm1 < 110) {FILL_SIGNAL_REGION("SRHigh4_cuts_0");}
+          if (60 < jetm1 && jetm1 < 110) { FILL_SIGNAL_REGION("SRHigh4_cuts_0"); RECORD_FINAL("SRHigh4_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -427,22 +430,22 @@ namespace Gambit
         // SRllbb_cuts
         while (true)
         {
-          if (mll_71_111) {LOG_CUT("SRllbb_cuts_0")}
+          if (mll_71_111) {RECORD_PATHS(2, event->weight(), "SRllbb_cuts_0");}
           else {break;}
 
-          if (metsig > 18) {LOG_CUT("SRllbb_cuts_0")}
+          if (metsig > 18) {RECORD_PATHS(3, event->weight(), "SRllbb_cuts_0");}
           else {break;}
 
-          if (mt2_gt_80) {LOG_CUT("SRllbb_cuts_0")}
+          if (mt2_gt_80) {RECORD_PATHS(4, event->weight(), "SRllbb_cuts_0");}
           else {break;}
 
-          if (nbjets >= 2) {LOG_CUT("SRllbb_cuts_0")}
+          if (nbjets >= 2) {RECORD_PATHS(5, event->weight(), "SRllbb_cuts_0");}
           else {break;}
 
-          if (n_jets >= 2) {LOG_CUT("SRllbb_cuts_0")}
+          if (n_jets >= 2) {RECORD_PATHS(6, event->weight(), "SRllbb_cuts_0");}
           else {break;}
 
-          if (60 < mbb && mbb < 150) {FILL_SIGNAL_REGION("SRllbb_cuts_0");}
+          if (60 < mbb && mbb < 150) { FILL_SIGNAL_REGION("SRllbb_cuts_0"); RECORD_FINAL("SRllbb_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -451,29 +454,29 @@ namespace Gambit
         // SR Int_a/b
         while (true)
         {
-          if (nbjets == 0) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (nbjets == 0) {RECORD_PATHS(2, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (mll_81_101) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (mll_81_101) {RECORD_PATHS(3, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (12 < metsig && metsig < 18) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (12 < metsig && metsig < 18) {RECORD_PATHS(4, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (mt2_gt_80) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (mt2_gt_80) {RECORD_PATHS(5, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (jetpt1 > 60) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (jetpt1 > 60) {RECORD_PATHS(6, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (n_jets >= 2) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (n_jets >= 2) {RECORD_PATHS(7, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (mjj_60_110) {LOG_CUT("SRInt_1_cuts_0", "SRInt_2_cuts_0")}
+          if (mjj_60_110) {RECORD_PATHS(8, event->weight(), "SRInt_1_cuts_0", "SRInt_2_cuts_0");}
           else {break;}
 
-          if (metsig < 15) {FILL_SIGNAL_REGION("SRInt_1_cuts_0");}
-          else if (metsig > 15) {FILL_SIGNAL_REGION("SRInt_2_cuts_0");}
+          if (metsig < 15) { FILL_SIGNAL_REGION("SRInt_1_cuts_0"); RECORD_FINAL("SRInt_1_cuts_0", event->weight()); }
+          else if (metsig > 15) { FILL_SIGNAL_REGION("SRInt_2_cuts_0"); RECORD_FINAL("SRInt_2_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -482,29 +485,29 @@ namespace Gambit
         //SRLow_1/2_cuts
         while (true)
         {
-          if (nbjets == 0) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (nbjets == 0) {RECORD_PATHS(2, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (mll_81_101) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (mll_81_101) {RECORD_PATHS(3, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (6 < metsig && metsig < 12) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (6 < metsig && metsig < 12) {RECORD_PATHS(4, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (mt2_gt_80) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (mt2_gt_80) {RECORD_PATHS(5, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (n_jets == 2) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (n_jets == 2) {RECORD_PATHS(6, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (mjj_60_110) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (mjj_60_110) {RECORD_PATHS(7, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (Rll < 1) {LOG_CUT("SRLow_1_cuts_0", "SRLow_2_cuts_0")}
+          if (Rll < 1) {RECORD_PATHS(8, event->weight(), "SRLow_1_cuts_0", "SRLow_2_cuts_0");}
           else {break;}
 
-          if (metsig < 9) {FILL_SIGNAL_REGION("SRLow_1_cuts_0");}
-          else if (metsig > 9) {FILL_SIGNAL_REGION("SRLow_2_cuts_0");}
+          if (metsig < 9) { FILL_SIGNAL_REGION("SRLow_1_cuts_0"); RECORD_FINAL("SRLow_1_cuts_0", event->weight()); }
+          else if (metsig > 9) { FILL_SIGNAL_REGION("SRLow_2_cuts_0"); RECORD_FINAL("SRLow_2_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -513,28 +516,28 @@ namespace Gambit
         //SRLow2_cuts
         while (true)
         {
-          if (nbjets == 0) {LOG_CUT("SRLow2_cuts_0")}
+          if (nbjets == 0) {RECORD_PATHS(2, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (mll_81_101) {LOG_CUT("SRLow2_cuts_0")}
+          if (mll_81_101) {RECORD_PATHS(3, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (6 < metsig && metsig < 9) {LOG_CUT("SRLow2_cuts_0")}
+          if (6 < metsig && metsig < 9) {RECORD_PATHS(4, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (mt2_lt_80) {LOG_CUT("SRLow2_cuts_0")}
+          if (mt2_lt_80) {RECORD_PATHS(5, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (n_jets == 2) {LOG_CUT("SRLow2_cuts_0")}
+          if (n_jets == 2) {RECORD_PATHS(6, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (mjj_60_110) {LOG_CUT("SRLow2_cuts_0")}
+          if (mjj_60_110) {RECORD_PATHS(7, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (Rll < 1.6) {LOG_CUT("SRLow2_cuts_0")}
+          if (Rll < 1.6) {RECORD_PATHS(8, event->weight(), "SRLow2_cuts_0");}
           else {break;}
 
-          if (dphiPllMet < 0.6) {FILL_SIGNAL_REGION("SRLow2_cuts_0");}
+          if (dphiPllMet < 0.6) { FILL_SIGNAL_REGION("SRLow2_cuts_0"); RECORD_FINAL("SRLow2_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -543,32 +546,32 @@ namespace Gambit
         // SROffShell_1/2_cuts
         while (true)
         {
-          if (nbjets == 0) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (nbjets == 0) {RECORD_PATHS(2, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (12 < mll && mll < 71) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (12 < mll && mll < 71) {RECORD_PATHS(3, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (metsig > 9) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (metsig > 9) {RECORD_PATHS(4, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (mt2 > 100) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (mt2 > 100) {RECORD_PATHS(5, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (n_jets >= 2) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (n_jets >= 2) {RECORD_PATHS(6, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (jetpt1 > 100) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (jetpt1 > 100) {RECORD_PATHS(7, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (Rll < 1.6) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (Rll < 1.6) {RECORD_PATHS(8, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (dphiJ1met > 2) {LOG_CUT("SROffShell_1_cuts_0", "SROffShell_2_cuts_0")}
+          if (dphiJ1met > 2) {RECORD_PATHS(9, event->weight(), "SROffShell_1_cuts_0", "SROffShell_2_cuts_0");}
           else {break;}
 
-          if (mll < 40) {FILL_SIGNAL_REGION("SROffShell_1_cuts_0");}
-          else if (mll > 40) {FILL_SIGNAL_REGION("SROffShell_2_cuts_0");}
+          if (mll < 40) { FILL_SIGNAL_REGION("SROffShell_1_cuts_0"); RECORD_FINAL("SROffShell_1_cuts_0", event->weight()); }
+          else if (mll > 40) { FILL_SIGNAL_REGION("SROffShell_2_cuts_0"); RECORD_FINAL("SROffShell_2_cuts_0", event->weight()); }
 
           // Applied all cuts
           break;
@@ -594,7 +597,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("SROffShell_1_cuts_0", 6., 9.2, 1.7)
         COMMIT_SIGNAL_REGION("SROffShell_2_cuts_0", 15., 12.5, 1.9)
 
-        COMMIT_CUTFLOWS
       }
 
     protected:

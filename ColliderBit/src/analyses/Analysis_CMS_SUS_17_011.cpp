@@ -58,7 +58,6 @@
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -77,16 +76,7 @@ namespace Gambit {
 
       Analysis_CMS_SUS_17_011()
       {
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME,
-                               {"Trigger",
-                                ">=2EMObjects",
-                                "Diphoton",
-                                "DeltaR_gt_0p6",
-                                "mgg_gt_105",
-                                "MuonVeto",
-                                "ElectronVeto"});
-        #endif
+
 
         // Counters for the number of accepted events for each signal region
         _counters["SR_MET_100-115"] = EventCounter("SR_MET_100-115");
@@ -101,6 +91,18 @@ namespace Gambit {
         set_luminosity(35.9);
       }
 
+
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME,
+                             {"Trigger",
+                              ">=2EMObjects",
+                              "Diphoton",
+                              "DeltaR_gt_0p6",
+                              "mgg_gt_105",
+                              "MuonVeto",
+                              "ElectronVeto"});
+      }
 
       void run(const HEPUtils::Event* event)
       {
@@ -289,16 +291,16 @@ namespace Gambit {
           elVeto = true;
         }
 
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fillinit();
-        if (trigger) _cutflows[CUTFLOW_NAME].fill(1);
-        if (trigger && atLeastTwoSignalEM) _cutflows[CUTFLOW_NAME].fill(2);
-        if (trigger && atLeastTwoSignalEM && isDiphoton) _cutflows[CUTFLOW_NAME].fill(3);
-        if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06) _cutflows[CUTFLOW_NAME].fill(4);
-        if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105) _cutflows[CUTFLOW_NAME].fill(5);
-        if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105 && !muVeto) _cutflows[CUTFLOW_NAME].fill(6);
-        if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105 && !muVeto && !elVeto) _cutflows[CUTFLOW_NAME].fill(7);
-#endif
+        if (cutflow_enabled())
+        {
+          if (trigger) record_cut(CUTFLOW_NAME, 1, event->weight());
+          if (trigger && atLeastTwoSignalEM) record_cut(CUTFLOW_NAME, 2, event->weight());
+          if (trigger && atLeastTwoSignalEM && isDiphoton) record_cut(CUTFLOW_NAME, 3, event->weight());
+          if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06) record_cut(CUTFLOW_NAME, 4, event->weight());
+          if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105) record_cut(CUTFLOW_NAME, 5, event->weight());
+          if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105 && !muVeto) record_cut(CUTFLOW_NAME, 6, event->weight());
+          if (trigger && atLeastTwoSignalEM && isDiphoton && DeltaR_gt_06 && mgg_gt_105 && !muVeto && !elVeto) record_cut(CUTFLOW_NAME, 7, event->weight());
+        }
 
         // Fill signal region
         if (trigger && isDiphoton && DeltaR_gt_06 && mgg_gt_105 && !muVeto && !elVeto) {
@@ -321,7 +323,6 @@ namespace Gambit {
         add_result(SignalRegionData(_counters.at("SR_MET_150-185"), 21, {17.4, 4.1}));
         add_result(SignalRegionData(_counters.at("SR_MET_185-250"), 11, {10.2, 2.7}));
         add_result(SignalRegionData(_counters.at("SR_MET_>250"), 12, {5.4, 1.6}));
-        COMMIT_CUTFLOWS;
       }
 
 

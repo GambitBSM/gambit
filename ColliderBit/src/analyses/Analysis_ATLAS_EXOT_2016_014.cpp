@@ -31,7 +31,6 @@
 #include <memory>
 
 using namespace std;
-// #define CHECK_CUTFLOW
 
 class JetD2Threshold
 {
@@ -73,7 +72,7 @@ namespace Gambit
 {
     namespace ColliderBit
     {
-        
+
 
         class Analysis_ATLAS_EXOT_2016_014 : public Analysis
         {
@@ -88,31 +87,31 @@ namespace Gambit
 
                 set_analysis_name("ATLAS_EXOT_2016_014");
                 set_luminosity(36.1);
+            }
 
-                #ifdef CHECK_CUTFLOW
-                    const vector<string> cutnames = {
-                        "No Cut",
-                        "Base Selection",
-                        ">= 1 Whad cand.",
-                        "ETmiss >= 60 GeV",
-                        ">= 1 b-tagged jet",
-                        "S_T >= 1800 GeV",
-                        "DeltaR(lep, v) <= 0.7",
-                        "DeltaM < 300 GeV"};
+            void book_diagnostics() override
+            {
+              const vector<string> cutnames = {
+                  "No Cut",
+                  "Base Selection",
+                  ">= 1 Whad cand.",
+                  "ETmiss >= 60 GeV",
+                  ">= 1 b-tagged jet",
+                  "S_T >= 1800 GeV",
+                  "DeltaR(lep, v) <= 0.7",
+                  "DeltaM < 300 GeV"};
 
-                    _cutflows.addCutflow("ATLAS-EXOT-2016-014", cutnames);
-                #endif
+              define_cutflow("ATLAS-EXOT-2016-014", cutnames);
             }
 
             void run(const HEPUtils::Event *event)
             {
                 // cout << "\n ============= \n Start Run new events " << endl;
-                #ifdef CHECK_CUTFLOW
-                    const double w = event->weight();
-                    // cout << "Event weight ->" << w << endl;
-                    _cutflows["ATLAS-EXOT-2016-014"].fillinit(w);
-                    _cutflows["ATLAS-EXOT-2016-014"].fillnext(w);
-                #endif
+                    if (cutflow_enabled())
+                    {
+                      // cout << "Event weight ->" << event->weight() << endl;
+                      record_cut("ATLAS-EXOT-2016-014", 1, event->weight());
+                    }
 
                 // cout << "0. pass cutflow init" << endl;
                 // Define the missing momentum & MET
@@ -287,24 +286,16 @@ namespace Gambit
 
                 if (n_leptons == 1 && n_jets >= 3)
                 {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["ATLAS-EXOT-2016-014"].fill(2, true, event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("ATLAS-EXOT-2016-014", 2, event->weight());
                     if (n_Whad >= 1)
                     {
-                        #ifdef CHECK_CUTFLOW
-                          _cutflows["ATLAS-EXOT-2016-014"].fill(3, true, event->weight());
-                        #endif
+                          if (cutflow_enabled()) record_cut("ATLAS-EXOT-2016-014", 3, event->weight());
                         if (met >= 60)
                         {
-                            #ifdef CHECK_CUTFLOW
-                              _cutflows["ATLAS-EXOT-2016-014"].fill(4, true, event->weight());
-                            #endif
+                              if (cutflow_enabled()) record_cut("ATLAS-EXOT-2016-014", 4, event->weight());
                             if (n_bjets >= 1)
                             {
-                                #ifdef CHECK_CUTFLOW
-                                  _cutflows["ATLAS-EXOT-2016-014"].fill(5, true, event->weight());
-                                #endif
+                                  if (cutflow_enabled()) record_cut("ATLAS-EXOT-2016-014", 5, event->weight());
                                 presel = true;
                             }
                         }
@@ -414,20 +405,21 @@ namespace Gambit
                     _counters.at("SR").add_event(event);
                 }
 
-                #ifdef CHECK_CUTFLOW
-                  if (ST > 1800)
+                  if (cutflow_enabled())
                   {
-                      _cutflows["ATLAS-EXOT-2016-014"].fill(6, true, event->weight());
-                      if (dRvlep < 0.7)
-                      {
-                          _cutflows["ATLAS-EXOT-2016-014"].fill(7, true, event->weight());
-                          if (abs(mTlep - mThad) < 300)
-                          {
-                              _cutflows["ATLAS-EXOT-2016-014"].fill(8, true, event->weight());
-                          }
-                      }
+                    if (ST > 1800)
+                    {
+                        record_cut("ATLAS-EXOT-2016-014", 6, event->weight());
+                        if (dRvlep < 0.7)
+                        {
+                            record_cut("ATLAS-EXOT-2016-014", 7, event->weight());
+                            if (abs(mTlep - mThad) < 300)
+                            {
+                                record_cut("ATLAS-EXOT-2016-014", 8, event->weight());
+                            }
+                        }
+                    }
                   }
-                #endif
                 // cout << "8. Fill the signal region" << endl; 
                 return;
 
@@ -438,9 +430,6 @@ namespace Gambit
                 // This data is used if not running ATLAS_FullLikes.
                 add_result(SignalRegionData(_counters.at("SR"), 58, {64.0, 9.0}));
 
-                #ifdef CHECK_CUTFLOW
-                  COMMIT_CUTFLOWS;
-                #endif
 
                 return;
             }

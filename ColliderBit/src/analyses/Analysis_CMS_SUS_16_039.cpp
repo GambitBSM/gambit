@@ -23,10 +23,7 @@
 
 using namespace std;
 
-// #define CHECK_CUTFLOW
 
-#define FILL_SR(NAME) FILL_SIGNAL_REGION(NAME)
-#define LOG_SR(...) LOG_CUT(__VA_ARGS__)
 
 // Renamed from: 
 //        Analysis_CMS_13TeV_MultiLEP_36invfb
@@ -60,23 +57,34 @@ namespace Gambit
 
         Analysis_CMS_SUS_16_039()
         {
-          defineSignalRegion("SR1", "2 leptons and 0 taus", "MET > 60 GeV", "conversion veto", "same-sign pair", "leading lepton pT", "N_ISRjets = 0 and MET > 140 GeV and mT > 100 GeV");
-          defineSignalRegion("SR2", "2 leptons and 0 taus", "MET > 60 GeV", "conversion veto", "same-sign pair", "leading lepton pT", "N_ISRjets = 1 and MET > 200 GeV and mT < 100 GeV and pT_ll < 100 GeV");
-          defineSignalRegion("SR3", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "3 light leptons and 0 taus", "mT > 120 GeV and MET > 200 GeV");
-          defineSignalRegion("SR4", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "3 light leptons and 0 taus", "MET > 250 GeV");
-          defineSignalRegion("SR5", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "2 light leptons and 1 tau", "mT2 > 50 GeV and MET > 200 GeV");
-          defineSignalRegion("SR6", "MET > 50 GeV and conversion veto and Nlep > 2", "1 light lepton and 2 taus", "leading light lepton pT", "all lepton |eta| < 2.1", "mT2 > 50 GeV and MET > 200 GeV");
-          defineSignalRegion("SR7", "MET > 50 GeV and conversion veto and Nlep > 2", "1 light lepton and 2 taus", "leading light lepton pT", "all lepton |eta| < 2.1", "MET > 75 GeV");
-          defineSignalRegion("SR8", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "Nlep > 3", "MET > 200 GeV");
+          defineSignalRegion("SR1");
+          defineSignalRegion("SR2");
+          defineSignalRegion("SR3");
+          defineSignalRegion("SR4");
+          defineSignalRegion("SR5");
+          defineSignalRegion("SR6");
+          defineSignalRegion("SR7");
+          defineSignalRegion("SR8");
 
           set_analysis_name("CMS_SUS_16_039_200_100");
           set_luminosity(35.9);
         }
 
 
+        void book_diagnostics() override
+        {
+          define_cutflow("SR1", {"Preselection", "2 leptons and 0 taus", "MET > 60 GeV", "conversion veto", "same-sign pair", "leading lepton pT", "N_ISRjets = 0 and MET > 140 GeV and mT > 100 GeV", "Final"});
+          define_cutflow("SR2", {"Preselection", "2 leptons and 0 taus", "MET > 60 GeV", "conversion veto", "same-sign pair", "leading lepton pT", "N_ISRjets = 1 and MET > 200 GeV and mT < 100 GeV and pT_ll < 100 GeV", "Final"});
+          define_cutflow("SR3", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "3 light leptons and 0 taus", "mT > 120 GeV and MET > 200 GeV", "Final"});
+          define_cutflow("SR4", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "3 light leptons and 0 taus", "MET > 250 GeV", "Final"});
+          define_cutflow("SR5", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "2 light leptons and 1 tau", "mT2 > 50 GeV and MET > 200 GeV", "Final"});
+          define_cutflow("SR6", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "1 light lepton and 2 taus", "leading light lepton pT", "all lepton |eta| < 2.1", "mT2 > 50 GeV and MET > 200 GeV", "Final"});
+          define_cutflow("SR7", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "1 light lepton and 2 taus", "leading light lepton pT", "all lepton |eta| < 2.1", "MET > 75 GeV", "Final"});
+          define_cutflow("SR8", {"Preselection", "MET > 50 GeV and conversion veto and Nlep > 2", "Ntau < 2", "leading light lepton pT", "Nlep > 3", "MET > 200 GeV", "Final"});
+        }
+
         void run(const HEPUtils::Event* event)
         {
-
           double met = event->met();
 
           // Baseline objects
@@ -237,37 +245,34 @@ namespace Gambit
           }
           if (bjet_veto && low_mass_veto)preselection=true;
 
-#ifdef CHECK_CUTFLOW
-          BEGIN_PRESELECTION
-          if (preselection) END_PRESELECTION
-#endif
+          if (preselection) RECORD_ALL(1, event->weight());
 
           //Signal regions
           //2 same-sign leptons
           if (preselection && nSignalLeptons==2 && nSignalTaus==0)
           {
-            LOG_SR("SR1", "SR2");
+            RECORD_PATHS(2, event->weight(), "SR1", "SR2");;
             if (met>60)
             {
-              LOG_SR("SR1", "SR2");
+              RECORD_PATHS(3, event->weight(), "SR1", "SR2");;
               if (conversion_veto)
               {
-                LOG_SR("SR1", "SR2");
+                RECORD_PATHS(4, event->weight(), "SR1", "SR2");;
                 if (signalLeptons.at(0)->pid()*signalLeptons.at(1)->pid()>0)
                 {
-                  LOG_SR("SR1", "SR2");
+                  RECORD_PATHS(5, event->weight(), "SR1", "SR2");;
                   if ((signalLeptons.at(0)->abspid()==11 && signalLeptons.at(0)->pT()>25) || (signalLeptons.at(0)->abspid()==13 && signalLeptons.at(0)->pT()>20))
                   {
-                    LOG_SR("SR1", "SR2");
+                    RECORD_PATHS(6, event->weight(), "SR1", "SR2");;
                     if (num_ISRjets==0 && met>140 && mT>100)
                     {
-                      LOG_SR("SR1");
-                      FILL_SR("SR1");
+                      RECORD_PATHS(7, event->weight(), "SR1");;
+                      { FILL_SIGNAL_REGION("SR1"); RECORD_FINAL("SR1", event->weight()); }
                     }
                     if (num_ISRjets==1 && met>200 && mT<100 && pT_ll<100)
                     {
-                      LOG_SR("SR2");
-                      FILL_SR("SR2");
+                      RECORD_PATHS(7, event->weight(), "SR2");;
+                      { FILL_SIGNAL_REGION("SR2"); RECORD_FINAL("SR2", event->weight()); }
                     }
                   }
                 }
@@ -278,44 +283,44 @@ namespace Gambit
           //3 or more leptons
           if (preselection && met>50 && conversion_veto && nSignalLeptons>2)
           {
-            LOG_SR("SR3", "SR4", "SR5", "SR6", "SR7", "SR8");
+            RECORD_PATHS(2, event->weight(), "SR3", "SR4", "SR5", "SR6", "SR7", "SR8");;
 
             if (nSignalTaus<2)
             {
-              LOG_SR("SR3", "SR4", "SR5", "SR8");
+              RECORD_PATHS(3, event->weight(), "SR3", "SR4", "SR5", "SR8");;
               if ((signalLightLeptons.at(0)->abspid()==11 && signalLightLeptons.at(0)->pT()>25) || (signalLightLeptons.at(0)->abspid()==13 && signalLightLeptons.at(0)->pT()>20 && nSignalMuons>1) || (signalLightLeptons.at(0)->abspid()==13 && signalLightLeptons.at(0)->pT()>25 && nSignalMuons==1))
               {
-                LOG_SR("SR3", "SR4", "SR5", "SR8");
+                RECORD_PATHS(4, event->weight(), "SR3", "SR4", "SR5", "SR8");;
                 if (nSignalLightLeptons==3 && nSignalTaus==0)
                 {
-                  LOG_SR("SR3", "SR4");
+                  RECORD_PATHS(5, event->weight(), "SR3", "SR4");;
                   if (mT>120 && met>200)
                   {
-                    LOG_SR("SR3");
-                    FILL_SR("SR3");
+                    RECORD_PATHS(6, event->weight(), "SR3");;
+                    { FILL_SIGNAL_REGION("SR3"); RECORD_FINAL("SR3", event->weight()); }
                   }
                   if (met>250)
                   {
-                    LOG_SR("SR4");
-                    FILL_SR("SR4");
+                    RECORD_PATHS(6, event->weight(), "SR4");;
+                    { FILL_SIGNAL_REGION("SR4"); RECORD_FINAL("SR4", event->weight()); }
                   }
                 }
                 if (nSignalLightLeptons==2 && nSignalTaus==1)
                 {
-                  LOG_SR("SR5");
+                  RECORD_PATHS(5, event->weight(), "SR5");;
                   if (mT2>50 && met>200)
                   {
-                    LOG_SR("SR5");
-                    FILL_SR("SR5");
+                    RECORD_PATHS(6, event->weight(), "SR5");;
+                    { FILL_SIGNAL_REGION("SR5"); RECORD_FINAL("SR5", event->weight()); }
                   }
                 }
                 if (nSignalLeptons>3)
                 {
-                  LOG_SR("SR8");
+                  RECORD_PATHS(5, event->weight(), "SR8");;
                   if (met>200)
                   {
-                    LOG_SR("SR8");
-                    FILL_SR("SR8");
+                    RECORD_PATHS(6, event->weight(), "SR8");;
+                    { FILL_SIGNAL_REGION("SR8"); RECORD_FINAL("SR8", event->weight()); }
                   }
                 }
               }
@@ -323,22 +328,22 @@ namespace Gambit
 
             if (nSignalLightLeptons==1 && nSignalTaus==2)
             {
-              LOG_SR("SR6", "SR7");
+              RECORD_PATHS(3, event->weight(), "SR6", "SR7");;
               if ((signalLightLeptons.at(0)->abspid()==11 && signalLightLeptons.at(0)->pT()>30) || (signalLightLeptons.at(0)->abspid()==13 && signalLightLeptons.at(0)->pT()>25))
               {
-                LOG_SR("SR6", "SR7");
+                RECORD_PATHS(4, event->weight(), "SR6", "SR7");;
                 if (signalLeptons.at(0)->abseta()<2.1 && signalLeptons.at(1)->abseta()<2.1 && signalLeptons.at(2)->abseta()<2.1)
                 {
-                  LOG_SR("SR6", "SR7");
+                  RECORD_PATHS(5, event->weight(), "SR6", "SR7");;
                   if (mT2>50 && met>200)
                   {
-                    LOG_SR("SR6");
-                    FILL_SR("SR6");
+                    RECORD_PATHS(6, event->weight(), "SR6");;
+                    { FILL_SIGNAL_REGION("SR6"); RECORD_FINAL("SR6", event->weight()); }
                   }
                   if (met>75)
                   {
-                    LOG_SR("SR7");
-                    FILL_SR("SR7");
+                    RECORD_PATHS(6, event->weight(), "SR7");;
+                    { FILL_SIGNAL_REGION("SR7"); RECORD_FINAL("SR7", event->weight()); }
                   }
                 }
               }
@@ -349,7 +354,6 @@ namespace Gambit
         // This function can be overridden by the derived SR-specific classes
         virtual void collect_results()
         {
-          COMMIT_CUTFLOWS
           //Now fill a results object with the results for each SR
 
           add_result(SignalRegionData(_counters.at("SR1"), 13., {12., 3.}));
@@ -361,7 +365,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("SR7"), 82., {109, 28.}));
           add_result(SignalRegionData(_counters.at("SR8"), 166., {197, 42.}));
         }
-
 
 
         vector<double> get_mll_mT(vector<vector<const HEPUtils::Particle*>> pair_cont, vector<const HEPUtils::Particle*> leptons, HEPUtils::P4 met, int type)
@@ -443,7 +446,6 @@ namespace Gambit
 
         virtual void collect_results()
         {
-          COMMIT_CUTFLOWS
           add_result(SignalRegionData(_counters.at("SR1"), 13., {12., 3.}));
           add_result(SignalRegionData(_counters.at("SR2"), 18., {18., 4.}));
         }
@@ -467,7 +469,6 @@ namespace Gambit
 
         virtual void collect_results()
         {
-          COMMIT_CUTFLOWS
           add_result(SignalRegionData(_counters.at("SR3"), 19., {19., 4.}));
           add_result(SignalRegionData(_counters.at("SR4"), 128., {142, 34.}));
           add_result(SignalRegionData(_counters.at("SR5"), 18., {22, 5.}));

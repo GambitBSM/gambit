@@ -9,7 +9,6 @@
 #include "gambit/ColliderBit/mt2_bisect.h"
 //#include "gambit/ColliderBit/analyses/Perf_Plot.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -38,8 +37,7 @@ namespace Gambit
     class Analysis_ATLAS_SUSY_2013_05 : public Analysis
     {
       private:
-        vector<string> legacyCutNames;
-        int NCUTS; //=2;
+        static constexpr int NCUTS = 21;
 
         // Debug histos
 
@@ -71,38 +69,6 @@ namespace Gambit
           _counters["SRA30"] = EventCounter("SRA30");
           _counters["SRA35"] = EventCounter("SRA35");
 
-          #ifdef CHECK_CUTFLOW
-            NCUTS=30;
-
-            for(int i = 0; i < NCUTS; i++)
-            {
-              legacyCutNames.push_back("");
-            }
-
-            legacyCutNames[0] = "No cuts ";
-            legacyCutNames[1] = "MET > 80 ";
-            legacyCutNames[2] = "SRA: Lepton veto ";
-            legacyCutNames[3] = "SRA: MET > 150 ";
-            legacyCutNames[4] = "SRA: Jet selection  ";
-            legacyCutNames[5] = "SRA: B jet selection  ";
-            legacyCutNames[6] = "SRA: dPhi_min > 0.4 ";
-            legacyCutNames[7] = "SRA: MET/meff(2) > 0.25 ";
-            legacyCutNames[8] = "SRA: mbb > 200 ";
-            legacyCutNames[9] = "SRA: mCT > 150 ";
-            legacyCutNames[10] = "SRA: mCT > 200 ";
-            legacyCutNames[11] = "SRA: mCT > 250 ";
-            legacyCutNames[12] = "SRA: mCT > 300 ";
-            legacyCutNames[13] = "SRB: lepton veto ";
-            legacyCutNames[14] = "SRB: MET > 250 ";
-            legacyCutNames[15] = "SRB: Jet selection ";
-            legacyCutNames[16] = "SRB: dPhi(pTmiss,j1) > 2.5 ";
-            legacyCutNames[17] = "SRB: B jet selection ";
-            legacyCutNames[18] = "SRB: dPhi_min > 0.4 ";
-            legacyCutNames[19] = "SRB: MET/meff(3) > 0.25 ";
-            legacyCutNames[20] = "SRB: HT3 < 50  ";
-
-            _cutflows.addCutflow(analysis_name(), legacyCutNames);
-          #endif
 
   //        vector<const char*> variablesNames = {"met","mct","mbb","ht3"};
   //        plots_mct = new Perf_Plot(analysis_name()+"_SRA_no-mct-cut", &variablesNames);
@@ -115,9 +81,37 @@ namespace Gambit
         }
 
 
+        void book_diagnostics() override
+        {
+          vector<string> legacyCutNames(NCUTS);
+
+          legacyCutNames[0] = "No cuts ";
+          legacyCutNames[1] = "MET > 80 ";
+          legacyCutNames[2] = "SRA: Lepton veto ";
+          legacyCutNames[3] = "SRA: MET > 150 ";
+          legacyCutNames[4] = "SRA: Jet selection  ";
+          legacyCutNames[5] = "SRA: B jet selection  ";
+          legacyCutNames[6] = "SRA: dPhi_min > 0.4 ";
+          legacyCutNames[7] = "SRA: MET/meff(2) > 0.25 ";
+          legacyCutNames[8] = "SRA: mbb > 200 ";
+          legacyCutNames[9] = "SRA: mCT > 150 ";
+          legacyCutNames[10] = "SRA: mCT > 200 ";
+          legacyCutNames[11] = "SRA: mCT > 250 ";
+          legacyCutNames[12] = "SRA: mCT > 300 ";
+          legacyCutNames[13] = "SRB: lepton veto ";
+          legacyCutNames[14] = "SRB: MET > 250 ";
+          legacyCutNames[15] = "SRB: Jet selection ";
+          legacyCutNames[16] = "SRB: dPhi(pTmiss,j1) > 2.5 ";
+          legacyCutNames[17] = "SRB: B jet selection ";
+          legacyCutNames[18] = "SRB: dPhi_min > 0.4 ";
+          legacyCutNames[19] = "SRB: MET/meff(3) > 0.25 ";
+          legacyCutNames[20] = "SRB: HT3 < 50  ";
+
+          define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+        }
+
         void run(const HEPUtils::Event* event)
         {
-
           // Missing energy
           HEPUtils::P4 ptot = event->missingmom();
           double met = event->met();
@@ -399,9 +393,8 @@ namespace Gambit
           // if(met>250. && cut_MuonVeto && cut_ElectronVeto && passSRBJetCut && cut_dPhiJet1 && passSRBbJetCut && cut_dPhiJets && cut_METmeff3 && ht3<50.)plots_allBcuts->fill(&variables);
 
 
-          #ifdef CHECK_CUTFLOW
-            _cutflows[analysis_name()].fillinit(event->weight());
-
+          if (cutflow_enabled())
+          {
             for(int j=0;j<NCUTS;j++)
             {
               if(
@@ -430,10 +423,10 @@ namespace Gambit
                 (j==19 && met>250. && cut_MuonVeto && cut_ElectronVeto && passSRBJetCut && cut_dPhiJet1 && passSRBbJetCut && cut_dPhiJets && cut_METmeff3) ||
                 (j==20 && met>250. && cut_MuonVeto && cut_ElectronVeto && passSRBJetCut && cut_dPhiJet1 && passSRBbJetCut && cut_dPhiJets && cut_METmeff3 && ht3<50.)
               ) {
-                _cutflows[analysis_name()].fill(j+1, true, event->weight());
+                record_cut(analysis_name(), j+1, event->weight());
               }
             }
-          #endif
+          }
 
           //We're now ready to apply the cuts for each signal region
           //SRA, SRB, SRA15, SRA20, SRA25, SRA30, SRA35;
@@ -457,7 +450,6 @@ namespace Gambit
 
         void collect_results()
         {
-          COMMIT_CUTFLOWS;
 
           add_result(SignalRegionData(_counters.at("SRA15"), 102., { 94., 13.}));
           add_result(SignalRegionData(_counters.at("SRA20"), 48., { 39., 6.}));

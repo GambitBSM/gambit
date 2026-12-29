@@ -28,7 +28,6 @@
 
 // Old Analysis Name: ATLAS_13TeV_2BoostedBosons_139invfb
 
-// #define CHECK_CUTFLOW
 // #define BENCHMARK "WW"
 // #define BENCHMARK "WZ"
 // #define BENCHMARK "Wh"
@@ -45,7 +44,6 @@
 #include "gambit/ColliderBit/analyses/Cutflow.hpp"
 // #include "gambit/ColliderBit/lester_mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -61,16 +59,7 @@ namespace Gambit
 
     protected:
     public:
-      #ifdef CHECK_CUTFLOW
-        // Cutflow diagnostics (migrated to Cutflows)
-        // SR yields {4Q-WW, 4Q-WZ, 4Q-ZZ, 4Q-VV, 2B2Q-WZ, 2B2Q-Wh, 2B2Q-ZZ, 2B2Q-Zh, 2B2Q-VZ, 2B2Q-Vh}
-        std::vector<double> _yield_model{std::vector<double>(10)};
 
-        // meff distribution (4Q-VV)
-        const std::vector<double> _meff_bins = {700., 850., 1000., 1150., 1300., 1450., 1600., 1750., 1900., 2050., 2200., 2350., 2500.};
-        std::vector<double> _meff_4QVV{std::vector<double>(12)};
-        std::vector<double> _meff_4QVV_model{std::vector<double>(12)};
-      #endif
 
       // Required detector sim
       static constexpr const char *detector = "ATLAS";
@@ -97,11 +86,7 @@ namespace Gambit
         set_analysis_name("ATLAS_SUSY_2018_41");
         set_luminosity(139.);
 
-        #ifdef CHECK_CUTFLOW
-          // Book a single benchmark cutflow (the benchmark choice is controlled by BENCHMARK, defaulting to "WW")
-          _cutflows.addCutflow("BM::ATLAS_SUSY_2018_41", {"Preselection", "Initial events", "E_T^miss > 200 GeV", "Event cleaning", "Lepton veto", "n_jets > 1", "n_bjets = 0", "min Delta phi > 1.0",
-                                                          "n_bjets < 2", "E_T^miss > 300 GeV", "m_eff > 1300 GeV", "n_V = 2", "MC to data efficiency weight for SR-4Q-VV", "n_H = 1", "Final"});
-        #endif
+
       }
 
       // The following section copied from Analysis_ATLAS_1LEPStop_20invfb.cpp
@@ -133,10 +118,16 @@ namespace Gambit
         return;
       }
 
+      void book_diagnostics() override
+      {
+        // Book a single benchmark cutflow (the benchmark choice is controlled by BENCHMARK, defaulting to "WW")
+        define_cutflow("BM::ATLAS_SUSY_2018_41", {"Initial events", "E_T^miss > 200 GeV", "Event cleaning", "Lepton veto", "n_jets > 1", "n_bjets = 0", "min Delta phi > 1.0",
+                                                        "n_bjets < 2", "E_T^miss > 300 GeV", "m_eff > 1300 GeV", "n_V = 2", "MC to data efficiency weight for SR-4Q-VV", "n_H = 1"}, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 5});
+      }
+
       // Run main event analysis
       void run(const HEPUtils::Event *event)
       {
-
         // Get the missing energy in the event
         double met = event->met();
         HEPUtils::P4 metVec = event->missingmom();
@@ -265,33 +256,27 @@ namespace Gambit
           // Then discovery regions
         }
 
-        #ifdef CHECK_CUTFLOW
-          // Check meff distribution (4Q-VV preselection)
-          if (nfat > 1 && nLeptons == 0 && nb == 0 && delphi && met > 300. && nV == 2)
+          if (cutflow_enabled())
           {
-            size_t i = floor((meff - _meff_bins[0]) / 150);
-            if (i < _meff_4QVV.size()) _meff_4QVV[i]++;
+            // Cutflow (booked as BM::ATLAS_SUSY_2018_41)
+
+            const bool c0 = true; // Initial events
+            const bool c1 = (met > 200);
+            const bool c2 = (met > 200); // Event cleaning (kept to match reference)
+            const bool c3 = (met > 200 && nLeptons == 0);
+            const bool c4 = (met > 200 && nLeptons == 0 && nfat > 1);
+            const bool c5 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0);
+            const bool c6 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi);
+            const bool c7 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2);
+            const bool c8 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2);
+            const bool c9 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2 && meff > 1300);
+            const bool c10 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2 && meff > 1300 && nV == 2);
+            const bool c11 = c10; // MC-to-data efficiency weight step (kept to match reference)
+            const bool c12 = (met > 300 && nLeptons == 0 && nfat > 1 && delphi && nH == 1);
+
+            record_cuts("BM::ATLAS_SUSY_2018_41", 1, std::vector<bool>{c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11}, event->weight());
+            if (c12) record_cut("BM::ATLAS_SUSY_2018_41", 13, event->weight());
           }
-
-          // Cutflow (booked as BM::ATLAS_SUSY_2018_41)
-          _cutflows["BM::ATLAS_SUSY_2018_41"].fillinit(1.0);
-
-          const bool c0 = true; // Initial events
-          const bool c1 = (met > 200);
-          const bool c2 = (met > 200); // Event cleaning (kept to match reference)
-          const bool c3 = (met > 200 && nLeptons == 0);
-          const bool c4 = (met > 200 && nLeptons == 0 && nfat > 1);
-          const bool c5 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0);
-          const bool c6 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi);
-          const bool c7 = (met > 200 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2);
-          const bool c8 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2);
-          const bool c9 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2 && meff > 1300);
-          const bool c10 = (met > 300 && nLeptons == 0 && nfat > 1 && nb == 0 && delphi && nb < 2 && meff > 1300 && nV == 2);
-          const bool c11 = c10; // MC-to-data efficiency weight step (kept to match reference)
-          const bool c12 = (met > 300 && nLeptons == 0 && nfat > 1 && delphi && nH == 1);
-
-          _cutflows["BM::ATLAS_SUSY_2018_41"].fillnext(std::vector<bool>{c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12}, 1.0);
-        #endif
 
       } // End of analyze
 
@@ -312,17 +297,12 @@ namespace Gambit
         //        add_result(SignalRegionData(_counters.at("Disc-SR-2B2Q"), 3., {4.7, 1.0})); // Union of SR-2B2Q-VZ and SR-2B2Q-Vh
         //        add_result(SignalRegionData(_counters.at("Disc-SR-Incl"), 6., {8.6, 1.3})); // Union of SR-4Q-VV and Disc-SR-2B2Q
 
-        COMMIT_CUTFLOWS;
       }
 
       void analysis_specific_reset()
       {
         // Clear signal regions
         for (auto &pair : _counters) { pair.second.reset(); }
-        // #ifdef CHECK_CUTFLOW
-        //         std::fill(_meff_4QVV.begin(), _meff_4QVV.end(), 0.0);
-        //         _cutflows.clear();
-        // #endif
       }
     };
 

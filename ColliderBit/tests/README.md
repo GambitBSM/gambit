@@ -1,8 +1,9 @@
 # CBS multifile acceptance materials
 
-No command below has been used to configure, compile, or run CBS during this
-implementation. The maintainer performs those steps after rebuilding. Static
-material-generation tests can be run without any CBS or backend executable:
+The [CBS development ledger](../../doc/CBS_CLI_DEVELOPMENT_LEDGER.md#cutflow-运行记录)
+records the Cutflow runs, including the outstanding split-file comparisons and
+the cross-section uncertainty missing from the generated two-process card.
+Static material-generation tests can run without a CBS or backend executable:
 
 ```sh
 python3 ColliderBit/tests/test_multifile_materials.py
@@ -123,21 +124,84 @@ Eigen and FastJet include/link flags when performing the manual build. It is not
 registered as a physics analysis or part of the CBS production target.
 
 
-## Cutflow/worker exception regression
+## Cutflow validation
 
-`cutflow_lifecycle.cpp` is a maintainer-run C++ regression for the crash reported
-on 2026-10-28. It exercises weighted cutflow filling, preserving bookings across
-`Analysis::reset()`, disabled diagnostics with signal counting still active,
-and typed, contextual missing-cutflow diagnostics. Link it with the configured
-ColliderBit/Utils objects and dependencies during manual validation. It has not
-been compiled or executed by the agent.
+Use a build with `-DCUTFLOW=ON`. In CBS, enable `settings.check_cutflow` for
+JSON and use `screen_output: true` with `report: full` for the same table on
+screen. In GAMBIT, set `check_cutflow: true` in the options of `RunMC`.
+A build with cutflows compiled out rejects an explicit request at startup.
 
-The regression now also uses `mkAnalysis` for the real `ATLAS_SUSY_2016_27`,
-`..._1Photon` and `..._2Photon` variants. Use a `CHECK_CUTFLOW` build, as in the
-reported CBS run. With runtime diagnostics both on and off, it verifies that
-each final analysis name resolves to exactly one 51-cut booking before and after
-reset, while retaining respectively 7, 3 and 4 signal regions. This specifically
-covers the constructor-order bug missed by the synthetic probe.
+Each path starts with the events entering the analysis. A row records the
+number of fills `n`, the sum of effective weights `sumW` (also `count`), and
+the sum of squared effective weights `sumW2`. Process mixing scales the two
+moments by the weight factor and its square. The final `yield_factor` is the
+physical luminosity times cross section per generated event. Only the columns
+`yield` and `mc_stat` include it. A missing parent or a zero denominator gives
+a null ratio and a reason. No path is booked for an analysis without cutflows.
+
+Link `cutflow_lifecycle.cpp` with the configured ColliderBit and Utils objects
+and dependencies. Check both compile modes. The enabled build also exercises
+the 7/3/4 SR photon variants, repeated collection, reset, a worker with no
+events, merging unequal processes, branch parents, signed cancellation and
+repeated reference normalization. The disabled path checks that a diagnostic
+argument that would throw is never evaluated and physical SRs are still filled.
+
+For a CBS integration check prepare a **new** suite directory with `--template`
+pointing at a card with `settings.check_cutflow: true` and an analysis that
+accepts events from the fixture without additional SR efficiency weights.
+For example, select only `ATLAS_SUSY_2018_22` with appropriate 13 TeV input.
+The suite compares the same single-thread input with collection off and on.
+It checks initial moments from the event file, physical scale, efficiencies
+and optional reference yields, including split, parallel, unequal-process
+and checkpoint recovery cases. For this fixture it also compares each path's
+last row with the matching SR. Across different thread counts compare input
+moments exactly up to roundoff and allow stochastic detector decisions.
+
+### ATLAS SUSY 2018-22 reference samples
+
+Merge only the matching fragment into the existing CBS settings. These are
+the historical comparison targets, in events. The optional `reference_yield`
+column rescales the combined sample at the named cut. Changing a target does
+not require rerunning the event loop and must leave physical results unchanged.
+
+Direct squark decay, m(squark) = 1200 GeV and m(N1) = 600 GeV.
+
+```yaml
+settings:
+  check_cutflow: true
+  cutflow_references:
+    ATLAS_SUSY_2018_22:
+      2j-1600: {cut: "Pre-sel + MET + pT1 + meff", target: 1423}
+      2j-2200: {cut: "Pre-sel + MET + pT1 + meff", target: 1423}
+      2j-2800: {cut: "Pre-sel + MET + pT1 + meff", target: 1423}
+```
+
+Direct gluino decay, m(gluino) = 1400 GeV and m(N1) = 1000 GeV.
+
+```yaml
+settings:
+  check_cutflow: true
+  cutflow_references:
+    ATLAS_SUSY_2018_22:
+      4j-1000: {cut: "Pre-sel + MET + pT1 + meff", target: 1787}
+      4j-2200: {cut: "Pre-sel + MET + pT1 + meff", target: 1787}
+      4j-3400: {cut: "Pre-sel + MET + pT1 + meff", target: 1787}
+      5j-1600: {cut: "Pre-sel + MET + pT1 + meff", target: 1787}
+```
+
+One-step decay, m(squark) = 800 GeV, m(C1) = 600 GeV and m(N1) = 400 GeV.
+
+```yaml
+settings:
+  check_cutflow: true
+  cutflow_references:
+    ATLAS_SUSY_2018_22:
+      6j-1000: {cut: "Pre-sel + MET + pT1 + meff", target: 2651}
+      6j-2200: {cut: "Pre-sel + MET + pT1 + meff", target: 2651}
+      6j-3400: {cut: "Pre-sel + MET + pT1 + meff", target: 2651}
+```
+
+### Worker exception regression
 
 The full-card rerun must also confirm that an unexpected worker exception is
 reported on the main thread with collider/iteration/thread and analysis context,

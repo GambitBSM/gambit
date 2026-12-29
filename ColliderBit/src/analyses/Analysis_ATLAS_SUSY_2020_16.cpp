@@ -16,7 +16,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -33,12 +32,8 @@ namespace Gambit {
 
     private:
 
-      #ifdef CHECK_CUTFLOW
         // Cut-flow variables
-        size_t NCUTS;
-        vector<string> legacyCutNames;
-        vector<double> legacyCutATLAS;
-      #endif
+        static constexpr size_t NCUTS = 11;
 
       // Signal region bin edges
       vector<int> year_bins = {2016, 2017, 2018};
@@ -78,78 +73,7 @@ namespace Gambit {
         set_analysis_name("ATLAS_SUSY_2020_16");
         set_luminosity(139.);
 
-        #ifdef CHECK_CUTFLOW
-          NCUTS=11;
-          for(size_t i=0;i<NCUTS;i++){
-            legacyCutATLAS.push_back(0);
-            legacyCutNames.push_back("");
-          }
 
-          // Increment legacyCutCounts elements
-          legacyCutNames[0]  = "Total";
-          legacyCutNames[1]  = "Pre-selection skim";
-          legacyCutNames[2]  = "$hh2$ evnets";
-          legacyCutNames[3]  = "$b$-jet trigger available";
-          legacyCutNames[4]  = "Trigger";
-          legacyCutNames[5]  = "$\\ge 4$ $b$-jets";
-          legacyCutNames[6]  = "Lepton veto";
-          legacyCutNames[7]  = "$X_{Wt} > 1.8$";
-          legacyCutNames[8]  = "$X_{hh}^{SR} < 1.6$";
-          legacyCutNames[9]  = "SR_LM_150";
-          legacyCutNames[10] = "SR_LM_300";
-
-          // Cut flow from paper
-          // Higgsino 130 GeV
-          legacyCutATLAS[0] = 966801;
-          legacyCutATLAS[1] = 160991;
-          legacyCutATLAS[2] =  70293.3;
-          legacyCutATLAS[3] =  63604.5;
-          legacyCutATLAS[4] =  38222.2;
-          legacyCutATLAS[5] =   5197.09;
-          legacyCutATLAS[6] =   4982.43;
-          legacyCutATLAS[7] =   4586.51;
-          legacyCutATLAS[8] =   1880.02;
-          legacyCutATLAS[9] =    422.866;
-          legacyCutATLAS[10] =     2.25276;
-          // // Higgsino 200 GeV
-          legacyCutATLAS[0] = 185651;
-          legacyCutATLAS[1] =  65105.87;
-          legacyCutATLAS[2] =  29148.68;
-          legacyCutATLAS[3] =  26471.40;
-          legacyCutATLAS[4] =  13170.29;
-          legacyCutATLAS[5] =   1609.17;
-          legacyCutATLAS[6] =   1535.25;
-          legacyCutATLAS[7] =   1378.63;
-          legacyCutATLAS[8] =    525.32;
-          legacyCutATLAS[9] =    200.97;
-          legacyCutATLAS[10] =    74.83;
-          // // Higgsino 500 GeV
-          legacyCutATLAS[0] =  4703.58;
-          legacyCutATLAS[1] =  4082.65;
-          legacyCutATLAS[2] =  1746.35;
-          legacyCutATLAS[3] =  1579.91;
-          legacyCutATLAS[4] =   677.12;
-          legacyCutATLAS[5] =   115.77;
-          legacyCutATLAS[6] =   107.67;
-          legacyCutATLAS[7] =    97.10;
-          legacyCutATLAS[8] =    43.02;
-          legacyCutATLAS[9] =    39.29;
-          legacyCutATLAS[10] =   32.83;
-          // // Higgsino 1100 GeV
-//          legacyCutATLAS[0] = 74.7827;
-//          legacyCutATLAS[1] = 59.2854;
-//          legacyCutATLAS[2] = 26.6107;
-//          legacyCutATLAS[3] = 24.1126;
-//          legacyCutATLAS[4] = 11.6798;
-//          legacyCutATLAS[5] =  1.96688;
-//          legacyCutATLAS[6] =  1.79592;
-//          legacyCutATLAS[7] =  1.67386;
-//          legacyCutATLAS[8] =  0.780557;
-//          legacyCutATLAS[9] =  0.775711;
-//          legacyCutATLAS[10] = 0.713743;
-
-          _cutflows.addCutflow(analysis_name(), legacyCutNames);
-        #endif
       }
 
       // The following section copied from Analysis_ATLAS_1LEPStop_20invfb.cpp
@@ -204,8 +128,76 @@ namespace Gambit {
       }
 
 
-      void run(const HEPUtils::Event* event) {
+      void book_diagnostics() override
+      {
+        vector<string> legacyCutNames(NCUTS);
 
+                  legacyCutNames[0]  = "Total";
+                  legacyCutNames[1]  = "Pre-selection skim";
+                  legacyCutNames[2]  = "$hh2$ evnets";
+                  legacyCutNames[3]  = "$b$-jet trigger available";
+                  legacyCutNames[4]  = "Trigger";
+                  legacyCutNames[5]  = "$\\ge 4$ $b$-jets";
+                  legacyCutNames[6]  = "Lepton veto";
+                  legacyCutNames[7]  = "$X_{Wt} > 1.8$";
+                  legacyCutNames[8]  = "$X_{hh}^{SR} < 1.6$";
+                  legacyCutNames[9]  = "SR_LM_150";
+                  legacyCutNames[10] = "SR_LM_300";
+
+                  // Cut flow from paper
+                  // Higgsino 130 GeV
+                  // legacyCutATLAS[0] = 966801;
+                  // legacyCutATLAS[1] = 160991;
+                  // legacyCutATLAS[2] =  70293.3;
+                  // legacyCutATLAS[3] =  63604.5;
+                  // legacyCutATLAS[4] =  38222.2;
+                  // legacyCutATLAS[5] =   5197.09;
+                  // legacyCutATLAS[6] =   4982.43;
+                  // legacyCutATLAS[7] =   4586.51;
+                  // legacyCutATLAS[8] =   1880.02;
+                  // legacyCutATLAS[9] =    422.866;
+                  // legacyCutATLAS[10] =     2.25276;
+                  // // Higgsino 200 GeV
+                  // legacyCutATLAS[0] = 185651;
+                  // legacyCutATLAS[1] =  65105.87;
+                  // legacyCutATLAS[2] =  29148.68;
+                  // legacyCutATLAS[3] =  26471.40;
+                  // legacyCutATLAS[4] =  13170.29;
+                  // legacyCutATLAS[5] =   1609.17;
+                  // legacyCutATLAS[6] =   1535.25;
+                  // legacyCutATLAS[7] =   1378.63;
+                  // legacyCutATLAS[8] =    525.32;
+                  // legacyCutATLAS[9] =    200.97;
+                  // legacyCutATLAS[10] =    74.83;
+                  // // Higgsino 500 GeV
+                  // legacyCutATLAS[0] =  4703.58;
+                  // legacyCutATLAS[1] =  4082.65;
+                  // legacyCutATLAS[2] =  1746.35;
+                  // legacyCutATLAS[3] =  1579.91;
+                  // legacyCutATLAS[4] =   677.12;
+                  // legacyCutATLAS[5] =   115.77;
+                  // legacyCutATLAS[6] =   107.67;
+                  // legacyCutATLAS[7] =    97.10;
+                  // legacyCutATLAS[8] =    43.02;
+                  // legacyCutATLAS[9] =    39.29;
+                  // legacyCutATLAS[10] =   32.83;
+                  // // Higgsino 1100 GeV
+        //          legacyCutATLAS[0] = 74.7827;
+        //          legacyCutATLAS[1] = 59.2854;
+        //          legacyCutATLAS[2] = 26.6107;
+        //          legacyCutATLAS[3] = 24.1126;
+        //          legacyCutATLAS[4] = 11.6798;
+        //          legacyCutATLAS[5] =  1.96688;
+        //          legacyCutATLAS[6] =  1.79592;
+        //          legacyCutATLAS[7] =  1.67386;
+        //          legacyCutATLAS[8] =  0.780557;
+        //          legacyCutATLAS[9] =  0.775711;
+        //          legacyCutATLAS[10] = 0.713743;
+
+                  define_cutflow(analysis_name(), legacyCutNames, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9});
+      }
+
+      void run(const HEPUtils::Event* event) {
         // Get the missing energy in the event
         double met = event->met();
 
@@ -361,10 +353,9 @@ namespace Gambit {
         // b-trigger availability
         bool btrigger = random_bool(trigger_availability);
 
-        #ifdef CHECK_CUTFLOW
-
+        if (cutflow_enabled())
+        {
           // Apply cutflow
-          _cutflows[analysis_name()].fillinit(event->weight());
 
           for(size_t j = 0; j < NCUTS; j++) {
             if(
@@ -381,11 +372,10 @@ namespace Gambit {
               (j==10 && btrigger && nbJets > 3 && nLeptons == 0 && XWt > 1.8 && Xhh < 1.6 && meff > 340. && met > 150.)
               )
             {
-              _cutflows[analysis_name()].fill(j+1, true, event->weight());
+              record_cut(analysis_name(), j+1, event->weight());
             }
           }
-
-        #endif
+        }
 
         // Now increment signal region variables
         // Common selection criteria
@@ -421,7 +411,6 @@ namespace Gambit {
 
       virtual void collect_results() {
 
-        COMMIT_CUTFLOWS;
 
         // Now fill a results object with the results for each SR
         // Only exclusion regions here
@@ -700,11 +689,8 @@ namespace Gambit {
         // Clear signal regions
         for (auto& pair : _counters) { pair.second.reset(); }
 
-        #ifdef CHECK_CUTFLOW
-          // Clear cut flow vector
-        #endif
-      }
 
+      }
 
 
     };
@@ -725,7 +711,6 @@ namespace Gambit {
 
       virtual void collect_results() {
 
-        COMMIT_CUTFLOWS;
 
         add_result(SignalRegionData( _counters.at(  "2016_ETmiss0_meff160").combine(_counters.at("2017_ETmiss0_meff160")  ).combine(_counters.at("2018_ETmiss0_meff160")  ) ,    6. +      7. +  10.     , {    3.85  +     6.26  +     8.13 , std::sqrt(  std::pow(0.30,2)  +  std::pow(1.08,2)  +  std::pow(0.38,2)) }));
         add_result(SignalRegionData( _counters.at(  "2016_ETmiss0_meff200").combine(_counters.at("2017_ETmiss0_meff200")  ).combine(_counters.at("2018_ETmiss0_meff200")  ) ,  395. +    425. +  755.    , {  405.80  +   441.28  +   775.39 , std::sqrt(  std::pow(8.44,2)  +  std::pow(7.47,2)  + std::pow(13.80,2)) }));
@@ -835,7 +820,6 @@ namespace Gambit {
       }
 
       virtual void collect_results() {
-        COMMIT_CUTFLOWS;
         add_result(SignalRegionData(_counters.at("SR_LM_150"), 1790., {1860., 50.}));
         add_result(SignalRegionData(_counters.at("SR_LM_300"),   97., {  77.,  5.3}));
       }

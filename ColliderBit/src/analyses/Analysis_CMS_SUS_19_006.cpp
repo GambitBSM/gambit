@@ -3,7 +3,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 // Renamed from: 
 //      Analysis_CMS_13TeV_0LEP_137invfb
@@ -33,13 +32,6 @@ namespace Gambit
 
         Analysis_CMS_SUS_19_006()
         {
-          #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME,
-                   {"Njet >= 2", "HT > 300", "HTmiss > 300", "HTmiss/HT < 1",
-                    "Nmuon = 0", "Nelectron = 0", "Nphoton = 0",
-                    "Dphi_htmiss_j1", "Dphi_htmiss_j2", "Dphi_htmiss_j3", "Dphi_htmiss_j4",
-                    "Evt quality"});
-          #endif
 
 
           // Numbers passing cuts
@@ -62,12 +54,17 @@ namespace Gambit
         }
 
 
+        void book_diagnostics() override
+        {
+          define_cutflow(CUTFLOW_NAME,
+                   {"Njet >= 2", "HT > 300", "HTmiss > 300", "HTmiss/HT < 1",
+                    "Nmuon = 0", "Nelectron = 0", "Nphoton = 0",
+                    "Dphi_htmiss_j1", "Dphi_htmiss_j2", "Dphi_htmiss_j3", "Dphi_htmiss_j4",
+                    "Evt quality"});
+        }
+
         void run(const Event* event)
         {
-
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fillinit();
-          #endif
 
           // Get jets
           vector<const Jet*> jets24, jets50;
@@ -79,9 +76,7 @@ namespace Gambit
           }
           const size_t njets = jets24.size();
           if (njets < 2) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(1);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
           // Count b-jets
           size_t nbjets = 0;
@@ -95,24 +90,18 @@ namespace Gambit
           for (const Jet* j : jets24) sumptj += j->pT();
           const double ht = sumptj;
           if (ht < 300) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(2);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
           // HTmiss cut, from full set of jets
           P4 htvec;
           for (const Jet* jet : jets50) htvec += jet->mom();
           const double htmiss = htvec.pT();
           if (htmiss < 300) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(3);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
           // HTmiss/HT cut
           if (htmiss/ht >= 1) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(4);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
 
 
           // Get baseline photons
@@ -175,46 +164,30 @@ namespace Gambit
 
           // Veto the event if there are any remaining baseline leptons
           if (!muons.empty()) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(5);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight());
           if (!elecs.empty()) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(6);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight());
 
           // Veto high-pT photons (should have negligible effect)
           if (!photons.empty() && photons[0]->pT() > 100) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(7);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight());
 
 
           // Lead jets isolation from Htmiss
           if (deltaPhi(-htvec, jets24[0]->mom()) < 0.5) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(8);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 8, event->weight());
           if (deltaPhi(-htvec, jets24[1]->mom()) < 0.5) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(9);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 9, event->weight());
           if (jets24.size() >= 3 && deltaPhi(-htvec, jets24[2]->mom()) < 0.3) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(10);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 10, event->weight());
           if (jets24.size() >= 4 && deltaPhi(-htvec, jets24[3]->mom()) < 0.3) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(11);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 11, event->weight());
 
 
           // Downweight for event quality inefficiency
           const double w = 0.95 * event->weight();
           const double werr = 0.95 * event->weight_err();
-          #ifdef CHECK_CUTFLOW
-          if (random_bool(0.95)) _cutflows[CUTFLOW_NAME].fill(12);
-          #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 12, w);
 
 
           // Fill aggregate SR bins
@@ -234,7 +207,6 @@ namespace Gambit
         }
 
 
-
         /// Register results objects with the results for each SR; obs & bkg numbers from the CONF note
         void collect_results()
         {
@@ -251,7 +223,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("SR11"), 282., {304., add_quad(14., 16.)} ));
           add_result(SignalRegionData(_counters.at("SR12"), 0., {0.1, add_quad(1.2, 0.1)} ));
 
-          COMMIT_CUTFLOWS;
         }
 
 

@@ -68,6 +68,7 @@ namespace Gambit
       /// Non-owning slots for this collider, indexed by detector and active worker.
       mutable std::map<str, std::vector<AnalysisContainer*>> analysis_workers;
       mutable bool store_event_ids = false;
+      bool check_cutflow = false;
 
       struct InputFileStatistics
       {

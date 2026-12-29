@@ -13,7 +13,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 
-//#define CHECK_CUTFLOW
 
 // Based on http://cms-results.web.cern.ch/cms-results/public-results/publications/SUS-19-012/index.html
 
@@ -122,13 +121,15 @@ namespace Gambit
         }
 
         void counter_cutflow(str SR, const HEPUtils::Event *event, double /*weight*/)
+        { FILL_SIGNAL_REGION(SR); RECORD_FINAL(SR, event->weight()); }
+
+        void book_diagnostics() override
         {
-          FILL_SIGNAL_REGION(SR);
+          for (const auto& sr : _counters) define_cutflow(sr.first, {"Preselection", "Final"});
         }
 
         void run(const HEPUtils::Event* event)
         {
-
           // Useful constants
           double mZ = 91.1876;
 
@@ -324,18 +325,13 @@ namespace Gambit
 
           // Cuflow initialization
           const double w = event->weight();
-#ifdef CHECK_CUTFLOW
-          BEGIN_PRESELECTION
-#endif
 
           //////////////////
           // Preselection //
           if(nLeptons < 3 and (nLightLeptons < 2 or nSSpairs == 0) ) return;
           if(nBJets > 0) return;
           if(nOSSFpairs > 0 and mossf.at(0) < 12.0) return;
-#ifdef CHECK_CUTFLOW
-          END_PRESELECTION
-#endif
+          RECORD_ALL(1, event->weight());
 
           ////////////////////
           // Signal regions //
@@ -881,7 +877,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("K03"), 1., {0.61, 0.61}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
       protected:
@@ -933,7 +928,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("SS20"), 5.8, {3.9, 1.6}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
     };
@@ -1026,7 +1020,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("B03"), 327, {322., 83.}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
     };
@@ -1102,7 +1095,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("F12"), 2., {3.5, 1.4}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
     };
@@ -1136,7 +1128,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("H03"), 3., {4.3, 0.9}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
     };
@@ -1173,7 +1164,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("K03"), 1., {0.61, 0.61}));
 
           // Add cutflow data to the analysis results
-          COMMIT_CUTFLOWS
         }
 
     };

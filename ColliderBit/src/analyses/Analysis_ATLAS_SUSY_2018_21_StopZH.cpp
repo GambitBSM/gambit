@@ -69,43 +69,6 @@ namespace Gambit
 //      1l preselection = Trigger, 1 signal lepton, Veto events with >=2 baseline leptons. njets(pt>30GeV)>=4, nbjets(pt>30GeV)>=3
 
 
-        #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow("Total", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel_pTl3", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel_pTl3_mZ", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets", {"Final"});
-            _cutflows.addCutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets_MET", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3_mZ", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET", {"Final"});
-            _cutflows.addCutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET_pTll", {"Final"});
-            _cutflows.addCutflow("SR2AZ_3L_presel", {"Final"});
-            _cutflows.addCutflow("SR2AZ_3L_presel_pTl3", {"Final"});
-            _cutflows.addCutflow("SR2AZ_3L_presel_pTl3_mZ", {"Final"});
-            _cutflows.addCutflow("SR2AZ_3L_presel_pTl3_mZ_pTj1", {"Final"});
-            _cutflows.addCutflow("SR2AZ_3L_presel_pTl3_mZ_pTj1_MET", {"Final"});
-            _cutflows.addCutflow("SR2BZ_3L_presel", {"Final"});
-            _cutflows.addCutflow("SR2BZ_3L_presel_pTl3", {"Final"});
-            _cutflows.addCutflow("SR2BZ_3L_presel_pTl3_mZ", {"Final"});
-            _cutflows.addCutflow("SR2BZ_3L_presel_pTl3_mZ_nbjets", {"Final"});
-            _cutflows.addCutflow("SR2BZ_3L_presel_pTl3_mZ_nbjets_MET", {"Final"});
-            _cutflows.addCutflow("SR1AH_1L_presel", {"Final"});
-            _cutflows.addCutflow("SR1AH_1L_presel_nbjets", {"Final"});
-            _cutflows.addCutflow("SR1AH_1L_presel_nbjets_nh", {"Final"});
-            _cutflows.addCutflow("SR1AH_1L_presel_nbjets_nh_mT", {"Final"});
-            _cutflows.addCutflow("SR1AH_1L_presel_nbjets_nh_mT_njets", {"Final"});
-            _cutflows.addCutflow("SR1BH_1L_presel", {"Final"});
-            _cutflows.addCutflow("SR1BH_1L_presel_nbjets", {"Final"});
-            _cutflows.addCutflow("SR1BH_1L_presel_nbjets_nh", {"Final"});
-            _cutflows.addCutflow("SR1BH_1L_presel_nbjets_nh_mT", {"Final"});
-            _cutflows.addCutflow("SR1BH_1L_presel_nbjets_nh_mT_njets", {"Final"});
-        #endif
-
 //      SR1AZ_3L =  "3l preselection", "pTl3 > 20 GeV", "|mSFOS-mZ| < 15 GeV", "nbjets >= 1", "njets >= 4", "MET > 250 GeV", "mT2(3l) > 100 GeV"
         defineSignalRegion("SR1AZ_3L"); // MT2(3L)
 
@@ -126,9 +89,47 @@ namespace Gambit
 //
       }
 
+      void book_diagnostics() override
+      {
+        for (const auto& sr : _counters) define_cutflow(sr.first, {"Preselection", "Final"});
+        define_cutflow("Total", {"Preselection"});
+        define_cutflow("SR1AZ_3L_presel", {"Preselection", "Final"});
+        define_cutflow("SR1AZ_3L_presel_pTl3", {"Preselection", "Final"});
+        define_cutflow("SR1AZ_3L_presel_pTl3_mZ", {"Preselection", "Final"});
+        define_cutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets", {"Preselection", "Final"});
+        define_cutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets", {"Preselection", "Final"});
+        define_cutflow("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets_MET", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3_mZ", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET", {"Preselection", "Final"});
+        define_cutflow("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET_pTll", {"Preselection", "Final"});
+        define_cutflow("SR2AZ_3L_presel", {"Preselection", "Final"});
+        define_cutflow("SR2AZ_3L_presel_pTl3", {"Preselection", "Final"});
+        define_cutflow("SR2AZ_3L_presel_pTl3_mZ", {"Preselection", "Final"});
+        define_cutflow("SR2AZ_3L_presel_pTl3_mZ_pTj1", {"Preselection", "Final"});
+        define_cutflow("SR2AZ_3L_presel_pTl3_mZ_pTj1_MET", {"Preselection", "Final"});
+        define_cutflow("SR2BZ_3L_presel", {"Preselection", "Final"});
+        define_cutflow("SR2BZ_3L_presel_pTl3", {"Preselection", "Final"});
+        define_cutflow("SR2BZ_3L_presel_pTl3_mZ", {"Preselection", "Final"});
+        define_cutflow("SR2BZ_3L_presel_pTl3_mZ_nbjets", {"Preselection", "Final"});
+        define_cutflow("SR2BZ_3L_presel_pTl3_mZ_nbjets_MET", {"Preselection", "Final"});
+        define_cutflow("SR1AH_1L_presel", {"Preselection", "Final"});
+        define_cutflow("SR1AH_1L_presel_nbjets", {"Preselection", "Final"});
+        define_cutflow("SR1AH_1L_presel_nbjets_nh", {"Preselection", "Final"});
+        define_cutflow("SR1AH_1L_presel_nbjets_nh_mT", {"Preselection", "Final"});
+        define_cutflow("SR1AH_1L_presel_nbjets_nh_mT_njets", {"Preselection", "Final"});
+        define_cutflow("SR1BH_1L_presel", {"Preselection", "Final"});
+        define_cutflow("SR1BH_1L_presel_nbjets", {"Preselection", "Final"});
+        define_cutflow("SR1BH_1L_presel_nbjets_nh", {"Preselection", "Final"});
+        define_cutflow("SR1BH_1L_presel_nbjets_nh_mT", {"Preselection", "Final"});
+        define_cutflow("SR1BH_1L_presel_nbjets_nh_mT_njets", {"Preselection", "Final"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
-
         // Baseline objects
         vector<const HEPUtils::Particle*> baselineElectrons;
         vector<const HEPUtils::Particle*> baselineMuons;
@@ -250,12 +251,8 @@ namespace Gambit
         bool oneLep_presel = false; // 1 Lepton Pre-selection cut
         bool threeLep_presel = false; // 3 Lepton Pre-selection cut
 
-#ifdef CHECK_CUTFLOW
-        _cutflows["Total"].fillnext(event->weight());
-#endif
 
         // Perform all pre-selection cuts
-        BEGIN_PRESELECTION
         while(true)
         {
             // Passes 3 lepton selection
@@ -314,7 +311,7 @@ namespace Gambit
         // If event doesn't pass Pre-selection, exit early
         if (!(oneLep_presel || threeLep_presel)) return;
 
-        END_PRESELECTION
+        RECORD_ALL(1, event->weight());
 
         /* Signal Regions */
 
@@ -376,38 +373,24 @@ namespace Gambit
         {
           if (threeLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR1AZ_3L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR1AZ_3L_presel", 2, event->weight());
             if (pTl3 > 20.)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR1AZ_3L_presel_pTl3"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR1AZ_3L_presel_pTl3", 2, event->weight());
               if (abs(mSFOS_Z - 91.2) < 15.)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR1AZ_3L_presel_pTl3_mZ"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR1AZ_3L_presel_pTl3_mZ", 2, event->weight());
                 if (n_bjets >= 1)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR1AZ_3L_presel_pTl3_mZ_nbjets"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR1AZ_3L_presel_pTl3_mZ_nbjets", 2, event->weight());
                   if (n_jets >= 4)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR1AZ_3L_presel_pTl3_mZ_nbjets_njets"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets", 2, event->weight());
                     if (met > 250.)
                     {
-                      #ifdef CHECK_CUTFLOW
-                        _cutflows["SR1AZ_3L_presel_pTl3_mZ_nbjets_njets_MET"].fillnext(event->weight());
-                      #endif
+                        if (cutflow_enabled()) record_cut("SR1AZ_3L_presel_pTl3_mZ_nbjets_njets_MET", 2, event->weight());
                       if (mT2_3l > 100.)
-                      {
-                        FILL_SIGNAL_REGION("SR1AZ_3L");
-                      }
+                      { FILL_SIGNAL_REGION("SR1AZ_3L"); RECORD_FINAL("SR1AZ_3L", event->weight()); }
                     }
                     else {break;}
                   }
@@ -429,43 +412,27 @@ namespace Gambit
         {
           if (threeLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR1BZ_3L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR1BZ_3L_presel", 2, event->weight());
             if (pTl3 > 20.)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR1BZ_3L_presel_pTl3"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3", 2, event->weight());
               if (abs(mSFOS_Z - 91.2) < 15.)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR1BZ_3L_presel_pTl3_mZ"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3_mZ", 2, event->weight());
                 if (n_bjets >= 1)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR1BZ_3L_presel_pTl3_mZ_nbjets"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3_mZ_nbjets", 2, event->weight());
                   if (n_jets >= 5)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR1BZ_3L_presel_pTl3_mZ_nbjets_njets"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets", 2, event->weight());
                     if (met > 150.)
                     {
-                      #ifdef CHECK_CUTFLOW
-                        _cutflows["SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET"].fillnext(event->weight());
-                      #endif
+                        if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET", 2, event->weight());
                       if (pTSFOS_Z > 150.)
                       {
-                        #ifdef CHECK_CUTFLOW
-                          _cutflows["SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET_pTll"].fillnext(event->weight());
-                        #endif
+                          if (cutflow_enabled()) record_cut("SR1BZ_3L_presel_pTl3_mZ_nbjets_njets_MET_pTll", 2, event->weight());
                         if (signalBJets.at(0)->pT() > 100.)
-                        {
-                          FILL_SIGNAL_REGION("SR1BZ_3L");
-                        }
+                        { FILL_SIGNAL_REGION("SR1BZ_3L"); RECORD_FINAL("SR1BZ_3L", event->weight()); }
                       }
                       else {break;}
                     }
@@ -489,33 +456,21 @@ namespace Gambit
           // SR2AZ 3lepton
           if (threeLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR2AZ_3L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR2AZ_3L_presel", 2, event->weight());
             if (pTl3 < 20.)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR2AZ_3L_presel_pTl3"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR2AZ_3L_presel_pTl3", 2, event->weight());
               if (abs(mSFOS_Z - 91.2) < 15.)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR2AZ_3L_presel_pTl3_mZ"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR2AZ_3L_presel_pTl3_mZ", 2, event->weight());
                 if (signalJets.at(0)->pT() > 150.)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR2AZ_3L_presel_pTl3_mZ_pTj1"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR2AZ_3L_presel_pTl3_mZ_pTj1", 2, event->weight());
                   if (met > 200.)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR2AZ_3L_presel_pTl3_mZ_pTj1_MET"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR2AZ_3L_presel_pTl3_mZ_pTj1_MET", 2, event->weight());
                     if (pTSFOS_Z < 50.)
-                    {
-                      FILL_SIGNAL_REGION("SR2AZ_3L");
-                    }
+                    { FILL_SIGNAL_REGION("SR2AZ_3L"); RECORD_FINAL("SR2AZ_3L", event->weight()); }
                   }
                   else {break;}
                 }
@@ -535,33 +490,21 @@ namespace Gambit
           // SR2BZ 3lepton
           if (threeLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR2BZ_3L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR2BZ_3L_presel", 2, event->weight());
             if (pTl3 < 60.)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR2BZ_3L_presel_pTl3"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR2BZ_3L_presel_pTl3", 2, event->weight());
               if (abs(mSFOS_Z - 91.2) < 15.)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR2BZ_3L_presel_pTl3_mZ"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR2BZ_3L_presel_pTl3_mZ", 2, event->weight());
                 if (n_bjets >= 1)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR2BZ_3L_presel_pTl3_mZ_nbjets"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR2BZ_3L_presel_pTl3_mZ_nbjets", 2, event->weight());
                   if (met > 350.)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR2BZ_3L_presel_pTl3_mZ_nbjets_MET"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR2BZ_3L_presel_pTl3_mZ_nbjets_MET", 2, event->weight());
                     if (pTSFOS_Z > 150.)
-                    {
-                      FILL_SIGNAL_REGION("SR2BZ_3L");
-                    }
+                    { FILL_SIGNAL_REGION("SR2BZ_3L"); RECORD_FINAL("SR2BZ_3L", event->weight()); }
                   }
                   else {break;}
                 }
@@ -581,33 +524,21 @@ namespace Gambit
           // SR1AH 1lepton
           if (oneLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR1AH_1L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR1AH_1L_presel", 2, event->weight());
             if (n_bjets >= 4)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR1AH_1L_presel_nbjets"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR1AH_1L_presel_nbjets", 2, event->weight());
               if (n_higgs >= 1)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR1AH_1L_presel_nbjets_nh"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR1AH_1L_presel_nbjets_nh", 2, event->weight());
                 if (mT > 150.)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR1AH_1L_presel_nbjets_nh_mT"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR1AH_1L_presel_nbjets_nh_mT", 2, event->weight());
                   if (n_jets_sixty >= 4)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR1AH_1L_presel_nbjets_nh_mT_njets"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR1AH_1L_presel_nbjets_nh_mT_njets", 2, event->weight());
                     if (metsig > 12.)
-                    {
-                      FILL_SIGNAL_REGION("SR1AH_1L");
-                    }
+                    { FILL_SIGNAL_REGION("SR1AH_1L"); RECORD_FINAL("SR1AH_1L", event->weight()); }
                   }
                   else {break;}
                 }
@@ -627,33 +558,21 @@ namespace Gambit
           // SR1BH 1lepton
           if (oneLep_presel)
           {
-            #ifdef CHECK_CUTFLOW
-              _cutflows["SR1BH_1L_presel"].fillnext(event->weight());
-            #endif
+              if (cutflow_enabled()) record_cut("SR1BH_1L_presel", 2, event->weight());
             if (n_bjets >= 4)
             {
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR1BH_1L_presel_nbjets"].fillnext(event->weight());
-              #endif
+                if (cutflow_enabled()) record_cut("SR1BH_1L_presel_nbjets", 2, event->weight());
               if (n_higgs >= 1)
               {
-                #ifdef CHECK_CUTFLOW
-                  _cutflows["SR1BH_1L_presel_nbjets_nh"].fillnext(event->weight());
-                #endif
+                  if (cutflow_enabled()) record_cut("SR1BH_1L_presel_nbjets_nh", 2, event->weight());
                 if (mT > 150.)
                 {
-                  #ifdef CHECK_CUTFLOW
-                    _cutflows["SR1BH_1L_presel_nbjets_nh_mT"].fillnext(event->weight());
-                  #endif
+                    if (cutflow_enabled()) record_cut("SR1BH_1L_presel_nbjets_nh_mT", 2, event->weight());
                   if (n_jets_sixty >= 6)
                   {
-                    #ifdef CHECK_CUTFLOW
-                      _cutflows["SR1BH_1L_presel_nbjets_nh_mT_njets"].fillnext(event->weight());
-                    #endif
+                      if (cutflow_enabled()) record_cut("SR1BH_1L_presel_nbjets_nh_mT_njets", 2, event->weight());
                     if (metsig > 7.)
-                    {
-                      FILL_SIGNAL_REGION("SR1BH_1L");
-                    }
+                    { FILL_SIGNAL_REGION("SR1BH_1L"); RECORD_FINAL("SR1BH_1L", event->weight()); }
                   }
                   else {break;}
                 }
@@ -684,7 +603,6 @@ namespace Gambit
         // Aug 13 2025: The SR1BH_1L SR had a typo for the expected background during the SUSYRun2 production runs
         // (b = 3.0 instead of b = 19.0). The relevant likelihood computations were corrected in post-processing.
 
-        COMMIT_CUTFLOWS;
       }
 
     protected:

@@ -23,7 +23,6 @@
 #include "gambit/ColliderBit/mt2_bisect.h"
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -106,9 +105,7 @@ namespace Gambit
 
         Analysis_CMS_SUS_16_035()
         {
-            #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow(CUTFLOW_NAME, {"Trigger_and_2leptons", "At_least_one_SS_lepton_pair", "Baseline"});
-            #endif
+
 
             // Counters for the number of accepted events for each signal region
             // HH
@@ -256,12 +253,13 @@ namespace Gambit
             bool operator() (const HEPUtils::Particle* i,const HEPUtils::Particle* j) {return (i->pT()>j->pT());}
         } comparePt;
 
+        void book_diagnostics() override
+        {
+          define_cutflow(CUTFLOW_NAME, {"Trigger_and_2leptons", "At_least_one_SS_lepton_pair", "Baseline"});
+        }
+
         void run(const HEPUtils::Event* event)
         {
-            #ifdef CHECK_CUTFLOW
-            _cutflows[CUTFLOW_NAME].fillinit();
-            #endif
-
             // Missing energy
             double met = event->met();
             HEPUtils::P4 ptot = event->missingmom();
@@ -369,9 +367,7 @@ namespace Gambit
                 pure_dilepton_trigger = true;
             }
             if ( not pure_dilepton_trigger and HT<300 ) return;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(1); // Trigger and >=2 leptons
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight()); // Trigger and >=2 leptons
 
             // Find pair same sign (SS) leptons
             vector<size_t> SS_1,SS_2;
@@ -389,9 +385,7 @@ namespace Gambit
 
             // At least one SS lepton pair ( with an invari-ant mass above 8 GeV )
             if (SS_1.size() == 0) return;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(2); // At least one SS lepton pair
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight()); // At least one SS lepton pair
 
             // An additional loose lepton forms an opposite-sign same-flavor pair
             // withone of the two SS leptons, with an invariant mass less than 12 GeV
@@ -422,9 +416,7 @@ namespace Gambit
 
             // At least two jets and MET>50
             if ( nonbJets.size()<2 or  met<50) return;
-            #ifdef CHECK_CUTFLOW
-              _cutflows[CUTFLOW_NAME].fill(3); // Baseline (two jets and MET>50 GeV)
-            #endif
+              if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight()); // Baseline (two jets and MET>50 GeV)
 
             // M_T^{miss}
             // The smallest of the transverse masses constructed between p^miss_T and each of the leptons.
@@ -787,7 +779,6 @@ namespace Gambit
             add_result(SignalRegionData(_counters.at("SRLL-6"), 0, {0.95, 0.52}));
             add_result(SignalRegionData(_counters.at("SRLL-7"), 0, {0.09, 0.07}));
 
-            COMMIT_CUTFLOWS;
             return;
         }
 
@@ -832,7 +823,6 @@ namespace Gambit
             add_result(SignalRegionData(_counters.at("SRinc-13"), 6, {7.3, 5.5}));
             add_result(SignalRegionData(_counters.at("SRinc-14"), 0, {1.06, 0.99}));
 
-            COMMIT_CUTFLOWS;
          }
 
     };
@@ -891,7 +881,6 @@ namespace Gambit
 
             set_covariance(BKGCOV);
 
-            COMMIT_CUTFLOWS;
          }
 
     };

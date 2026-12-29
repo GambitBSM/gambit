@@ -23,7 +23,6 @@
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -42,9 +41,7 @@ namespace Gambit {
 
       Analysis_CMS_SUS_16_046()
       {
-        #ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CUTFLOW_NAME, {"preselection", "MET>300GeV", "MT(g,MET)>300GeV", "S_T^g>600GeV"});
-        #endif
+
 
         // Counters for the number of accepted events for each signal region
         _counters["SR-600-800"] = EventCounter("SR-600-800");
@@ -58,14 +55,16 @@ namespace Gambit {
       }
 
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {"preselection", "MET>300GeV", "MT(g,MET)>300GeV", "S_T^g>600GeV"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
         // Baseline objects
         HEPUtils::P4 ptot = event->missingmom();
         double met = event->met();
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fillinit();
-        #endif
 
         // Apply photon efficiency and collect baseline photon
         //@note Numbers digitized from https://twiki.cern.ch/twiki/pub/CMSPublic/SUSMoriond2017ObjectsEfficiency/PhotonEfficiencies_ForPublic_Moriond2017_LoosePixelVeto.pdf
@@ -117,23 +116,17 @@ namespace Gambit {
             if (jet->pT()>100. && jet->mom().deltaPhi(ptot) < 0.3 ) delta_phi_j_MET=true;
         }
         if (delta_phi_j_MET) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(1);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
 
         // MET > 300 GeV
         if (met<300)return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(2);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
         // MT(photon,MET) > 300 GeV
         double MT = sqrt(2.*Photons[0]->pT()*met*(1. - std::cos(Photons[0]->mom().deltaPhi(ptot)) ));
         if (MT<300)return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(3);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
         // S_T^gamma > 600 GeV
         double STgamma = met;
@@ -141,9 +134,7 @@ namespace Gambit {
             STgamma += photon->pT();
         }
         if (STgamma<600) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(4);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
 
         // Signal regions
         if      (STgamma<800)  _counters.at("SR-600-800").add_event(event);
@@ -161,7 +152,6 @@ namespace Gambit {
         add_result(SignalRegionData(_counters.at("SR-1000-1300"),  65., {52.8, 6.16}));
         add_result(SignalRegionData(_counters.at("SR-1300")     ,  24., {17.6, 2.76}));
 
-        COMMIT_CUTFLOWS;
       }
 
 

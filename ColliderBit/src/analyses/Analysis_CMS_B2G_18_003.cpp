@@ -100,12 +100,17 @@ namespace Gambit
         set_luminosity(35.9);
       }
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CFLMTH, {"LM preselection", "3M category", "Basic selection (m_bb > 100 GeV)", "Relative HT > 0.4", "Max(chi2) < 3.0",
+                                      "DeltaR(bb) < 1.1", "chi2_H < 1.5", "DeltaR(jj) < 1.75", "DeltaR(b,W) < 1.2", "Full selection"});
+        define_cutflow(CFLMTZ, {"LM preselection", "3M category", "Basic selection (m_bb < 100 GeV)", "Relative HT > 0.4", "Max(chi2) < 3.0",
+                                      "DeltaR(bb) < 1.1", "chi2_Z < 1.0", "DeltaR(jj) < 1.75", "DeltaR(b,W) < 1.2", "Full selection"});
+        define_cutflow(CFHM, {"Leading AK8", "Scalar pT sum > 850", "Extra AK4 jets"});
+      }
+
       void run(const HEPUtils::Event *event)
       {
-#ifdef CHECK_CUTFLOW
-        BEGIN_PRESELECTION
-#endif
-
         // ------------------------------------------------------------------
         // 1. Build baseline jet collections
         // ------------------------------------------------------------------
@@ -139,6 +144,11 @@ namespace Gambit
 
         if (pass_lm_preselection)
         {
+          if (cutflow_enabled())
+          {
+            record_cut(CFLMTH, 1, event->weight());
+            record_cut(CFLMTZ, 1, event->weight());
+          }
           double HT = 0.;
           for (const HEPUtils::Jet *j : signalAK4Jets) HT += j->pT();
 
@@ -165,14 +175,13 @@ namespace Gambit
             const LowMassReco r = reconstruct_lowmass(sigBmedium, build_nonb(sigBmedium), HT);
             if (r.passtH) FILL_HISTOGRAM_1D("SRLM-TH_3M", r.m5j_tH);
             if (r.passtZ) FILL_HISTOGRAM_1D("SRLM-TZ_3M", r.m5j_tZ);
-#ifdef CHECK_CUTFLOW
-            _cutflows[CFLMTH].fillnext(event->weight()); // LM preselection
-            _cutflows[CFLMTZ].fillnext(event->weight());
-            _cutflows[CFLMTH].fillnext(event->weight()); // 3M category
-            _cutflows[CFLMTZ].fillnext(event->weight());
-            _cutflows[CFLMTH].fillnext(r.cutbits_tH, event->weight());
-            _cutflows[CFLMTZ].fillnext(r.cutbits_tZ, event->weight());
-#endif
+            if (cutflow_enabled())
+            {
+              record_cut(CFLMTH, 2, event->weight()); // 3M category
+              record_cut(CFLMTZ, 2, event->weight());
+              record_cuts(CFLMTH, 3, r.cutbits_tH, event->weight());
+              record_cuts(CFLMTZ, 3, r.cutbits_tZ, event->weight());
+            }
           }
           else if (is3T)
           {
@@ -229,16 +238,12 @@ namespace Gambit
 
           const bool pass_leading_ak8 = (ak8jets[0]->pT() > 400. && mpruned0 > 50.);
           if (!pass_leading_ak8) return;
-#ifdef CHECK_CUTFLOW
-          _cutflows[CFHM].fillnext(event->weight()); // Leading AK8
-#endif
+          if (cutflow_enabled()) record_cut(CFHM, 1, event->weight()); // Leading AK8
 
           // Scalar pT sum of the two leading AK8 jets > 850 GeV.
           const bool pass_scalar_pt_sum = (ak8jets[0]->pT() + ak8jets[1]->pT() > 850.);
           if (!pass_scalar_pt_sum) return;
-#ifdef CHECK_CUTFLOW
-          _cutflows[CFHM].fillnext(event->weight()); // Scalar pT sum > 850
-#endif
+          if (cutflow_enabled()) record_cut(CFHM, 2, event->weight()); // Scalar pT sum > 850
 
           // ------------------------------------------------------------------
           // 3a. Identify candidate-associated AK4 jets
@@ -258,9 +263,7 @@ namespace Gambit
 
           if (n_extra_ak4 < 2) return;
           if (n_forward_extra_ak4 < 1) return;
-#ifdef CHECK_CUTFLOW
-          _cutflows[CFHM].fillnext(event->weight()); // Extra AK4 jets
-#endif
+          if (cutflow_enabled()) record_cut(CFHM, 3, event->weight()); // Extra AK4 jets
 
           // Build soft-drop subjet proxies by matching tagged AK4 jets to the two
           // groomed subjets of each AK8 jet. This keeps the public proxy strategy,
@@ -481,19 +484,18 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("SRHM-RZ", 286., 288., 17.);
         COMMIT_SIGNAL_REGION("SRHM-SZ", 80., 77.5, 9.7);
 
-        COMMIT_CUTFLOWS;
       }
 
     protected:
       void analysis_specific_reset()
       {
-        // reset() wipes _histograms and _cutflows, so re-book everything here too.
+        // Reset the physical regions and histograms.
         book_regions();
       }
 
     private:
 
-      /// Define all signal regions, histograms and cutflows.
+      /// Define all signal regions and histograms.
       /// Called from the constructor and from analysis_specific_reset().
       void book_regions()
       {
@@ -507,13 +509,6 @@ namespace Gambit
         defineSignalRegion("SRHM-RZ");
         defineSignalRegion("SRHM-SZ");
 
-#ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CFLMTH, {"LM preselection", "3M category", "Basic selection (m_bb > 100 GeV)", "Relative HT > 0.4", "Max(chi2) < 3.0",
-                                      "DeltaR(bb) < 1.1", "chi2_H < 1.5", "DeltaR(jj) < 1.75", "DeltaR(b,W) < 1.2", "Full selection"});
-        _cutflows.addCutflow(CFLMTZ, {"LM preselection", "3M category", "Basic selection (m_bb < 100 GeV)", "Relative HT > 0.4", "Max(chi2) < 3.0",
-                                      "DeltaR(bb) < 1.1", "chi2_Z < 1.0", "DeltaR(jj) < 1.75", "DeltaR(b,W) < 1.2", "Full selection"});
-        _cutflows.addCutflow(CFHM, {"Leading AK8", "Scalar pT sum > 850", "Extra AK4 jets"});
-#endif
 
         // Booking and filling must follow the same switch as SR submission.
         if (!Histogram1D::check_histogram()) return;
@@ -695,7 +690,7 @@ namespace Gambit
           const bool pass_2ndtopH = (mt2ndH > 250.0);
           out.passtH = pass_mbbH && pass_relativeHTH && pass_chi2maxH && pass_dRbbH && pass_chi2H && pass_dRjjH && pass_dRbWH && (chi2tH < 15.) && pass_2ndtopH;
           out.m5j_tH = (bjets[Hj1]->mom() + bjets[Hj2]->mom() + bjets[Htopb]->mom() + nonbjets[Htopj1]->mom() + nonbjets[Htopj2]->mom()).m();
-          out.cutbits_tH = {pass_mbbH, pass_relativeHTH, pass_chi2maxH, pass_dRbbH, pass_chi2H, pass_dRjjH, pass_dRbWH, out.passtH};
+          if (cutflow_enabled()) out.cutbits_tH = {pass_mbbH, pass_relativeHTH, pass_chi2maxH, pass_dRbbH, pass_chi2H, pass_dRjjH, pass_dRbWH, out.passtH};
         }
 
         if (tZchannel)
@@ -721,7 +716,7 @@ namespace Gambit
           const bool pass_2ndtopZ = (mt2ndZ > 250.0);
           out.passtZ = pass_mbbZ && pass_relativeHTZ && pass_chi2maxZ && pass_dRbbZ && pass_chi2Z && pass_dRjjZ && pass_dRbWZ && (chi2tZ < 15.) && pass_2ndtopZ;
           out.m5j_tZ = (bjets[Zj1]->mom() + bjets[Zj2]->mom() + bjets[Ztopb]->mom() + nonbjets[Ztopj1]->mom() + nonbjets[Ztopj2]->mom()).m();
-          out.cutbits_tZ = {pass_mbbZ, pass_relativeHTZ, pass_chi2maxZ, pass_dRbbZ, pass_chi2Z, pass_dRjjZ, pass_dRbWZ, out.passtZ};
+          if (cutflow_enabled()) out.cutbits_tZ = {pass_mbbZ, pass_relativeHTZ, pass_chi2maxZ, pass_dRbbZ, pass_chi2Z, pass_dRjjZ, pass_dRbWZ, out.passtZ};
         }
 
         return out;

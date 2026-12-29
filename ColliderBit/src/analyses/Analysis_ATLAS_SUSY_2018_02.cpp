@@ -26,7 +26,6 @@
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -44,12 +43,7 @@ namespace Gambit
 
     private:
 
-      #ifdef CHECK_CUTFLOW
-        vector<string> legacyCutNames;
-        size_t NCUTS;
-        vector<double> legacyCutATLAS_200_50;
-        vector<double> legacyCutATLAS_300_100;
-      #endif
+        static constexpr size_t NCUTS = 12;
 
       struct ptComparison
       {
@@ -247,63 +241,56 @@ namespace Gambit
 
         set_analysis_name("ATLAS_SUSY_2018_02");
         set_luminosity(139.);
+      }
 
-        #ifdef CHECK_CUTFLOW
-          NCUTS = 12;
-          for (size_t i=0;i<NCUTS;i++)
-          {
-            legacyCutATLAS_200_50.push_back(0);
-            legacyCutATLAS_300_100.push_back(0);
-            legacyCutNames.push_back("");
-          }
+      void book_diagnostics() override
+      {
+        vector<string> legacyCutNames(NCUTS);
 
-          legacyCutNames[0] = "Initial";
-          legacyCutNames[1] = "Good Event";
-          legacyCutNames[2] = "N_e_mu >= 2";
-          legacyCutNames[3] = "Trigger";
-          legacyCutNames[4] = "N_e_mu >= 4";
-          legacyCutNames[5] = "ZZ";
-          legacyCutNames[6] = "met > 50 (SR0-ZZ-loose)";
-          legacyCutNames[7] = "met > 100 (SR0-ZZ-tight)";
-          legacyCutNames[8] = "b-veto";
-          legacyCutNames[9] = "met > 100 (SR0-ZZ-loose-bveto)";
-          legacyCutNames[10] = "met > 200 (SR0-ZZ-tight-bveto)";
-          legacyCutNames[11] = "SR5L";
+        legacyCutNames[0] = "Initial";
+        legacyCutNames[1] = "Good Event";
+        legacyCutNames[2] = "N_e_mu >= 2";
+        legacyCutNames[3] = "Trigger";
+        legacyCutNames[4] = "N_e_mu >= 4";
+        legacyCutNames[5] = "ZZ";
+        legacyCutNames[6] = "met > 50 (SR0-ZZ-loose)";
+        legacyCutNames[7] = "met > 100 (SR0-ZZ-tight)";
+        legacyCutNames[8] = "b-veto";
+        legacyCutNames[9] = "met > 100 (SR0-ZZ-loose-bveto)";
+        legacyCutNames[10] = "met > 200 (SR0-ZZ-tight-bveto)";
+        legacyCutNames[11] = "SR5L";
 
-          legacyCutATLAS_200_50[0] = -1;
-          legacyCutATLAS_200_50[1] = 2716.37;
-          legacyCutATLAS_200_50[2] = 1041.64;
-          legacyCutATLAS_200_50[3] = 951.78;
-          legacyCutATLAS_200_50[4] = 116.87;
-          legacyCutATLAS_200_50[5] = 71.53;
-          legacyCutATLAS_200_50[6] = 55.88;
-          legacyCutATLAS_200_50[7] = 28.47;
-          legacyCutATLAS_200_50[8] = 66.21;
-          legacyCutATLAS_200_50[9] = 26.41;
-          legacyCutATLAS_200_50[10] = 2.96;
-          legacyCutATLAS_200_50[11] = 0.79;
+        // legacyCutATLAS_200_50[0] = -1;
+        // legacyCutATLAS_200_50[1] = 2716.37;
+        // legacyCutATLAS_200_50[2] = 1041.64;
+        // legacyCutATLAS_200_50[3] = 951.78;
+        // legacyCutATLAS_200_50[4] = 116.87;
+        // legacyCutATLAS_200_50[5] = 71.53;
+        // legacyCutATLAS_200_50[6] = 55.88;
+        // legacyCutATLAS_200_50[7] = 28.47;
+        // legacyCutATLAS_200_50[8] = 66.21;
+        // legacyCutATLAS_200_50[9] = 26.41;
+        // legacyCutATLAS_200_50[10] = 2.96;
+        // legacyCutATLAS_200_50[11] = 0.79;
 
-          legacyCutATLAS_300_100[0] = -1;
-          legacyCutATLAS_300_100[1] = 493.16;
-          legacyCutATLAS_300_100[2] = 319.87;
-          legacyCutATLAS_300_100[3] = 308.22;
-          legacyCutATLAS_300_100[4] = 74.92;
-          legacyCutATLAS_300_100[5] = 61.14;
-          legacyCutATLAS_300_100[6] = 56.74;
-          legacyCutATLAS_300_100[7] = 46.76;
-          legacyCutATLAS_300_100[8] = 55.42;
-          legacyCutATLAS_300_100[9] = 42.77;
-          legacyCutATLAS_300_100[10] = 19.46;
-          legacyCutATLAS_300_100[11] = 0.06;
+        // legacyCutATLAS_300_100[0] = -1;
+        // legacyCutATLAS_300_100[1] = 493.16;
+        // legacyCutATLAS_300_100[2] = 319.87;
+        // legacyCutATLAS_300_100[3] = 308.22;
+        // legacyCutATLAS_300_100[4] = 74.92;
+        // legacyCutATLAS_300_100[5] = 61.14;
+        // legacyCutATLAS_300_100[6] = 56.74;
+        // legacyCutATLAS_300_100[7] = 46.76;
+        // legacyCutATLAS_300_100[8] = 55.42;
+        // legacyCutATLAS_300_100[9] = 42.77;
+        // legacyCutATLAS_300_100[10] = 19.46;
+        // legacyCutATLAS_300_100[11] = 0.06;
 
-          _cutflows.addCutflow(analysis_name(), legacyCutNames);
-        #endif
-
+        define_cutflow(analysis_name(), legacyCutNames, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 6, 9, 10, 5});
       }
 
       void run(const HEPUtils::Event* event)
       {
-
         // Baseline objects
         vector<const HEPUtils::Particle*> baselineElectrons;
         vector<const HEPUtils::Particle*> baselineMuons;
@@ -311,24 +298,11 @@ namespace Gambit
         vector<const HEPUtils::Jet*> baselineJets;
         double met = event->met();
 
-        #ifdef  CHECK_CUTFLOW
-          bool generator_filter = false;
-          bool trigger = true;
-        #endif
-
-
-        #ifdef  CHECK_CUTFLOW
-            int gen_filter_cnt = 0;
-        #endif
+        int gen_filter_cnt = 0;
         for (const HEPUtils::Particle* electron : event->electrons())
         {
           if (electron->pT()>4.5 && electron->abseta()<2.47) baselineElectrons.push_back(electron);
-          #ifdef  CHECK_CUTFLOW
-            if (!generator_filter && electron->pT() > 4 && electron->abseta()<2.8)
-            {
-              ++gen_filter_cnt;
-            }
-          #endif
+          if (cutflow_enabled() && electron->pT() > 4 && electron->abseta()<2.8) ++gen_filter_cnt;
         }
 
         // Apply electron efficiency
@@ -340,12 +314,7 @@ namespace Gambit
         for (const HEPUtils::Particle* muon : event->muons())
         {
           if (muon->pT()>3. && muon->abseta()<2.7) baselineMuons.push_back(muon);
-          #ifdef  CHECK_CUTFLOW
-            if (!generator_filter && muon->pT() > 4 && muon->abseta() < 2.8)
-            {
-              ++gen_filter_cnt;
-            }
-          #endif
+          if (cutflow_enabled() && muon->pT() > 4 && muon->abseta() < 2.8) ++gen_filter_cnt;
         }
 
         // Apply muon efficiency
@@ -356,19 +325,8 @@ namespace Gambit
         for (const HEPUtils::Particle* tau : event->taus())
         {
           if (tau->pT()>20. && (tau->abseta()<1.37 || (tau->abseta()>1.51 && tau->abseta()<2.47))) baselineTaus.push_back(tau);
-          #ifdef  CHECK_CUTFLOW
-            if (!generator_filter && tau->pT() > 15 && tau->abseta() < 2.8)
-            {
-              ++gen_filter_cnt;
-            }
-          #endif
+          if (cutflow_enabled() && tau->pT() > 15 && tau->abseta() < 2.8) ++gen_filter_cnt;
         }
-        #ifdef  CHECK_CUTFLOW
-          if (!generator_filter && gen_filter_cnt >= 4)
-          {
-            generator_filter = true;
-          }
-        #endif
 
         // Since tau efficiencies are not applied as part of the BuckFast ATLAS sim we apply it here
         applyEfficiency(baselineTaus, ATLAS::eff1DTau.at("R2"));
@@ -379,7 +337,6 @@ namespace Gambit
         }
         // Missing: Some additional requirements for jets with abseta < 2.5, originating from b-quarks (see paper)
         // Missing: some jets are originating from hadronically decayed taus pT > 10, abseta < 2.47 and more. (see paper)
-
 
 
         // Overlap removal
@@ -562,9 +519,10 @@ namespace Gambit
         if (nSignalLeptons >= 5) _counters.at("SR5L").add_event(event);
 
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[analysis_name()].fillinit(event->weight());
-
+        if (cutflow_enabled())
+        {
+          const bool generator_filter = gen_filter_cnt >= 4;
+          const bool trigger = true;
           for (size_t j=0;j<NCUTS;j++)
           {
             if(
@@ -582,10 +540,10 @@ namespace Gambit
               (j==11 && generator_filter && nSignalLeptons >= 5 && trigger)
               )
             {
-              _cutflows[analysis_name()].fill(j+1, true, event->weight());
+              record_cut(analysis_name(), j+1, event->weight());
             }
           }
-        #endif
+        }
       }
 
 
@@ -593,7 +551,6 @@ namespace Gambit
       virtual void collect_results()
       {
 
-        COMMIT_CUTFLOWS;
         add_result(SignalRegionData(_counters.at("SR0-ZZ-loose"), 157., {161., 42.}));
         add_result(SignalRegionData(_counters.at("SR0-ZZ-tight"), 17., {18.4, 3.3}));
         add_result(SignalRegionData(_counters.at("SR0-ZZ-loose-bveto"), 5., {7.3, 2.15}));
@@ -610,8 +567,7 @@ namespace Gambit
       void analysis_specific_reset()
       {
         for (auto& pair : _counters) { pair.second.reset(); }
-        #ifdef CHECK_CUTFLOW
-        #endif
+
       }
 
     };

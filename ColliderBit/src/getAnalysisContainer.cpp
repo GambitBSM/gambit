@@ -76,8 +76,9 @@ namespace Gambit
           try
           {
             result.init(RunMC.current_analyses_for(detname));
+            if (RunMC.check_cutflow) result.configure_cutflows(true);
           }
-          catch (std::runtime_error& e)
+          catch (const std::exception& e)
           {
             piped_errors.request(LOCAL_INFO, e.what());
             return;

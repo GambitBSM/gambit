@@ -56,21 +56,7 @@ namespace Gambit
         set_analysis_name("CMS_EXO_12_048");
         set_luminosity(19.7);
 
-        #ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CUTFLOW_NAME, {
-          "pT(j1) > 110 GeV and |eta(j1)| < 2.4",
-          "njets <=2",
-          "dPhi(j1,j2) < 2.5",
-          "nLeptons = 0",
-          "met > 250",
-          "met > 300",
-          "met > 350",
-          "met > 400",
-          "met > 450",
-          "met > 500",
-          "met > 550"
-        });
-        #endif
+
       }
 
       double SmallestdPhi(std::vector<HEPUtils::Jet *> jets,double phi_met)
@@ -84,7 +70,23 @@ namespace Gambit
         double min1 = std::min(dphi1, dphi2);
 
         return min1;
+      }
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {
+          "pT(j1) > 110 GeV and |eta(j1)| < 2.4",
+          "njets <=2",
+          "dPhi(j1,j2) < 2.5",
+          "nLeptons = 0",
+          "met > 250",
+          "met > 300",
+          "met > 350",
+          "met > 400",
+          "met > 450",
+          "met > 500",
+          "met > 550"
+        });
       }
 
       void run(const HEPUtils::Event* event)
@@ -165,23 +167,23 @@ namespace Gambit
         const bool cut_met500 = cut_nleptons && met > 500.;
         const bool cut_met550 = cut_nleptons && met > 550.;
 
-        #ifdef CHECK_CUTFLOW
-        const double w = event->weight();
-        _cutflows[CUTFLOW_NAME].fillinit(w);
-        _cutflows[CUTFLOW_NAME].fillnext({
-          cut_j1,
-          cut_njets,
-          cut_dphi,
-          cut_nleptons,
-          cut_met250,
-          cut_met300,
-          cut_met350,
-          cut_met400,
-          cut_met450,
-          cut_met500,
-          cut_met550
-        }, w);
-        #endif
+        if (cutflow_enabled())
+        {
+          const double w = event->weight();
+          record_cuts(CUTFLOW_NAME, 1, {
+            cut_j1,
+            cut_njets,
+            cut_dphi,
+            cut_nleptons,
+            cut_met250,
+            cut_met300,
+            cut_met350,
+            cut_met400,
+            cut_met450,
+            cut_met500,
+            cut_met550
+          }, w);
+        }
 
         //We're now ready to apply the cuts for each signal region
 
@@ -206,7 +208,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters["500"], 934., { 1040.,  100.}));
         add_result(SignalRegionData(_counters["550"], 519., { 509.,  66.}));
 
-        COMMIT_CUTFLOWS;
         return;
       }
 

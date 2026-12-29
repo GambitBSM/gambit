@@ -21,8 +21,7 @@ namespace Gambit {
 
     class Analysis_ATLAS_SUSY_2013_02 : public Analysis {
     private:
-      vector<string> legacyCutNames;
-      size_t NCUTS; //=16;
+      static constexpr size_t NCUTS = 30;
 
 
     public:
@@ -50,51 +49,49 @@ namespace Gambit {
         _counters["6jt"] = EventCounter("6jt");
         _counters["6jtp"] = EventCounter("6jtp");
 
-        #ifdef CHECK_CUTFLOW
-          NCUTS=60;
 
-          for (size_t i = 0; i < NCUTS; i++) {
-            legacyCutNames.push_back("");
-          }
-
-          legacyCutNames[0] = "No cuts ";
-          legacyCutNames[1] = "2j: MET > 160 GeV and jet pT ";
-          legacyCutNames[2] = "2j: dPhiMin > 0.4 ";
-          legacyCutNames[3] = "2j: met/sqrt(HT) > 15 ";
-          legacyCutNames[4] = "2j: meff_incl > 1200 ";
-          legacyCutNames[5] = "2j: meff_incl > 1600 ";
-          legacyCutNames[6] = "3j: MET > 160 and jet pT ";
-          legacyCutNames[7] = "3j: dPhiMin > 0.4 ";
-          legacyCutNames[8] = "3j: met/meff3j > 0.3 ";
-          legacyCutNames[9] = "3j: met/meff_incl > 2200. ";
-          legacyCutNames[10] = "4jlm: MET > 160 and jet pT ";
-          legacyCutNames[11] = "4jlm: dPhiMin > 0.4 ";
-          legacyCutNames[12] = "4jlm: dPhiMin2 > 0.2 ";
-          legacyCutNames[13] = "4jlm: met/sqrt(HT) > 10 ";
-          legacyCutNames[14] = "4jlm: meff incl > 700 ";
-          legacyCutNames[15] = "4jl: meff incl > 1000 ";
-          legacyCutNames[16] = "4jt: met/meff4j > 0.25 ";
-          legacyCutNames[17] = "4jt: meff incl > 2200 ";
-          legacyCutNames[18] = "5j: MET > 160 and jet pT ";
-          legacyCutNames[19] = "5j: dPhiMin > 0.4 ";
-          legacyCutNames[20] = "5j: dPhiMin2 > 0.2 ";
-          legacyCutNames[21] = "5j: met/meff5j > 0.2 ";
-          legacyCutNames[22] = "5j: meff incl > 1200. ";
-          legacyCutNames[23] = "6jl: MET >  160 and jet pT  ";
-          legacyCutNames[24] = "6jl: dPhiMin > 0.4 ";
-          legacyCutNames[25] = "6jl: dPhiMin2 > 0.2 ";
-          legacyCutNames[26] = "6jl: met/meff6j > 0.2 ";
-          legacyCutNames[27] = "6jl: meff incl > 900. ";
-          legacyCutNames[28] = "6jt: met/meff6j > 0.25 ";
-          legacyCutNames[29] = "6jt: meff incl > 1500. ";
-
-          _cutflows.addCutflow(analysis_name(), legacyCutNames);
-        #endif
       }
 
 
-      void run(const HEPUtils::Event* event) {
+      void book_diagnostics() override
+      {
+        vector<string> legacyCutNames(NCUTS);
 
+        legacyCutNames[0] = "No cuts ";
+        legacyCutNames[1] = "2j: MET > 160 GeV and jet pT ";
+        legacyCutNames[2] = "2j: dPhiMin > 0.4 ";
+        legacyCutNames[3] = "2j: met/sqrt(HT) > 15 ";
+        legacyCutNames[4] = "2j: meff_incl > 1200 ";
+        legacyCutNames[5] = "2j: meff_incl > 1600 ";
+        legacyCutNames[6] = "3j: MET > 160 and jet pT ";
+        legacyCutNames[7] = "3j: dPhiMin > 0.4 ";
+        legacyCutNames[8] = "3j: met/meff3j > 0.3 ";
+        legacyCutNames[9] = "3j: met/meff_incl > 2200. ";
+        legacyCutNames[10] = "4jlm: MET > 160 and jet pT ";
+        legacyCutNames[11] = "4jlm: dPhiMin > 0.4 ";
+        legacyCutNames[12] = "4jlm: dPhiMin2 > 0.2 ";
+        legacyCutNames[13] = "4jlm: met/sqrt(HT) > 10 ";
+        legacyCutNames[14] = "4jlm: meff incl > 700 ";
+        legacyCutNames[15] = "4jl: meff incl > 1000 ";
+        legacyCutNames[16] = "4jt: met/meff4j > 0.25 ";
+        legacyCutNames[17] = "4jt: meff incl > 2200 ";
+        legacyCutNames[18] = "5j: MET > 160 and jet pT ";
+        legacyCutNames[19] = "5j: dPhiMin > 0.4 ";
+        legacyCutNames[20] = "5j: dPhiMin2 > 0.2 ";
+        legacyCutNames[21] = "5j: met/meff5j > 0.2 ";
+        legacyCutNames[22] = "5j: meff incl > 1200. ";
+        legacyCutNames[23] = "6jl: MET >  160 and jet pT  ";
+        legacyCutNames[24] = "6jl: dPhiMin > 0.4 ";
+        legacyCutNames[25] = "6jl: dPhiMin2 > 0.2 ";
+        legacyCutNames[26] = "6jl: met/meff6j > 0.2 ";
+        legacyCutNames[27] = "6jl: meff incl > 900. ";
+        legacyCutNames[28] = "6jt: met/meff6j > 0.25 ";
+        legacyCutNames[29] = "6jt: meff incl > 1500. ";
+
+        define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+      }
+
+      void run(const HEPUtils::Event* event) {
         // Missing energy
         HEPUtils::P4 ptot = event->missingmom();
         double met = event->met();
@@ -258,9 +255,8 @@ namespace Gambit {
           }
         }
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[analysis_name()].fillinit(event->weight());
-
+        if (cutflow_enabled())
+        {
           for (size_t j = 0; j < NCUTS; j++) {
             if(
               (j==0) ||
@@ -300,16 +296,15 @@ namespace Gambit {
               (j==28 && signalJets.size() > 5 && signalJets.at(0)->pT()>130. && signalJets.at(1)->pT()>60. && signalJets.at(2)->pT()>60. && signalJets.at(3)->pT()>60. && signalJets.at(4)->pT()>60. && signalJets.at(5)->pT()>60. && leptonCut && metCut && dPhiMin4>0.4 && dPhiMin2 > 0.2 && met/meff6j>0.2 && meff_incl > 900. && met/meff6j>0.25) ||
               (j==29 && signalJets.size() > 5 && signalJets.at(0)->pT()>130. && signalJets.at(1)->pT()>60. && signalJets.at(2)->pT()>60. && signalJets.at(3)->pT()>60. && signalJets.at(4)->pT()>60. && signalJets.at(5)->pT()>60. && leptonCut && metCut && dPhiMin4>0.4 && dPhiMin2 > 0.2 && met/meff6j>0.2 && meff_incl > 900. && met/meff6j>0.25 && meff_incl>1500.)
              ){
-              _cutflows[analysis_name()].fill(j+1, true, event->weight());
+              record_cut(analysis_name(), j+1, event->weight());
             }
           }
-        #endif
+        }
 
       }
 
       void collect_results() {
 
-        COMMIT_CUTFLOWS;
         // double scale_by=1.;
         // cout << "------------------------------------------------------------------------------------------------------------------------------ "<<endl;
         // cout << "CUT FLOW: ATLAS 0 lepton paper "<<endl;

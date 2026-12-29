@@ -49,7 +49,7 @@ namespace Gambit
             X(num_2lsr2)
       #define f(x) x,
       #define g(x) #x,
-      const std::vector<std::string> cutflowNames = {CUTFLOWMAP(g)};
+      static std::vector<std::string> cutflowNames() { return {CUTFLOWMAP(g)}; }
       enum cutflowEnum {CUTFLOWMAP(f)};
       #undef g
       #undef f
@@ -204,15 +204,18 @@ namespace Gambit
         set_analysis_name("ATLAS_SUSY_2012_10");
         set_luminosity(4.7);
 
-#ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(analysis_name(), cutflowNames);
-#endif
+
       }
 
       /**
        * Performs the main part of the analysis
        * @param event an event contain particle and jet information
        */
+      void book_diagnostics() override
+      {
+        define_cutflow(analysis_name(), cutflowNames(), {-1, 0, 1, 2, 3, 4, 1, 6, 7, 8, 1, 10, 11, 12, 13, 13});
+      }
+
       void run(const HEPUtils::Event* event)
       {
         const double weight = event->weight();
@@ -411,7 +414,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters["1LSR"], 50, {38., 7.}));
         add_result(SignalRegionData(_counters["2LSR1"], 123, {115., 15.}));
         add_result(SignalRegionData(_counters["2LSR2"], 47, {46., 7.}));
-        COMMIT_CUTFLOWS
       }
 
     protected:
@@ -428,9 +430,7 @@ namespace Gambit
 
       void incrementCut(int cutIndex, double weight)
       {
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(cutIndex + 1, true, weight);
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), cutIndex + 1, weight);
       }
     };
 

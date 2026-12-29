@@ -44,16 +44,8 @@ Old Analysis Name: CMS_13TeV_Photon_GMSB_137invfb
 #include "gambit/ColliderBit/mt2_bisect.h"
 #include "fastjet/contrib/SoftDrop.hh"
 
-// #define CHECK_CUTFLOW
 
 // Shortcut for logging all cuts at once
-#define LOG_ALL_CUTS()                                                                      \
-  LOG_CUT("SR2", "SR3", "SR4", "SR5", "SR6", "SR7", "SR9", "SR10", "SR11", "SR12");       \
-  LOG_CUT("SR13", "SR15", "SR16", "SR17", "SR18", "SR20", "SR21", "SR22", "SR23","SR25"); \
-  LOG_CUT("SR26", "SR27", "SR28", "SR30", "SR31", "SR32", "SR33", "SR35", "SR36", "SR37");\
-  LOG_CUT("SR38", "SR39", "SR41", "SR42", "SR43", "SR44", "SR45");
-
-#define FILL_SR(NAME) FILL_SIGNAL_REGION(NAME)
 
 using namespace std;
 using namespace HEPUtils;
@@ -77,50 +69,56 @@ namespace Gambit {
 
         // Counters for the number of accepted events for each signal region
         // defineSignalRegion("SR1", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR2", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR3", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR4", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR5", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR6", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR7", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR2");
+        defineSignalRegion("SR3");
+        defineSignalRegion("SR4");
+        defineSignalRegion("SR5");
+        defineSignalRegion("SR6");
+        defineSignalRegion("SR7");
         //defineSignalRegion("SR8", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR9", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR10", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR11", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR12", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR13", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR9");
+        defineSignalRegion("SR10");
+        defineSignalRegion("SR11");
+        defineSignalRegion("SR12");
+        defineSignalRegion("SR13");
         //defineSignalRegion("SR14", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR15", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR16", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR17", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR18", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR15");
+        defineSignalRegion("SR16");
+        defineSignalRegion("SR17");
+        defineSignalRegion("SR18");
         //defineSignalRegion("SR19", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR20", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR21", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR22", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR23", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR20");
+        defineSignalRegion("SR21");
+        defineSignalRegion("SR22");
+        defineSignalRegion("SR23");
         //defineSignalRegion("SR24", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR25", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR26", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR27", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR28", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR25");
+        defineSignalRegion("SR26");
+        defineSignalRegion("SR27");
+        defineSignalRegion("SR28");
         //defineSignalRegion("SR29", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR30", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR31", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR32", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR33", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR30");
+        defineSignalRegion("SR31");
+        defineSignalRegion("SR32");
+        defineSignalRegion("SR33");
         //defineSignalRegion("SR34", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR35", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR36", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR37", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR38", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR39", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR35");
+        defineSignalRegion("SR36");
+        defineSignalRegion("SR37");
+        defineSignalRegion("SR38");
+        defineSignalRegion("SR39");
         //defineSignalRegion("SR40", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR41", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR42", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR43", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR44", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
-        defineSignalRegion("SR45", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET");
+        defineSignalRegion("SR41");
+        defineSignalRegion("SR42");
+        defineSignalRegion("SR43");
+        defineSignalRegion("SR44");
+        defineSignalRegion("SR45");
+      }
+
+      void book_diagnostics() override
+      {
+        for (const auto& sr : _counters)
+          define_cutflow(sr.first, {"Preselection", "LepVeto", "IsoTrkVeto", "PhotonSel", "MET>300GeV", "NJets>=2", "S_T>300GeV", "TriggerEff", "dPhiJ1J2MET", "Final"});
       }
 
       void run(const HEPUtils::Event* event)
@@ -187,14 +185,13 @@ namespace Gambit {
         }
 
         // Perform all pre-selection cuts (No cuts put in preselection)
-        BEGIN_PRESELECTION
-        END_PRESELECTION
+        RECORD_ALL(1, event->weight());
 
         // Veto the event if there are any remaining baseline leptons
         if (!muons.empty()) return;
         if (!elecs.empty()) return;
-        LOG_ALL_CUTS()
-        LOG_ALL_CUTS() //IsoTrack veto is not implemented.
+        RECORD_ALL(2, event->weight());
+        RECORD_ALL(3, event->weight()); //IsoTrack veto is not implemented.
 
 
         // Apply photon efficiency and collect baseline photon
@@ -245,16 +242,16 @@ namespace Gambit {
         }
         if (not high_pT_photon) return;
         if (delta_R_g_j) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(4, event->weight());
 
         // MET > 300 GeV
         if (met<300) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(5, event->weight());
 
         // At least 2 AK4 jets
         const size_t njets_ak4 = jets_ak4.size();
         if (njets_ak4 < 2) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(6, event->weight());
 
         // ST = jets_ak4_pt + photon_pt
         double ST = 0.0;
@@ -267,7 +264,7 @@ namespace Gambit {
           ST = ST + photon->pT();
         }
         if (ST < 300) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(7, event->weight());
 
         // Downweight for event quality inefficiency
         // Trigger efficiencies for events with reconstructed pmissT
@@ -276,12 +273,12 @@ namespace Gambit {
         // Efficiency for 2016+2017+2018 = lumi*eff/total_lumi = (63.67*0.97+44.99*0.95+35.25*0.95)/143.91 = 0.96.
         // Lumi ref = https://twiki.cern.ch/twiki/bin/view/CMSPublic/LumiPublicResults
         if (!random_bool(0.96)) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(8, event->weight());
 
         // AK4 jets must fulfill delta_phi(MET,jet)>0.3 for leading two
         if (jets_ak4.size() >= 2 && fabs(jets_ak4[0]->mom().deltaPhi(metVec)) < 0.3) return;
         if (jets_ak4.size() >= 2 && fabs(jets_ak4[1]->mom().deltaPhi(metVec)) < 0.3) return;
-        LOG_ALL_CUTS()
+        RECORD_ALL(9, event->weight());
 
         vector<const Jet*> jets_ak8;
         for (const HEPUtils::Jet* jet : event->jets("antikt_R08"))
@@ -309,54 +306,54 @@ namespace Gambit {
         // Signal regions
         if (isVtag)
         {
-          if (met < 370) { FILL_SR("SR35"); }
-          else if (met < 450) { FILL_SR("SR36"); }
-          else if (met < 600) { FILL_SR("SR37"); }
-          else if (met < 750) { FILL_SR("SR38"); }
-          else                { FILL_SR("SR39"); }
+          if (met < 370) { FILL_SIGNAL_REGION("SR35"); RECORD_FINAL("SR35", event->weight()); }
+          else if (met < 450) { FILL_SIGNAL_REGION("SR36"); RECORD_FINAL("SR36", event->weight()); }
+          else if (met < 600) { FILL_SIGNAL_REGION("SR37"); RECORD_FINAL("SR37", event->weight()); }
+          else if (met < 750) { FILL_SIGNAL_REGION("SR38"); RECORD_FINAL("SR38", event->weight()); }
+          else                { FILL_SIGNAL_REGION("SR39"); RECORD_FINAL("SR39", event->weight()); }
         }
         else if (isHtag)
         {
-          if (met < 370) { FILL_SR("SR41"); }
-          else if (met < 450) { FILL_SR("SR42"); }
-          else if (met < 600) { FILL_SR("SR43"); }
-          else if (met < 750) { FILL_SR("SR44"); }
-          else                { FILL_SR("SR45"); }
+          if (met < 370) { FILL_SIGNAL_REGION("SR41"); RECORD_FINAL("SR41", event->weight()); }
+          else if (met < 450) { FILL_SIGNAL_REGION("SR42"); RECORD_FINAL("SR42", event->weight()); }
+          else if (met < 600) { FILL_SIGNAL_REGION("SR43"); RECORD_FINAL("SR43", event->weight()); }
+          else if (met < 750) { FILL_SIGNAL_REGION("SR44"); RECORD_FINAL("SR44", event->weight()); }
+          else                { FILL_SIGNAL_REGION("SR45"); RECORD_FINAL("SR45", event->weight()); }
         }
         else
         {
-          if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 370) { FILL_SR("SR2"); }
-          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 450) { FILL_SR("SR3"); }
-          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 600) { FILL_SR("SR4"); }
-          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 750) { FILL_SR("SR5"); }
-          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 900) { FILL_SR("SR6"); }
-          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met >=900) { FILL_SR("SR7"); }
+          if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 370) { FILL_SIGNAL_REGION("SR2"); RECORD_FINAL("SR2", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 450) { FILL_SIGNAL_REGION("SR3"); RECORD_FINAL("SR3", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 600) { FILL_SIGNAL_REGION("SR4"); RECORD_FINAL("SR4", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 750) { FILL_SIGNAL_REGION("SR5"); RECORD_FINAL("SR5", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met < 900) { FILL_SIGNAL_REGION("SR6"); RECORD_FINAL("SR6", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=2 && njets_ak4 <=4 && met >=900) { FILL_SIGNAL_REGION("SR7"); RECORD_FINAL("SR7", event->weight()); }
 
-          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 370) { FILL_SR("SR9"); }
-          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 450) { FILL_SR("SR10"); }
-          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 600) { FILL_SR("SR11"); }
-          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 750) { FILL_SR("SR12"); }
-          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met >=750) { FILL_SR("SR13"); }
+          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 370) { FILL_SIGNAL_REGION("SR9"); RECORD_FINAL("SR9", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 450) { FILL_SIGNAL_REGION("SR10"); RECORD_FINAL("SR10", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 600) { FILL_SIGNAL_REGION("SR11"); RECORD_FINAL("SR11", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met < 750) { FILL_SIGNAL_REGION("SR12"); RECORD_FINAL("SR12", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=5 && njets_ak4 <=6 && met >=750) { FILL_SIGNAL_REGION("SR13"); RECORD_FINAL("SR13", event->weight()); }
 
-          else if (nbjets == 0 && njets_ak4 >=7 && met < 370) { FILL_SR("SR15"); }
-          else if (nbjets == 0 && njets_ak4 >=7 && met < 450) { FILL_SR("SR16"); }
-          else if (nbjets == 0 && njets_ak4 >=7 && met < 600) { FILL_SR("SR17"); }
-          else if (nbjets == 0 && njets_ak4 >=7 && met >=600) { FILL_SR("SR18"); }
+          else if (nbjets == 0 && njets_ak4 >=7 && met < 370) { FILL_SIGNAL_REGION("SR15"); RECORD_FINAL("SR15", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=7 && met < 450) { FILL_SIGNAL_REGION("SR16"); RECORD_FINAL("SR16", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=7 && met < 600) { FILL_SIGNAL_REGION("SR17"); RECORD_FINAL("SR17", event->weight()); }
+          else if (nbjets == 0 && njets_ak4 >=7 && met >=600) { FILL_SIGNAL_REGION("SR18"); RECORD_FINAL("SR18", event->weight()); }
 
-          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 370) { FILL_SR("SR20"); }
-          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 450) { FILL_SR("SR21"); }
-          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 600) { FILL_SR("SR22"); }
-          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met >=600) { FILL_SR("SR23"); }
+          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 370) { FILL_SIGNAL_REGION("SR20"); RECORD_FINAL("SR20", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 450) { FILL_SIGNAL_REGION("SR21"); RECORD_FINAL("SR21", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met < 600) { FILL_SIGNAL_REGION("SR22"); RECORD_FINAL("SR22", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=2 && njets_ak4 <=4 && met >=600) { FILL_SIGNAL_REGION("SR23"); RECORD_FINAL("SR23", event->weight()); }
 
-          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 370) { FILL_SR("SR25"); }
-          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 450) { FILL_SR("SR26"); }
-          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 600) { FILL_SR("SR27"); }
-          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met >=600) { FILL_SR("SR28"); }
+          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 370) { FILL_SIGNAL_REGION("SR25"); RECORD_FINAL("SR25", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 450) { FILL_SIGNAL_REGION("SR26"); RECORD_FINAL("SR26", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met < 600) { FILL_SIGNAL_REGION("SR27"); RECORD_FINAL("SR27", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=5 && njets_ak4 <=6 && met >=600) { FILL_SIGNAL_REGION("SR28"); RECORD_FINAL("SR28", event->weight()); }
 
-          else if (nbjets >= 1 && njets_ak4 >=7 && met < 370) { FILL_SR("SR30"); }
-          else if (nbjets >= 1 && njets_ak4 >=7 && met < 450) { FILL_SR("SR31"); }
-          else if (nbjets >= 1 && njets_ak4 >=7 && met < 600) { FILL_SR("SR32"); }
-          else if (nbjets >= 1 && njets_ak4 >=7 && met >=600) { FILL_SR("SR33"); }
+          else if (nbjets >= 1 && njets_ak4 >=7 && met < 370) { FILL_SIGNAL_REGION("SR30"); RECORD_FINAL("SR30", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=7 && met < 450) { FILL_SIGNAL_REGION("SR31"); RECORD_FINAL("SR31", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=7 && met < 600) { FILL_SIGNAL_REGION("SR32"); RECORD_FINAL("SR32", event->weight()); }
+          else if (nbjets >= 1 && njets_ak4 >=7 && met >=600) { FILL_SIGNAL_REGION("SR33"); RECORD_FINAL("SR33", event->weight()); }
         }
 
       }
@@ -409,7 +406,6 @@ namespace Gambit {
         COMMIT_SIGNAL_REGION("SR44", 2., 7.30, 2.28)
         COMMIT_SIGNAL_REGION("SR45", 2., 3.72, 1.66)
 
-        COMMIT_CUTFLOWS
       }
 
 

@@ -8,7 +8,6 @@
 /// This uses emulations of the RJR variables to prove the RJR excesses in the previous dataset
 ///  *********************************************
 
-//#define CHECK_CUTFLOW
 //#define BENCHMARK "WZ_300_200"
 //#define BENCHMARK "WZ_600_100"
 // #define BENCHMARK "Wh_190_60"
@@ -104,10 +103,11 @@ namespace Gambit
                                            "Leading photon pT > 145 GeV", "MET > 250 GeV",
                                            "njets >= 5", "dPhi(jet,MET) > 0.4",
              "dPhi(gamma,MET)>0.4", "HT > 2000 GeV", "RT4<0.9",});*/
+        }
 
-
-
-          _cutflows.addCutflow("SR-ISR", {"3 leptons with >=1 SFOS pair",
+        void book_diagnostics() override
+        {
+          define_cutflow("SR-ISR", {"3 leptons with >=1 SFOS pair",
             "Dilepton triggers",
             "b-jet veto",
             "m3l > 105 GeV",
@@ -121,7 +121,7 @@ namespace Gambit
             "met > 80 GeV",
             "mT > 100 GeV","pTsoft < 25 GeV",});
 
-          _cutflows.addCutflow("SR-low", {"3 leptons with >=1 SFOS pair",
+          define_cutflow("SR-low", {"3 leptons with >=1 SFOS pair",
             "Dilepton triggers",
             "b-jet veto",
             "m3l > 105 GeV",
@@ -132,9 +132,6 @@ namespace Gambit
             "pTsoft/(pTsoft+m3l_eff) < 0.05",
             "m3l_eff/Hboost > 0.9",
             "mT > 100 GeV",});
-
-
-
         }
 
         //
@@ -142,7 +139,6 @@ namespace Gambit
         //
         void run(const HEPUtils::Event* event)
         {
-
           //
           // Baseline objects
           //
@@ -438,45 +434,44 @@ namespace Gambit
 
           // Increment cutflows for debugging
 
-          #ifdef CHECK_CUTFLOW
-            const double w = event->weight();
-            _cutflows.fillinit(w);
+            if (cutflow_enabled())
+            {
+              const double w = event->weight();
 
-            bool cut_trigger=true;
+              bool cut_trigger=true;
 
-            _cutflows["SR-ISR"].fillnext({
-                          cut_3lep && cut_SFOS,
-                          cut_trigger,
-                          cut_bjet,
-                          cut_mlll,
-                          cut_leppt,
-                          cut_Zpeak,
-                          njets > 0,
-                          njets < 4,
-                          fabs(dphijetsinv)>2.0,
-                          Rjetsinv>0.55 && Rjetsinv<1.0,
-                          pTjets>100.,
-                          met > 80.,
-                          mTW > 100.,
-                          pTsoft < 25.}, w);
+              record_cuts("SR-ISR", 1, {
+                            cut_3lep && cut_SFOS,
+                            cut_trigger,
+                            cut_bjet,
+                            cut_mlll,
+                            cut_leppt,
+                            cut_Zpeak,
+                            njets > 0,
+                            njets < 4,
+                            fabs(dphijetsinv)>2.0,
+                            Rjetsinv>0.55 && Rjetsinv<1.0,
+                            pTjets>100.,
+                            met > 80.,
+                            mTW > 100.,
+                            pTsoft < 25.}, w);
 
-            _cutflows["SR-low"].fillnext({
-                          cut_3lep && cut_SFOS,
-                          cut_trigger,
-                          cut_bjet,
-                          cut_mlll,
-                          cut_leppt_high,
-                          cut_Zpeak,
-                          njets == 0,
-                          H_boost>250.,
-                          pTratio<0.05,
-                          HTratio>0.9,
-                          mTW > 100.}, w);
-          #endif
+              record_cuts("SR-low", 1, {
+                            cut_3lep && cut_SFOS,
+                            cut_trigger,
+                            cut_bjet,
+                            cut_mlll,
+                            cut_leppt_high,
+                            cut_Zpeak,
+                            njets == 0,
+                            H_boost>250.,
+                            pTratio<0.05,
+                            HTratio>0.9,
+                            mTW > 100.}, w);
+            }
 
           return;
         } // End of event analysis
-
 
 
       void collect_results()
@@ -486,7 +481,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR-low"), 51., {46. , 5.}));
         add_result(SignalRegionData(_counters.at("SR-ISR"),  30., { 23.4 ,  2.1}));
 
-        COMMIT_CUTFLOWS
       }
 
       void analysis_specific_reset()

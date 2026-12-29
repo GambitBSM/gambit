@@ -40,8 +40,14 @@ namespace Gambit {
         set_analysis_name("ATLAS_CONF_2018_019");
         set_luminosity(79.8);
 
-#ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(analysis_name(), {
+
+        analysis_specific_reset();
+      }
+
+
+      void book_diagnostics() override
+      {
+        define_cutflow(analysis_name(), {
           "mll near mZ",
           "y1 > 25 GeV",
           "MET > 95 GeV",
@@ -49,16 +55,9 @@ namespace Gambit {
           "ZH dphi",
           "ll dphi"
         });
-#endif
-        analysis_specific_reset();
       }
 
-
       void run(const Event* event) {
-
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fillinit(event->weight());
-#endif
 
         // Electrons
         ParticlePtrs electrons;
@@ -128,9 +127,6 @@ namespace Gambit {
 
         /////////////////
 
-#ifdef CHECK_CUTFLOW
-        size_t ncut = 0;
-#endif
 
         // Find the Z system
         if (electrons.size() + muons.size() != 2) return; //< must be exactly two leptons
@@ -140,42 +136,30 @@ namespace Gambit {
         // The dilepton mass must be within 10 GeV of the Z mass
         const P4 pZ = leps[0]->mom() + leps[1]->mom();
         if (fabs(pZ.m() - 91.2) > 10.) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 1, event->weight());
 
         // There must be a prompt photon with pT > 25 GeV
         if (photons.empty()) return;
         if (photons[0]->pT() < 25) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 2, event->weight());
 
         // MET and jet requirements
         if (met < 95) return;
         if (!jets.empty() && jets[0]->pT() > 30) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 3, event->weight());
 
         // Require separation of the Z and the MET+photon(s) systems
         const P4 pYMET = pmiss + photons[0]->mom() +
           (photons.size() > 1 ? photons[1]->mom() : P4());
         if (fabs(pZ.pT()-pYMET.pT())/pYMET.pT() > 0.2) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 4, event->weight());
         if (deltaPhi(pZ, pYMET) < 2.8) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 5, event->weight());
 
         // Check lepton pTs and require small delta_phi
         if (leps[0]->pT() < 25 || leps[1]->pT() < 20) return;
         if (deltaPhi(leps[0]->mom(), leps[1]->mom()) > 1.4) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[analysis_name()].fill(++ncut, true, event->weight());
-#endif
+        if (cutflow_enabled()) record_cut(analysis_name(), 6, event->weight());
 
         // Signal count
         _counters.at("SR").add_event(event);
@@ -187,7 +171,6 @@ namespace Gambit {
 
         add_result(SignalRegionData(_counters.at("SR"), 3., {2.1, 0.5}));
 
-COMMIT_CUTFLOWS
       }
 
 

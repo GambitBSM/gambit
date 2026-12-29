@@ -11,7 +11,6 @@
 #include "gambit/ColliderBit/analyses/Cutflow.hpp"
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 // Renamed from: Analysis_ATLAS_13TeV_MultiLEP_strong_139invfb
 
@@ -122,25 +121,25 @@ namespace Gambit
         set_luminosity(139.0);
 
 
-        #ifdef CHECK_CUTFLOW
-          // Book cutflows
-          _cutflows.addCutflow("Rpc2L1b", {"no cut",
-                                           "trigger",
-                                           ">= 2 SS leptons (pT > 20)",
-                                           ">= 1 b-jet",
-                                           ">= 6 jets (pT > 40)",
-                                           "met/meff >= 0.25"});
-        #endif
       }
 
 
+      void book_diagnostics() override
+      {
+        define_cutflow("Rpc2L1b", {"no cut",
+                                         "trigger",
+                                         ">= 2 SS leptons (pT > 20)",
+                                         ">= 1 b-jet",
+                                         ">= 6 jets (pT > 40)",
+                                         "met/meff >= 0.25"});
+      }
+
       void run(const Event* event)
       {
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          _cutflows.fillinit(w);
-          _cutflows.fillnext(w);  // no cut
-        #endif
+          if (cutflow_enabled())
+          {
+            record_all(1, event->weight());  // no cut
+          }
 
         // Missing energy
         /// @todo Compute from hard objects instead?
@@ -324,17 +323,13 @@ namespace Gambit
         // Require pT > 20 GeV for the first two leptons
         if (lep1->pT() < 20) return;
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows["Rpc2L1b"].fillnext(w);  // "trigger"
-        #endif
+          if (cutflow_enabled()) record_cut("Rpc2L1b", 2, event->weight());  // "trigger"
 
 
         // If only two leptons, they must be same sign.
         if (nLeptons == 2 && (lep0->pid() * lep1->pid() < 0.)) return;
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows["Rpc2L1b"].fillnext(w);  // >= 2 SS leptons (pT > 20)
-        #endif
+          if (cutflow_enabled()) record_cut("Rpc2L1b", 3, event->weight());  // >= 2 SS leptons (pT > 20)
 
 
         //
@@ -398,9 +393,7 @@ namespace Gambit
         if (nLeptons >= 2 && nBJets20 == 0 && nJets40 >= 6 && met > 200. && meff > 1000. && met_meff_ratio > 0.2) _counters.at("Rpc2L0b").add_event(event);
 
         // Rpc2L1b
-        #ifdef CHECK_CUTFLOW
-          _cutflows["Rpc2L1b"].filltail({nBJets20 >= 1, nJets40 >= 6, met_meff_ratio > 0.25}, w);
-        #endif
+          if (cutflow_enabled()) record_cuts("Rpc2L1b", 4, {nBJets20 >= 1, nJets40 >= 6, met_meff_ratio > 0.25}, event->weight());
         if (nLeptons >= 2 && nBJets20 >= 1 && nJets40 >= 6 && met_meff_ratio > 0.25) _counters.at("Rpc2L1b").add_event(event);
 
         // Rpc2L2b
@@ -410,7 +403,6 @@ namespace Gambit
         if (nLeptons >= 3 && is3LSS && nBJets20 >= 1 && !mee_near_mZ && met_meff_ratio > 0.14) _counters.at("Rpc3LSS1b").add_event(event);
 
       }
-
 
 
       /// Register results objects with the results for each SR; obs & bkg numbers from the paper
@@ -423,7 +415,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("Rpc2L2b"),   12., {7.8, 2.2}));
         add_result(SignalRegionData(_counters.at("Rpc3LSS1b"),  4., {3.5, 1.45}));
 
-        COMMIT_CUTFLOWS;
       }
 
 

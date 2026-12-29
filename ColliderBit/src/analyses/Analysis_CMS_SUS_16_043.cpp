@@ -49,27 +49,28 @@ namespace Gambit
         set_analysis_name("CMS_SUS_16_043");
         set_luminosity(35.9);
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME, {
-            "All events",
-            "$\\geq$ 1 signal lepton; $E_{T}^{miss} > 50 GeV$",
-            "2nd lepton veto",
-            "Tau veto",
-            "2 jets",
-            "2 bjets",
-            "$90 < m_{bb} < 150 GeV$",
-            "$m_{CT} > 170 GeV$",
-            "$E_{T}^{miss} > 125 GeV$",
-            "$m_{T} > 150 GeV$"
-          });
-        #endif
 
       }
 
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {
+          "All events",
+          "$\\geq$ 1 signal lepton; $E_{T}^{miss} > 50 GeV$",
+          "2nd lepton veto",
+          "Tau veto",
+          "2 jets",
+          "2 bjets",
+          "$90 < m_{bb} < 150 GeV$",
+          "$m_{CT} > 170 GeV$",
+          "$E_{T}^{miss} > 125 GeV$",
+          "$m_{T} > 150 GeV$"
+        });
+      }
+
       void run(const HEPUtils::Event* event)
       {
-
         double met = event->met();
 
         // Baseline objects
@@ -201,24 +202,21 @@ namespace Gambit
           if (met>200.) _counters.at("SRB").add_event(event);
         }
 
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          const bool cf1 = (nSignalLeptons >= 1 && met > 50.);
-          const bool cf2 = (cf1 && lepton2_veto);
-          const bool cf3 = (cf2 && tau_veto);
-          const bool cf4 = (cf3 && nSignalJets == 2);
-          const bool cf5 = preselection;
-          const bool cf6 = (cf5 && mbb > 90. && mbb < 150.);
-          const bool cf7 = (cf6 && mCT > 170.);
-          const bool cf8 = (cf7 && met > 125.);
-          const bool cf9 = (cf8 && mT > 150.);
+          if (cutflow_enabled())
+          {
+            const double w = event->weight();
+            const bool cf1 = (nSignalLeptons >= 1 && met > 50.);
+            const bool cf2 = (cf1 && lepton2_veto);
+            const bool cf3 = (cf2 && tau_veto);
+            const bool cf4 = (cf3 && nSignalJets == 2);
+            const bool cf5 = preselection;
+            const bool cf6 = (cf5 && mbb > 90. && mbb < 150.);
+            const bool cf7 = (cf6 && mCT > 170.);
+            const bool cf8 = (cf7 && met > 125.);
+            const bool cf9 = (cf8 && mT > 150.);
 
-          _cutflows[CUTFLOW_NAME].fillinit(w);
-          _cutflows[CUTFLOW_NAME].fillnext(
-            std::vector<bool>{true, cf1, cf2, cf3, cf4, cf5, cf6, cf7, cf8, cf9},
-            w
-          );
-        #endif
+            record_cuts(CUTFLOW_NAME, 1, std::vector<bool>{true, cf1, cf2, cf3, cf4, cf5, cf6, cf7, cf8, cf9}, w);
+          }
 
       }
 
@@ -236,7 +234,6 @@ namespace Gambit
         };
         set_covariance(BKGCOV);
 
-        COMMIT_CUTFLOWS
       }
 
 

@@ -60,25 +60,25 @@ namespace Gambit
 
         //Defining signal regions
         // wh
-        defineSignalRegion("SRWh-high-mt2-ee-1",   "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [75, 125) GeV",  "type ee");
-        defineSignalRegion("SRWh-high-mt2-ee-2",   "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [125,175) GeV",  "type ee");
-        defineSignalRegion("SRWh-high-mt2-ee-3",   "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met >= 175 GeV",      "type ee");
-        defineSignalRegion("SRWh-high-mt2-emu-1",  "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [75, 125) GeV",  "type emu");
-        defineSignalRegion("SRWh-high-mt2-emu-2",  "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [125, 175) GeV", "type emu");
-        defineSignalRegion("SRWh-high-mt2-emu-3",  "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met >= 175 GeV",      "type emu");
-        defineSignalRegion("SRWh-high-mt2-mumu-1", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [75, 125) GeV",  "type mumu");
-        defineSignalRegion("SRWh-high-mt2-mumu-2", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met: [125, 175) GeV", "type mumu");
-        defineSignalRegion("SRWh-high-mt2-mumu-3", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV",  "met sig >= 7", "met >= 175 GeV",      "type mumu");
+        defineSignalRegion("SRWh-high-mt2-ee-1");
+        defineSignalRegion("SRWh-high-mt2-ee-2");
+        defineSignalRegion("SRWh-high-mt2-ee-3");
+        defineSignalRegion("SRWh-high-mt2-emu-1");
+        defineSignalRegion("SRWh-high-mt2-emu-2");
+        defineSignalRegion("SRWh-high-mt2-emu-3");
+        defineSignalRegion("SRWh-high-mt2-mumu-1");
+        defineSignalRegion("SRWh-high-mt2-mumu-2");
+        defineSignalRegion("SRWh-high-mt2-mumu-3");
 
-        defineSignalRegion("SRWh-low-mt2-ee",      "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "type ee");
-        defineSignalRegion("SRWh-low-mt2-emu",     "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "type emu");
-        defineSignalRegion("SRWh-low-mt2-mumu",    "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "type mumu");
+        defineSignalRegion("SRWh-low-mt2-ee");
+        defineSignalRegion("SRWh-low-mt2-emu");
+        defineSignalRegion("SRWh-low-mt2-mumu");
 
         //wz
-        defineSignalRegion("SRWZ-high-mt2-1", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV",  "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig: [0,10]", "spread >= 2.2");
-        defineSignalRegion("SRWZ-high-mt2-2", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV",  "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig: [10,13]");
-        defineSignalRegion("SRWZ-high-mt2-3", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV",  "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig >= 13",   "dR_ll >= 1");
-        defineSignalRegion("SRWZ-low-mt2",    "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 <= 100 GeV",  "mtmin >= 130 GeV", "met >= 140 GeV", "meff <= 600 GeV", "dR_ll <= 3");
+        defineSignalRegion("SRWZ-high-mt2-1");
+        defineSignalRegion("SRWZ-high-mt2-2");
+        defineSignalRegion("SRWZ-high-mt2-3");
+        defineSignalRegion("SRWZ-low-mt2");
 
         // // bRPV
         // defineSignalRegion("SRbRPV-2l-SS", "pt >= 20GeV", "n jets (> 25GeV) >= 1", "Nsig = 2", "charge = same-sign", "mt2 >= 60 GeV" , "met >= 100 GeV", "n bjets = 0", "njets (>40 GeV) <= 4");
@@ -97,6 +97,26 @@ namespace Gambit
 
       }
 
+
+      void book_diagnostics() override
+      {
+        define_cutflow("SRWh-high-mt2-ee-1", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [75, 125) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-ee-2", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [125,175) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-ee-3", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met >= 175 GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-emu-1", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [75, 125) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-emu-2", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [125, 175) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-emu-3", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met >= 175 GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-mumu-1", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [75, 125) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-mumu-2", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met: [125, 175) GeV", "Final"});
+        define_cutflow("SRWh-high-mt2-mumu-3", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 >= 80 GeV", "met sig >= 7", "met >= 175 GeV", "Final"});
+        define_cutflow("SRWh-low-mt2-ee", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "Final"});
+        define_cutflow("SRWh-low-mt2-emu", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "Final"});
+        define_cutflow("SRWh-low-mt2-mumu", {"Preselection", "n jets (pt>25) >= 1", "Nsig >= 2", "pt(l) >= 25GeV", "Nsig = 2", "same-sign", "n bjets = 0", "met >= 50", "mjj < 350 GeV", "mt2 < 80 GeV", "mtmin >= 100 GeV", "met sig >= 6", "Final"});
+        define_cutflow("SRWZ-high-mt2-1", {"Preselection", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV", "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig: [0,10]", "spread >= 2.2", "Final"});
+        define_cutflow("SRWZ-high-mt2-2", {"Preselection", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV", "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig: [10,13]", "Final"});
+        define_cutflow("SRWZ-high-mt2-3", {"Preselection", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 >= 100 GeV", "mtmin >= 100 GeV", "met >= 100 GeV", "MET sig >= 13", "dR_ll >= 1", "Final"});
+        define_cutflow("SRWZ-low-mt2", {"Preselection", "n jets >= 1", "Nsig(l) >= 2 && Nbl(l) >= 2", "same-sign", "Nbl(l)=2", "Nsig(l)==2", "pt(l) >= 25GeV", "n jets (pt>25) >= 1", "n bjets = 0", "mjj <= 350 GeV", "mt2 <= 100 GeV", "mtmin >= 130 GeV", "met >= 140 GeV", "meff <= 600 GeV", "dR_ll <= 3", "Final"});
+      }
 
       void run(const HEPUtils::Event* event)
       {
@@ -195,8 +215,6 @@ namespace Gambit
         // // // Construct a lambda function to calculate the DeltaR limit as function of lepton pT
 
 
-
-
         // Collect all baseline leptons
         vector<const HEPUtils::Particle*> baselineLeptons = baselineElectrons;
         baselineLeptons.insert(baselineLeptons.end(), baselineMuons.begin(), baselineMuons.end());
@@ -267,10 +285,7 @@ namespace Gambit
         //
         // Preselection
         //
-        BEGIN_PRESELECTION
-        END_PRESELECTION
-
-
+        RECORD_ALL(1, event->weight());
 
 
         //
@@ -407,8 +422,6 @@ namespace Gambit
         // double dRl_jet_min = *min_element(dRl_jet.begin(), dRl_jet.end());
 
 
-
-
         /* Signal Regions */
         // Avoiding repetition with some of the more commonly used cuts
         bool met_75_125  = false; // met between 75 and 125
@@ -421,7 +434,6 @@ namespace Gambit
         bool mt2_lt_100  = false; // mt2 less than 100 GeV
 
 
-
         if (75 < met && met < 125) {met_75_125 = true;}
         if (125 < met && met < 175) {met_125_175 = true;}
         if (met >= 175) {met_gt_175 = true;}
@@ -431,131 +443,130 @@ namespace Gambit
         if (mt2 < 100) {mt2_lt_100 = true;}
 
 
-
         // SR_Wh
         while (true)
         {   //njets (pt > 25 GeV) >= 1
             if (nJets25 >= 1)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(2, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(2, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //N_sig(l) >= 2
             if (n_signal_Leptons >= 2)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(3, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(3, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //pt(l) >= 25
             if (signalLeptons.at(0)->pT() >= 25)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(4, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(4, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //N_sig(l) == 2
             if (n_signal_Leptons == 2)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(5, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(5, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             // Same sign
             if (SSLeptons(signalLeptons))
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(6, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(6, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //nbjets
             if (n_bjets == 0)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(7, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(7, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             // met >= 50
             if (met >= 50)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(8, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(8, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //mjj < 350
             if (mjj < 350)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(9, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
+              RECORD_PATHS(9, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
             }
             else {break;}
 
             //high mt2 > 80
             if (mt2_gt_80)
             {
-              LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
+              RECORD_PATHS(10, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
               //met significance >= 7
               if (metsig >= 7)
               {
-                LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2" ,"SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3")
+                RECORD_PATHS(11, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-ee-2", "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-1", "SRWh-high-mt2-mumu-2", "SRWh-high-mt2-mumu-3");
 
                 //75 <= met < 125
                 if (met_75_125)
                 {
-                  LOG_CUT("SRWh-high-mt2-ee-1", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-mumu-1")
+                  RECORD_PATHS(12, event->weight(), "SRWh-high-mt2-ee-1", "SRWh-high-mt2-emu-1", "SRWh-high-mt2-mumu-1");
 
                   //type
-                  if (nElectrons == 2) {FILL_SIGNAL_REGION("SRWh-high-mt2-ee-1");}
-                  else if (nMuons == 2){FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-1");}
-                  else {FILL_SIGNAL_REGION("SRWh-high-mt2-emu-1");}
+                  if (nElectrons == 2) { FILL_SIGNAL_REGION("SRWh-high-mt2-ee-1"); RECORD_FINAL("SRWh-high-mt2-ee-1", event->weight()); }
+                  else if (nMuons == 2){ FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-1"); RECORD_FINAL("SRWh-high-mt2-mumu-1", event->weight()); }
+                  else { FILL_SIGNAL_REGION("SRWh-high-mt2-emu-1"); RECORD_FINAL("SRWh-high-mt2-emu-1", event->weight()); }
                 }
                 else if (met_125_175)
                 {
-                  LOG_CUT("SRWh-high-mt2-ee-2", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-mumu-2")
+                  RECORD_PATHS(12, event->weight(), "SRWh-high-mt2-ee-2", "SRWh-high-mt2-emu-2", "SRWh-high-mt2-mumu-2");
 
                   //type
-                  if (nElectrons == 2) {FILL_SIGNAL_REGION("SRWh-high-mt2-ee-2");}
-                  else if (nMuons == 2){FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-2");}
-                  else {FILL_SIGNAL_REGION("SRWh-high-mt2-emu-2");}
+                  if (nElectrons == 2) { FILL_SIGNAL_REGION("SRWh-high-mt2-ee-2"); RECORD_FINAL("SRWh-high-mt2-ee-2", event->weight()); }
+                  else if (nMuons == 2){ FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-2"); RECORD_FINAL("SRWh-high-mt2-mumu-2", event->weight()); }
+                  else { FILL_SIGNAL_REGION("SRWh-high-mt2-emu-2"); RECORD_FINAL("SRWh-high-mt2-emu-2", event->weight()); }
                 }
                 else if (met_gt_175)
                 {
-                  LOG_CUT("SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-3")
+                  RECORD_PATHS(12, event->weight(), "SRWh-high-mt2-ee-3", "SRWh-high-mt2-emu-3", "SRWh-high-mt2-mumu-3");
 
                   // type
-                  if (nElectrons == 2) {FILL_SIGNAL_REGION("SRWh-high-mt2-ee-3");}
-                  else if (nMuons == 2){FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-3");}
-                  else {FILL_SIGNAL_REGION("SRWh-high-mt2-emu-3");}
+                  if (nElectrons == 2) { FILL_SIGNAL_REGION("SRWh-high-mt2-ee-3"); RECORD_FINAL("SRWh-high-mt2-ee-3", event->weight()); }
+                  else if (nMuons == 2){ FILL_SIGNAL_REGION("SRWh-high-mt2-mumu-3"); RECORD_FINAL("SRWh-high-mt2-mumu-3", event->weight()); }
+                  else { FILL_SIGNAL_REGION("SRWh-high-mt2-emu-3"); RECORD_FINAL("SRWh-high-mt2-emu-3", event->weight()); }
                 }
               }
             }
             //low mt2 < 80
             else if( mt2_lt_80)
             {
-              LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+              RECORD_PATHS(10, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
 
               // mTmin >= 100
               if (mTmin >= 100)
               {
-                LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+                RECORD_PATHS(11, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
 
                 //met significance >= 6
                 if( metsig >=6)
                 {
-                  LOG_CUT("SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu")
+                  RECORD_PATHS(12, event->weight(), "SRWh-low-mt2-ee", "SRWh-low-mt2-emu", "SRWh-low-mt2-mumu");
 
                   // type
-                  if (nElectrons == 2)  {FILL_SIGNAL_REGION("SRWh-low-mt2-ee");}
-                  else if (nMuons == 2) {FILL_SIGNAL_REGION("SRWh-low-mt2-mumu");}
-                  else{FILL_SIGNAL_REGION("SRWh-low-mt2-emu");}
+                  if (nElectrons == 2)  { FILL_SIGNAL_REGION("SRWh-low-mt2-ee"); RECORD_FINAL("SRWh-low-mt2-ee", event->weight()); }
+                  else if (nMuons == 2) { FILL_SIGNAL_REGION("SRWh-low-mt2-mumu"); RECORD_FINAL("SRWh-low-mt2-mumu", event->weight()); }
+                  else{ FILL_SIGNAL_REGION("SRWh-low-mt2-emu"); RECORD_FINAL("SRWh-low-mt2-emu", event->weight()); }
                 }
               }
             }
@@ -570,105 +581,105 @@ namespace Gambit
         {   //n jets >= 1
             if (n_jets >= 1)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")}
+              RECORD_PATHS(2, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");}
             else {break;}
 
             //Nsig(l) >= 2 && Nbl(l) >= 2
             if (n_baseline_Leptons >= 2 && n_signal_Leptons >= 2)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")}
+              RECORD_PATHS(3, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");}
             else {break;}
 
             // same sign
             if (SSLeptons(signalLeptons))
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(4, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             // Nbl(l) == 2
             if (n_baseline_Leptons == 2)
             {
-                LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+                RECORD_PATHS(5, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             // Nsig(l) == 2
             if (n_signal_Leptons == 2)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(6, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             //pt(l) >= 25
             if (signalLeptons.at(0)->pT() >= 25)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(7, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             //njets (pt > 25) >= 1
             if (nJets25 >= 1)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(8, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             //nbjets == 0
             if (n_bjets == 0)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(9, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             //mjj <= 350
             if (mjj <= 350)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2")
+              RECORD_PATHS(10, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3", "SRWZ-low-mt2");
             }
             else {break;}
 
             //high mt2 >= 100
             if (mt2_gt_100)
             {
-              LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3")
+              RECORD_PATHS(11, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3");
 
               //mTmin >= 100
               if (mTmin >= 100)
               {
-                LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3")
+                RECORD_PATHS(12, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3");
 
                 // met >= 100
                 if (met>=100)
                 {
-                  LOG_CUT("SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3")
+                  RECORD_PATHS(13, event->weight(), "SRWZ-high-mt2-1", "SRWZ-high-mt2-2", "SRWZ-high-mt2-3");
 
                   //type
-                  if (0 <= metsig && metsig < 10 && spread>=2.2) {FILL_SIGNAL_REGION("SRWZ-high-mt2-1");}
-                  else if (10 <= metsig && metsig < 13){FILL_SIGNAL_REGION("SRWZ-high-mt2-2");}
-                  else if (metsig >= 13 && dRll>=1){FILL_SIGNAL_REGION("SRWZ-high-mt2-3");}
+                  if (0 <= metsig && metsig < 10 && spread>=2.2) { FILL_SIGNAL_REGION("SRWZ-high-mt2-1"); RECORD_FINAL("SRWZ-high-mt2-1", event->weight()); }
+                  else if (10 <= metsig && metsig < 13){ FILL_SIGNAL_REGION("SRWZ-high-mt2-2"); RECORD_FINAL("SRWZ-high-mt2-2", event->weight()); }
+                  else if (metsig >= 13 && dRll>=1){ FILL_SIGNAL_REGION("SRWZ-high-mt2-3"); RECORD_FINAL("SRWZ-high-mt2-3", event->weight()); }
                 }
               }
             }
             // low mt2 <= 100
             else if (mt2_lt_100)
             {
-              LOG_CUT("SRWZ-low-mt2")
+              RECORD_PATHS(11, event->weight(), "SRWZ-low-mt2");
               // mTmin >= 130
               if (mTmin >= 130)
               {
-                LOG_CUT("SRWZ-low-mt2")
+                RECORD_PATHS(12, event->weight(), "SRWZ-low-mt2");
                 // met >= 140
                 if (met >= 140)
                 {
-                  LOG_CUT("SRWZ-low-mt2")
+                  RECORD_PATHS(13, event->weight(), "SRWZ-low-mt2");
                   // meff <= 600
                   if (meff <= 600)
                   {
-                    LOG_CUT("SRWZ-low-mt2")
+                    RECORD_PATHS(14, event->weight(), "SRWZ-low-mt2");
 
                     // dRll <= 3
-                    if (dRll <= 3) {FILL_SIGNAL_REGION("SRWZ-low-mt2");}
+                    if (dRll <= 3) { FILL_SIGNAL_REGION("SRWZ-low-mt2"); RECORD_FINAL("SRWZ-low-mt2", event->weight()); }
                   }
                 }
               }
@@ -731,10 +742,7 @@ namespace Gambit
         // UDD
 
 
-
       } // End run function
-
-
 
 
       /// Register results objects with the results for each SR; obs & bkg numbers from the paper
@@ -764,7 +772,6 @@ namespace Gambit
         // COMMIT_SIGNAL_REGION("SRbRPV-3l", 227., 251.19, 59.29)
         //UDD
 
-        COMMIT_CUTFLOWS
       }
 
 

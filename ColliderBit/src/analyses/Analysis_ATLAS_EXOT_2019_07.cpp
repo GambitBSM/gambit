@@ -21,7 +21,6 @@
 #include "fastjet/tools/Filter.hh"
 #include "fastjet/Selector.hh"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -53,9 +52,7 @@ namespace Gambit
       // };
 
     public:
-      #ifdef CHECK_CUTFLOW
-        int Nents = 0;
-      #endif
+
 
       // Required detector sim
       static constexpr const char *detector = "ATLAS";
@@ -79,10 +76,6 @@ namespace Gambit
         set_analysis_name("ATLAS_EXOT_2019_07");
         set_luminosity(140.);
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow("Signal Region", {"Initial signal event", "Large-R jet pT and eta cuts", "Lepton veto", "Leading large-R jet mass in (100, 225) GeV",
-                                                 "Second-leading large-R jet mass in (100, 225) GeV", "SR tagging requirements", "m_Ht > 1 TeV"});
-        #endif
 
         // Legacy cutflow definitions for the binned mJJ reconstruction.
         // _cutflows.addCutflow( "SR_binAll", {"JetpTEta", "0LEP", "massJ1", "massJ2", "htTagging", "massHt",});
@@ -133,13 +126,18 @@ namespace Gambit
         //      Discriminant: 1 TeV < mJJ < 2.3 TeV, bin-width 0.1 TeV
       }
 
+      void book_diagnostics() override
+      {
+        define_cutflow("Signal Region", {"Initial signal event", "Large-R jet pT and eta cuts", "Lepton veto", "Leading large-R jet mass in (100, 225) GeV",
+                                               "Second-leading large-R jet mass in (100, 225) GeV", "SR tagging requirements", "m_Ht > 1 TeV"});
+      }
+
       void run(const HEPUtils::Event *event)
       {
-        #ifdef CHECK_CUTFLOW
-          _cutflows["Signal Region"].fillinit(event->weight());
-          _cutflows["Signal Region"].fill(1, true, event->weight());
-          Nents += 1;
-        #endif
+          if (cutflow_enabled())
+          {
+            record_cut("Signal Region", 1, event->weight());
+          }
 
         // Baseline objects
         vector<const HEPUtils::Particle *> Electrons;
@@ -284,11 +282,11 @@ namespace Gambit
           FILL_HISTOGRAM_1D("m_JJ", mHt)
         }
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows["Signal Region"].fillnext({pass_JetpTEta, pass_JetpTEta_0LEP, pass_JetpTEta_0LEP_massJ1, pass_JetpTEta_0LEP_massJ1_massJ2,
-                                               pass_JetpTEta_0LEP_massJ1_massJ2_htTagging, pass_JetpTEta_0LEP_massJ1_massJ2_htTagging_massht},
-                                               event->weight());
-        #endif
+          if (cutflow_enabled())
+          {
+            record_cuts("Signal Region", 2, {pass_JetpTEta, pass_JetpTEta_0LEP, pass_JetpTEta_0LEP_massJ1, pass_JetpTEta_0LEP_massJ1_massJ2,
+                                                 pass_JetpTEta_0LEP_massJ1_massJ2_htTagging, pass_JetpTEta_0LEP_massJ1_massJ2_htTagging_massht}, event->weight());
+          }
 
         return;
 
@@ -323,7 +321,6 @@ namespace Gambit
           COMMIT_HISTOGRAM_SRS("m_JJ");
         }
 
-        COMMIT_CUTFLOWS;
         return;
       }
 

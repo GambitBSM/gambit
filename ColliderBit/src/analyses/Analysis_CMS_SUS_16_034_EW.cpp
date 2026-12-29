@@ -72,25 +72,28 @@ namespace Gambit
         set_analysis_name("CMS_SUS_16_034_EW");
         set_luminosity(35.9);
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME, {
-            "All events",
-            "$\\geq$ 2 SFOS leptons with (sub)leading $p_{T} > 25(20) GeV$",
-            "Extra lepton vetos",
-            "$86 < m_{ll} < 96 GeV$",
-            "2-3 Jets",
-            "$\\Delta\\Phi(E^{miss}_{T},j_{0}),\\Delta\\Phi(E^{miss}_{T},j_{1}) > 0.4$",
-            "Btag veto",
-            "$M_{T2}(ll) > 80 GeV$",
-            "$M_{jj}$ for min $\\Delta\\Phi$ jets $< 150 GeV$",
-            "$E^{miss}_{T} > 100 GeV$",
-            "$E^{miss}_{T} > 150 GeV$",
-            "$E^{miss}_{T} > 250 GeV$",
-            "$E^{miss}_{T} > 350 GeV$"
-          });
-        #endif
+
       }
 
+
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {
+          "All events",
+          "$\\geq$ 2 SFOS leptons with (sub)leading $p_{T} > 25(20) GeV$",
+          "Extra lepton vetos",
+          "$86 < m_{ll} < 96 GeV$",
+          "2-3 Jets",
+          "$\\Delta\\Phi(E^{miss}_{T},j_{0}),\\Delta\\Phi(E^{miss}_{T},j_{1}) > 0.4$",
+          "Btag veto",
+          "$M_{T2}(ll) > 80 GeV$",
+          "$M_{jj}$ for min $\\Delta\\Phi$ jets $< 150 GeV$",
+          "$E^{miss}_{T} > 100 GeV$",
+          "$E^{miss}_{T} > 150 GeV$",
+          "$E^{miss}_{T} > 250 GeV$",
+          "$E^{miss}_{T} > 350 GeV$"
+        });
+      }
 
       void run(const HEPUtils::Event* event)
       {
@@ -275,28 +278,25 @@ namespace Gambit
           }
         }
 
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          const int nBaselineLeptons = baselineMuons.size() + baselineElectrons.size();
-          const bool cf1 = preselection;
-          const bool cf2 = (cf1 && nBaselineLeptons == 2);
-          const bool cf3 = (cf2 && mll > 86. && mll < 96.);
-          const bool cf4 = (cf3 && nSignalJets >= 2 && pT_j1 > 35.);
-          const bool cf5 = (cf4 && deltaPhi_met_j0 > 0.4 && deltaPhi_met_j1 > 0.4);
-          const bool cf6 = (cf5 && nSignalBJets == 0);
-          const bool cf7 = (cf6 && mT2 > 80.);
-          const bool cf8 = (cf7 && mjj < 110.);
-          const bool cf9 = (cf8 && met > 100.);
-          const bool cf10 = (cf9 && met > 150.);
-          const bool cf11 = (cf10 && met > 250.);
-          const bool cf12 = (cf11 && met > 350.);
+          if (cutflow_enabled())
+          {
+            const double w = event->weight();
+            const int nBaselineLeptons = baselineMuons.size() + baselineElectrons.size();
+            const bool cf1 = preselection;
+            const bool cf2 = (cf1 && nBaselineLeptons == 2);
+            const bool cf3 = (cf2 && mll > 86. && mll < 96.);
+            const bool cf4 = (cf3 && nSignalJets >= 2 && pT_j1 > 35.);
+            const bool cf5 = (cf4 && deltaPhi_met_j0 > 0.4 && deltaPhi_met_j1 > 0.4);
+            const bool cf6 = (cf5 && nSignalBJets == 0);
+            const bool cf7 = (cf6 && mT2 > 80.);
+            const bool cf8 = (cf7 && mjj < 110.);
+            const bool cf9 = (cf8 && met > 100.);
+            const bool cf10 = (cf9 && met > 150.);
+            const bool cf11 = (cf10 && met > 250.);
+            const bool cf12 = (cf11 && met > 350.);
 
-          _cutflows[CUTFLOW_NAME].fillinit(w);
-          _cutflows[CUTFLOW_NAME].fillnext(
-            std::vector<bool>{true, cf1, cf2, cf3, cf4, cf5, cf6, cf7, cf8, cf9, cf10, cf11, cf12},
-            w
-          );
-        #endif
+            record_cuts(CUTFLOW_NAME, 1, std::vector<bool>{true, cf1, cf2, cf3, cf4, cf5, cf6, cf7, cf8, cf9, cf10, cf11, cf12}, w);
+          }
 
       }
 
@@ -323,7 +323,6 @@ namespace Gambit
 
         set_covariance(BKGCOV);
 
-        COMMIT_CUTFLOWS
       }
 
       double get_mjj(vector<const HEPUtils::Jet*> jets)
@@ -419,7 +418,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR6"), 5.,  {5.6, 1.6}));
         add_result(SignalRegionData(_counters.at("SR7"), 1.,  {1.3, 0.4}));
 
-        COMMIT_CUTFLOWS
       }
 
     };

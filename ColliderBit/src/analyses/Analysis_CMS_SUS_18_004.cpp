@@ -42,19 +42,43 @@ namespace Gambit
 
       Analysis_CMS_SUS_18_004()
       {
-        defineSignalRegions("2lEWlow", 4, "2 leptons",  "pT(l2) > 3.5 (5) GeV for muon (electron)", "4 GeV < mll < 50 GeV", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)", "OS leptons", "5 GeV < pT(l1) < 30 GeV", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "2 muons", "pT(l2) > 5 GeV");
-        defineSignalRegions("2lEWmed", 5, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "200 GeV < metcorr < 240 GeV", "trigger path combination (med)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("2lEWhigh",5, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "240 GeV < metcorr < 290 GeV", "trigger path combination (high)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("2lEWultra", 5, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "290 GeV < metcorr", "trigger path combination (ultra)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("2lSTlow", 6, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "4 GeV < mll < 50 GeV","Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)","OS leptons", "5 GeV < pT(l1) < 30 GeV", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.",  "2 muons", "pT(l2) > 5 GeV");
-        defineSignalRegions("2lSTmed", 6, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "200 GeV < metcorr < 240 GeV", "trigger path combination (med)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("2lSThigh", 6, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "240 GeV < metcorr < 290 GeV", "trigger path combination (high)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("2lSTultra",6, "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "290 GeV < metcorr", "trigger path combination (ultra)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3");
-        defineSignalRegions("3lEWlow", 4, "3 leptons", "pT(l2) > 3.5 (5) for muon (electron)", "pT(l3) > 3.5 (5) for muon (electron)", "Y veto", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)", "1 OS SF pair", "4 GeV < min(MSFOS(ll)) < 50 GeV", "5 GeV < pT(l1) < 30.0 GeV", "Tight lepton ID", "No b-jets", "pT(l2) > 5 GeV", "2 muons", "max(MSFOS(ll) < 60 GeV"); //TODO: Should the last cut be for any sign?
-        defineSignalRegions("3lEWmed", 5, "3 leptons", "pT(l2) > 3.5 (5) for muon (electron)", "pT(l3) > 3.5 (5) for muon (electron)", "Y veto", "HT > 100 GeV", "200 GeV < metcorr", "trigger path combination (med)", "1 OS SF pair", "Tight lepton ID", "No b-jets", "1 GeV < min(MSFOS(ll) < 50 GeV", "J/Psi veto", "deltaR < 0.3", "3.5 (5) GeV < pT(l1) < 30.0 GeV");
+        defineSignalRegions("2lEWlow", 4);
+        defineSignalRegions("2lEWmed", 5);
+        defineSignalRegions("2lEWhigh", 5);
+        defineSignalRegions("2lEWultra", 5);
+        defineSignalRegions("2lSTlow", 6);
+        defineSignalRegions("2lSTmed", 6);
+        defineSignalRegions("2lSThigh", 6);
+        defineSignalRegions("2lSTultra", 6);
+        defineSignalRegions("3lEWlow", 4); //TODO: Should the last cut be for any sign?
+        defineSignalRegions("3lEWmed", 5);
 
         set_analysis_name("CMS_SUS_18_004");
         set_luminosity(137.);
+      }
+
+      void book_diagnostics() override
+      {
+        for (int i = 1; i <= 4; ++i)
+          define_cutflow("2lEWlow" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "4 GeV < mll < 50 GeV", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)", "OS leptons", "5 GeV < pT(l1) < 30 GeV", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "2 muons", "pT(l2) > 5 GeV", "Final"});
+        for (int i = 1; i <= 5; ++i)
+          define_cutflow("2lEWmed" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "200 GeV < metcorr < 240 GeV", "trigger path combination (med)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 5; ++i)
+          define_cutflow("2lEWhigh" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "240 GeV < metcorr < 290 GeV", "trigger path combination (high)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 5; ++i)
+          define_cutflow("2lEWultra" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "290 GeV < metcorr", "trigger path combination (ultra)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "MT(l1, met) < 70. GeV && MT(l2, met) < 70.0 GeV", "SF leptons", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("2lSTlow" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "4 GeV < mll < 50 GeV", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)", "OS leptons", "5 GeV < pT(l1) < 30 GeV", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "2 muons", "pT(l2) > 5 GeV", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("2lSTmed" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "200 GeV < metcorr < 240 GeV", "trigger path combination (med)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("2lSThigh" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "240 GeV < metcorr < 290 GeV", "trigger path combination (high)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("2lSTultra" + std::to_string(i), {"Preselection", "2 leptons", "pT(l2) > 3.5 (5) GeV for muon (electron)", "Y veto", "pT(ll) > 3 GeV", "1 jet", "2/3 < met/HT < 1.4", "HT > 100 GeV", "290 GeV < metcorr", "trigger path combination (ultra)", "OS leptons", "Tight lepton ID", "No b-jets", "m(tautau) < 0. or m(tautau) > 160.", "1 GeV < mll < 50 GeV", "J/Psi veto", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "deltaR < 0.3", "Final"});
+        for (int i = 1; i <= 4; ++i)
+          define_cutflow("3lEWlow" + std::to_string(i), {"Preselection", "3 leptons", "pT(l2) > 3.5 (5) for muon (electron)", "pT(l3) > 3.5 (5) for muon (electron)", "Y veto", "HT > 100 GeV", "met > 125 GeV && 125 GeV < metcorr < 200 GeV", "trigger path combination (low)", "1 OS SF pair", "4 GeV < min(MSFOS(ll)) < 50 GeV", "5 GeV < pT(l1) < 30.0 GeV", "Tight lepton ID", "No b-jets", "pT(l2) > 5 GeV", "2 muons", "max(MSFOS(ll) < 60 GeV", "Final"});
+        for (int i = 1; i <= 5; ++i)
+          define_cutflow("3lEWmed" + std::to_string(i), {"Preselection", "3 leptons", "pT(l2) > 3.5 (5) for muon (electron)", "pT(l3) > 3.5 (5) for muon (electron)", "Y veto", "HT > 100 GeV", "200 GeV < metcorr", "trigger path combination (med)", "1 OS SF pair", "Tight lepton ID", "No b-jets", "1 GeV < min(MSFOS(ll) < 50 GeV", "J/Psi veto", "deltaR < 0.3", "3.5 (5) GeV < pT(l1) < 30.0 GeV", "Final"});
       }
 
       void run(const HEPUtils::Event* event)
@@ -108,7 +132,6 @@ namespace Gambit
             signalLeptons.push_back(lep1);
         }
         sortByPt(signalLeptons);
-
 
 
         // Pairs containers
@@ -239,9 +262,8 @@ namespace Gambit
 
         ///////////////////
         // Preselection //
-        BEGIN_PRESELECTION
         if(nBaselineLeptons < 2 or (not trigger_path_1 and not trigger_path_2 and not trigger_path_3)) return;
-        END_PRESELECTION
+        RECORD_ALL(1, event->weight());
 
         //if(nSignalLeptons < 2 or nSignalLeptons > 3) return;
         //if(nOSpairs < 1) return;
@@ -252,468 +274,468 @@ namespace Gambit
         // 2lEW, low MET,  signal regions
         bool cuts = true;
         cuts = cuts and nSignalLeptons == 2;
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 2, cuts, event->weight());
         cuts = cuts and ( (amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5) );
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 3, cuts, event->weight());
         cuts = cuts and (mllOSSF > 4. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 4, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 5, cuts, event->weight());
         cuts = cuts and (pTll > 3.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 6, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 7, cuts, event->weight());
         cuts = cuts and (metcorr/HT > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 8, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 9, cuts, event->weight());
         cuts = cuts and (met > 125. and metcorr > 125. and metcorr < 200.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 10, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 11, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 12, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(0)->pT() > 5. and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 13, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 14, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 15, cuts, event->weight());
         cuts = cuts and ((mTauTau <= 0 or mTauTau >= 160));
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 16, cuts, event->weight());
         cuts = cuts and (mT[0] < 70.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 17, cuts, event->weight());
         cuts = cuts and (nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 18, cuts, event->weight());
         cuts = cuts and (nSignalMuons == 2);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 19, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(1)->pT() > 5.);
-        LOG_CUTS_N(cuts, "2lEWlow", 4)
+        RECORD_GROUP("2lEWlow", 4, 20, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWlow1"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWlow2"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWlow3"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWlow4"); }
+          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWlow1"); RECORD_FINAL("2lEWlow1", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWlow2"); RECORD_FINAL("2lEWlow2", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWlow3"); RECORD_FINAL("2lEWlow3", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWlow4"); RECORD_FINAL("2lEWlow4", event->weight()); }
         }
         if(debug) std::cout << "2l low done" << std::endl;
 
         // 2lEW, med MET, signal regions
         cuts = true;
         cuts = cuts and nSignalLeptons == 2;
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 2, cuts, event->weight());
         cuts = cuts and ( (amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5) );
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 200. and metcorr < 240.);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 14, cuts, event->weight());
         cuts = cuts and (mT[0] < 70.);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 15, cuts, event->weight());
         cuts = cuts and (nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 16, cuts, event->weight());
         cuts = cuts and (mllOSSF > 1. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 17, cuts, event->weight());
         cuts = cuts and (not JPsivetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 18, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5) ) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 19, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lEWmed", 5)
+        RECORD_GROUP("2lEWmed", 5, 20, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWmed1"); }
-          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWmed2"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWmed3"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWmed4"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWmed5"); }
+          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWmed1"); RECORD_FINAL("2lEWmed1", event->weight()); }
+          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWmed2"); RECORD_FINAL("2lEWmed2", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWmed3"); RECORD_FINAL("2lEWmed3", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWmed4"); RECORD_FINAL("2lEWmed4", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWmed5"); RECORD_FINAL("2lEWmed5", event->weight()); }
         }
         if(debug) std::cout << "2l med done" << std::endl;
 
         // 2lEW, high MET, signal regions
         cuts = true;
         cuts = cuts and nSignalLeptons == 2;
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 2, cuts, event->weight());
         cuts = cuts and ( (amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5) );
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 240. and metcorr <= 290.);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 14, cuts, event->weight());
         cuts = cuts and (mT[0] < 70.);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 15, cuts, event->weight());
         cuts = cuts and (nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 16, cuts, event->weight());
         cuts = cuts and (mllOSSF > 1. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 17, cuts, event->weight());
         cuts = cuts and (not JPsivetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 18, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5) ) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 19, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lEWhigh", 5)
+        RECORD_GROUP("2lEWhigh", 5, 20, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWhigh1"); }
-          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWhigh2"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWhigh3"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWhigh4"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWhigh5"); }
+          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWhigh1"); RECORD_FINAL("2lEWhigh1", event->weight()); }
+          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWhigh2"); RECORD_FINAL("2lEWhigh2", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWhigh3"); RECORD_FINAL("2lEWhigh3", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWhigh4"); RECORD_FINAL("2lEWhigh4", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWhigh5"); RECORD_FINAL("2lEWhigh5", event->weight()); }
         }
         if(debug) std::cout << "2l high done" << std::endl;
 
         // 2lEW, ultra high MET, signal regions
         cuts = true;
         cuts = cuts and nSignalLeptons == 2;
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 2, cuts, event->weight());
         cuts = cuts and ( (amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5) );
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 290.);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 14, cuts, event->weight());
         cuts = cuts and (mT[0] < 70.);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 15, cuts, event->weight());
         cuts = cuts and (nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 16, cuts, event->weight());
         cuts = cuts and (mllOSSF > 1. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 17, cuts, event->weight());
         cuts = cuts and (not JPsivetoOSSF);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 18, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5) ) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 19, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lEWultra", 5)
+        RECORD_GROUP("2lEWultra", 5, 20, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWultra1"); }
-          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWultra2"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWultra3"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWultra4"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWultra5"); }
+          if(mllOSSF > 1.  and mllOSSF <=  4.) { FILL_SIGNAL_REGION("2lEWultra1"); RECORD_FINAL("2lEWultra1", event->weight()); }
+          if(mllOSSF > 4.  and mllOSSF <= 10.) { FILL_SIGNAL_REGION("2lEWultra2"); RECORD_FINAL("2lEWultra2", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("2lEWultra3"); RECORD_FINAL("2lEWultra3", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("2lEWultra4"); RECORD_FINAL("2lEWultra4", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("2lEWultra5"); RECORD_FINAL("2lEWultra5", event->weight()); }
         }
         if(debug) std::cout << "2l ultra done" << std::endl;
 
         // 2lST, low MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 2);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 3, cuts, event->weight());
         cuts = cuts and (mllOSSF > 4. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 4, cuts, event->weight());
         cuts = cuts and (not YvetoOS);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 5, cuts, event->weight());
         cuts = cuts and (pTll > 3.);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 6, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 7, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 8, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 9, cuts, event->weight());
         cuts = cuts and (met > 125. and metcorr > 125. and metcorr <= 200.);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 10, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 11, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 12, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(0)->pT() > 5. and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 13, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 14, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0 );
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 15, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 16, cuts, event->weight());
         cuts = cuts and (nSignalMuons == 2);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 17, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(1)->pT() > 5);
-        LOG_CUTS_N(cuts, "2lSTlow", 6)
+        RECORD_GROUP("2lSTlow", 6, 18, cuts, event->weight());
         if(cuts)
         {
-          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTlow1"); }
-          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTlow2"); }
-          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTlow3"); }
-          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTlow4"); }
-          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTlow5"); }
-          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTlow6"); }
+          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTlow1"); RECORD_FINAL("2lSTlow1", event->weight()); }
+          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTlow2"); RECORD_FINAL("2lSTlow2", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTlow3"); RECORD_FINAL("2lSTlow3", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTlow4"); RECORD_FINAL("2lSTlow4", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTlow5"); RECORD_FINAL("2lSTlow5", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTlow6"); RECORD_FINAL("2lSTlow6", event->weight()); }
         }
         if(debug) std::cout << "2st low done" << std::endl;
 
         // 2lST, med MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 2);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOS);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3.);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 200. and metcorr < 290.);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 14, cuts, event->weight());
         cuts = cuts and (mllOS > 1. and mllOS < 50.);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 15, cuts, event->weight());
         cuts = cuts and (not JPsivetoOS);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 16, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5)) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 17, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lSTmed", 6)
+        RECORD_GROUP("2lSTmed", 6, 18, cuts, event->weight());
         if(cuts)
         {
-          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTmed1"); }
-          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTmed2"); }
-          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTmed3"); }
-          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTmed4"); }
-          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTmed5"); }
-          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTmed6"); }
+          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTmed1"); RECORD_FINAL("2lSTmed1", event->weight()); }
+          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTmed2"); RECORD_FINAL("2lSTmed2", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTmed3"); RECORD_FINAL("2lSTmed3", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTmed4"); RECORD_FINAL("2lSTmed4", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTmed5"); RECORD_FINAL("2lSTmed5", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTmed6"); RECORD_FINAL("2lSTmed6", event->weight()); }
         }
         if(debug) std::cout << "2st med done" << std::endl;
 
         // 2lST, high MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 2);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOS);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3.);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 290. and metcorr < 340.);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 14, cuts, event->weight());
         cuts = cuts and (mllOS > 1. and mllOS < 50.);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 15, cuts, event->weight());
         cuts = cuts and (not JPsivetoOS);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 16, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5)) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 17, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lSThigh", 6)
+        RECORD_GROUP("2lSThigh", 6, 18, cuts, event->weight());
         if(cuts)
         {
-          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSThigh1"); }
-          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSThigh2"); }
-          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSThigh3"); }
-          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSThigh4"); }
-          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSThigh5"); }
-          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSThigh6"); }
+          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSThigh1"); RECORD_FINAL("2lSThigh1", event->weight()); }
+          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSThigh2"); RECORD_FINAL("2lSThigh2", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSThigh3"); RECORD_FINAL("2lSThigh3", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSThigh4"); RECORD_FINAL("2lSThigh4", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSThigh5"); RECORD_FINAL("2lSThigh5", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSThigh6"); RECORD_FINAL("2lSThigh6", event->weight()); }
         }
         if(debug) std::cout << "2st high done" << std::endl;
 
         // 2lST, ultra-high MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 2);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 3, cuts, event->weight());
         cuts = cuts and (not YvetoOS);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 4, cuts, event->weight());
         cuts = cuts and (pTll > 3.);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 5, cuts, event->weight());
         cuts = cuts and (nSignalJets > 0);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 6, cuts, event->weight());
         cuts = cuts and (metcorr/HT  > 2./3 and metcorr/HT < 1.4);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 7, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 8, cuts, event->weight());
         cuts = cuts and (metcorr > 340.);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 9, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 10, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 13, cuts, event->weight());
         cuts = cuts and (mTauTau <= 0 or mTauTau >= 160);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 14, cuts, event->weight());
         cuts = cuts and (mllOS > 1. and mllOS < 50.);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 15, cuts, event->weight());
         cuts = cuts and (not JPsivetoOS);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 16, cuts, event->weight());
         cuts = cuts and (((amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5)) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 17, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "2lSTultra", 6)
+        RECORD_GROUP("2lSTultra", 6, 18, cuts, event->weight());
         if(cuts)
         {
-          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTultra1"); }
-          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTultra2"); }
-          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTultra3"); }
-          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTultra4"); }
-          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTultra5"); }
-          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTultra6"); }
+          if(signalLeptons.at(0)->pT() >  3.5 and signalLeptons.at(0)->pT() <=  8.) { FILL_SIGNAL_REGION("2lSTultra1"); RECORD_FINAL("2lSTultra1", event->weight()); }
+          if(signalLeptons.at(0)->pT() >  8.  and signalLeptons.at(0)->pT() <= 12.) { FILL_SIGNAL_REGION("2lSTultra2"); RECORD_FINAL("2lSTultra2", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 12.  and signalLeptons.at(0)->pT() <= 16.) { FILL_SIGNAL_REGION("2lSTultra3"); RECORD_FINAL("2lSTultra3", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 16.  and signalLeptons.at(0)->pT() <= 20.) { FILL_SIGNAL_REGION("2lSTultra4"); RECORD_FINAL("2lSTultra4", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 20.  and signalLeptons.at(0)->pT() <= 25.) { FILL_SIGNAL_REGION("2lSTultra5"); RECORD_FINAL("2lSTultra5", event->weight()); }
+          if(signalLeptons.at(0)->pT() > 25.  and signalLeptons.at(0)->pT() <  30.) { FILL_SIGNAL_REGION("2lSTultra6"); RECORD_FINAL("2lSTultra6", event->weight()); }
         }
         if(debug) std::cout << "2st ultra done" << std::endl;
 
         // 3lEW, low MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 3);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 3, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(2)) and signalLeptons.at(2)->pT() > 5.) or (amIaMuon(signalLeptons.at(2)) and signalLeptons.at(2)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 4, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 5, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 6, cuts, event->weight());
         cuts = cuts and (met > 125. and metcorr > 125. and metcorr <= 200.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 7, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 8, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0 and nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 9, cuts, event->weight());
         cuts = cuts and (mllOSSF > 4. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 10, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(0)->pT() > 5. and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 11, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 12, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 13, cuts, event->weight());
         cuts = cuts and (signalLeptons.at(1)->pT() > 5.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 14, cuts, event->weight());
         cuts = cuts and (nSignalMuons == 2);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 15, cuts, event->weight());
         cuts = cuts and (mllSF < 60.);
-        LOG_CUTS_N(cuts, "3lEWlow", 4)
+        RECORD_GROUP("3lEWlow", 4, 16, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF >  4. and mllOSSF <= 10.) { FILL_SIGNAL_REGION("3lEWlow1"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("3lEWlow2"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("3lEWlow3"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("3lEWlow4"); }
+          if(mllOSSF >  4. and mllOSSF <= 10.) { FILL_SIGNAL_REGION("3lEWlow1"); RECORD_FINAL("3lEWlow1", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("3lEWlow2"); RECORD_FINAL("3lEWlow2", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("3lEWlow3"); RECORD_FINAL("3lEWlow3", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("3lEWlow4"); RECORD_FINAL("3lEWlow4", event->weight()); }
         }
         if(debug) std::cout << "3l low done" << std::endl;
 
         // 3lEW, med MET, signal regions
         cuts = true;
         cuts = cuts and (nSignalLeptons == 3);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 2, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 5.) or (amIaMuon(signalLeptons.at(1)) and signalLeptons.at(1)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 3, cuts, event->weight());
         cuts = cuts and ((amIanElectron(signalLeptons.at(2)) and signalLeptons.at(2)->pT() > 5.) or (amIaMuon(signalLeptons.at(2)) and signalLeptons.at(2)->pT() > 3.5));
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 4, cuts, event->weight());
         cuts = cuts and (not YvetoOSSF);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 5, cuts, event->weight());
         cuts = cuts and (HT > 100.);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 6, cuts, event->weight());
         cuts = cuts and (metcorr > 200.);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 7, cuts, event->weight());
         cuts = cuts and (trigger_path_1 or trigger_path_2 or trigger_path_3);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 8, cuts, event->weight());
         cuts = cuts and (nOSpairs > 0 and nOSSFpairs > 0);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 9, cuts, event->weight());
         cuts = cuts and (tight_lepton_id);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 10, cuts, event->weight());
         cuts = cuts and (nSignalBJets == 0);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 11, cuts, event->weight());
         cuts = cuts and (mllOSSF > 1. and mllOSSF < 50.);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 12, cuts, event->weight());
         cuts = cuts and (not JPsivetoOSSF);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 13, cuts, event->weight());
         cuts = cuts and (DeltaRll[0] > 0.3);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 14, cuts, event->weight());
         cuts = cuts and (( (amIanElectron(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 5.) or (amIaMuon(signalLeptons.at(0)) and signalLeptons.at(0)->pT() > 3.5)) and signalLeptons.at(0)->pT() < 30.);
-        LOG_CUTS_N(cuts, "3lEWmed", 5)
+        RECORD_GROUP("3lEWmed", 5, 15, cuts, event->weight());
         if(cuts)
         {
-          if(mllOSSF >  1. and mllOSSF <=  4.) { FILL_SIGNAL_REGION("3lEWmed1"); }
-          if(mllOSSF >  4. and mllOSSF <= 10.) { FILL_SIGNAL_REGION("3lEWmed2"); }
-          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("3lEWmed3"); }
-          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("3lEWmed4"); }
-          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("3lEWmed5"); }
+          if(mllOSSF >  1. and mllOSSF <=  4.) { FILL_SIGNAL_REGION("3lEWmed1"); RECORD_FINAL("3lEWmed1", event->weight()); }
+          if(mllOSSF >  4. and mllOSSF <= 10.) { FILL_SIGNAL_REGION("3lEWmed2"); RECORD_FINAL("3lEWmed2", event->weight()); }
+          if(mllOSSF > 10. and mllOSSF <= 20.) { FILL_SIGNAL_REGION("3lEWmed3"); RECORD_FINAL("3lEWmed3", event->weight()); }
+          if(mllOSSF > 20. and mllOSSF <= 30.) { FILL_SIGNAL_REGION("3lEWmed4"); RECORD_FINAL("3lEWmed4", event->weight()); }
+          if(mllOSSF > 30. and mllOSSF <  50.) { FILL_SIGNAL_REGION("3lEWmed5"); RECORD_FINAL("3lEWmed5", event->weight()); }
         }
         if(debug) std::cout << "3l med done" << std::endl;
 
@@ -791,7 +813,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("2lSTultra6", 26.,  27.9, 5.7)
 
         /// Cutflows
-        COMMIT_CUTFLOWS
       }
 
 
@@ -853,7 +874,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("3lEWmed5", 1., 1.3, 1.1)
 
         /// Cutflows
-        COMMIT_CUTFLOWS
 
         // Covariance matrix
         static const vector< vector<double> > BKGCOV = {
@@ -933,7 +953,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("2lSTultra6", 26.,  27.9, 5.7)
 
         /// Cutflows
-        COMMIT_CUTFLOWS
 
       }
     };

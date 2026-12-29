@@ -364,78 +364,31 @@
   if(UNIQUE)                                                                      \
     uniquePairs(CONTAINER);
 
-/// Preselection, at the start initialize cutflows, at the end fill preselection cutflow
-#define BEGIN_PRESELECTION                                                        \
-  do { if (Gambit::ColliderBit::Cutflow::check_cutflow())                          \
-    _cutflows.fillinit(event->weight()); } while (0);
+/// Diagnostic arguments are evaluated only when this analysis has a cutflow.
+#define DEFINE_CUTFLOW(...) define_cutflow(__VA_ARGS__);
+#define RECORD_CUT(NAME, STEP, W) when_cutflow([&] { record_cut(NAME, STEP, W); })
+#define RECORD_ALL(STEP, W) when_cutflow([&] { record_all(STEP, W); })
+#define RECORD_FINAL(NAME, W) when_cutflow([&] { record_final(NAME, W); })
 
-#define END_PRESELECTION                                                          \
-  do { if (Gambit::ColliderBit::Cutflow::check_cutflow())                          \
-    _cutflows.fillnext(event->weight()); } while (0);
+/// Record the same explicit step on several independent paths.
+#define RECORD_PATHS(STEP, W, ...)                                               \
+  when_cutflow([&] {                                                             \
+    for (const auto& path : {__VA_ARGS__}) record_cut(path, STEP, W);             \
+  })
 
-/// Log current event for one or more signal regions
-#define LOG_CUT_1(A)                                                             \
-  do { if (Gambit::ColliderBit::Cutflow::check_cutflow())                          \
-    _cutflows[A].fillnext(event->weight()); } while (0);
-#define LOG_CUT_2(A,B)                    LOG_CUT_1(A) LOG_CUT_1(B)
-#define LOG_CUT_3(A,B,C)                  LOG_CUT_1(A) LOG_CUT_2(B,C)
-#define LOG_CUT_4(A,B,C,D)                LOG_CUT_1(A) LOG_CUT_3(B,C,D)
-#define LOG_CUT_5(A,B,C,D,E)              LOG_CUT_1(A) LOG_CUT_4(B,C,D,E)
-#define LOG_CUT_6(A,B,C,D,E,F)            LOG_CUT_1(A) LOG_CUT_5(B,C,D,E,F)
-#define LOG_CUT_7(A,B,C,D,E,F,G)          LOG_CUT_1(A) LOG_CUT_6(B,C,D,E,F,G)
-#define LOG_CUT_8(A,B,C,D,E,F,G,H)        LOG_CUT_1(A) LOG_CUT_7(B,C,D,E,F,G,H)
-#define LOG_CUT_9(A,B,C,D,E,F,G,H,I)      LOG_CUT_1(A) LOG_CUT_8(B,C,D,E,F,G,H,I)
-#define LOG_CUT_10(A,B,C,D,E,F,G,H,I,J)   LOG_CUT_1(A) LOG_CUT_9(B,C,D,E,F,G,H,I,J)
-#define LOG_CUT(...)                      VARARG(LOG_CUT, __VA_ARGS__)
+/// A numbered family of paths with a common selection.
+#define RECORD_GROUP(BASE, N, STEP, PASSED, W)                                   \
+  when_cutflow([&] {                                                             \
+    if (PASSED)                                                                  \
+      for (int i = 1; i <= (N); ++i) record_cut((BASE) + std::to_string(i), STEP, W); \
+  })
+#define RECORD_SERIES(BASE, N, STEP, PASSED, W)                                  \
+  when_cutflow([&] {                                                             \
+    for (int i = 1; i <= (N); ++i) record_cuts((BASE) + std::to_string(i), STEP, PASSED, W); \
+  })
 
-// Log specific cuts for a sequential list of signal regions
-#define LOG_CUT_N(SR, N)                                                          \
-  do {                                                                          \
-  if (Gambit::ColliderBit::Cutflow::check_cutflow())                               \
-  for(size_t i=1; i<=N; ++i)                                                      \
-  {                                                                               \
-    str basename(SR);                                                             \
-    str name = basename + std::to_string(i);                                      \
-    _cutflows[name].fillnext(event->weight());                                    \
-  }                                                                             \
-  } while (0);
-
-
-// Log specific cuts for one or more signal region
-#define LOG_CUTS_2(CUTS,A)                                                       \
-  do { if (Gambit::ColliderBit::Cutflow::check_cutflow())                          \
-    _cutflows[A].fillnext(CUTS,event->weight()); } while (0);
-#define LOG_CUTS_3(CUTS,A,B)                   LOG_CUTS_2(CUTS,A) LOG_CUTS_2(CUTS,B)
-#define LOG_CUTS_4(CUTS,A,B,C)                 LOG_CUTS_2(CUTS,A) LOG_CUTS_3(CUTS,B,C)
-#define LOG_CUTS_5(CUTS,A,B,C,D)               LOG_CUTS_2(CUTS,A) LOG_CUTS_4(CUTS,B,C,D)
-#define LOG_CUTS_6(CUTS,A,B,C,D,E)             LOG_CUTS_2(CUTS,A) LOG_CUTS_5(CUTS,B,C,D,E)
-#define LOG_CUTS_7(CUTS,A,B,C,D,E,F)           LOG_CUTS_2(CUTS,A) LOG_CUTS_6(CUTS,B,C,D,E,F)
-#define LOG_CUTS_8(CUTS,A,B,C,D,E,F,G)         LOG_CUTS_2(CUTS,A) LOG_CUTS_7(CUTS,B,C,D,E,F,G)
-#define LOG_CUTS_9(CUTS,A,B,C,D,E,F,G,H)       LOG_CUTS_2(CUTS,A) LOG_CUTS_8(CUTS,B,C,D,E,F,G,H)
-#define LOG_CUTS_10(CUTS,A,B,C,D,E,F,G,H,I)    LOG_CUTS_2(CUTS,A) LOG_CUTS_9(CUTS,B,C,D,E,F,G,H,I)
-#define LOG_CUTS_11(CUTS,A,B,C,D,E,F,G,H,I,J)  LOG_CUTS_2(CUTS,A) LOG_CUTS_10(CUTS,B,C,D,E,F,G,H,I,J)
-#define LOG_CUTS(...)                          VARARG(LOG_CUTS, __VA_ARGS__)
-
-// Log specific cuts for a sequential list of signal regions
-#define LOG_CUTS_N(CUTS, SR, N)                                                   \
-  do {                                                                          \
-  if (Gambit::ColliderBit::Cutflow::check_cutflow())                               \
-  for(size_t i=1; i<=N; ++i)                                                      \
-  {                                                                               \
-    str basename(SR);                                                             \
-    str name = basename + std::to_string(i);                                      \
-    _cutflows[name].fillnext(CUTS,event->weight());                               \
-  }                                                                             \
-  } while (0);
-
-
-/// Fill signal region and cutflow
-#define FILL_SIGNAL_REGION(NAME)                                                  \
-  do {                                                                               \
-    if (Gambit::ColliderBit::Cutflow::check_cutflow())                              \
-      _cutflows[NAME].fillnext(event->weight());                                    \
-    _counters.at(NAME).add_event(event);                                            \
-  } while(0)
+/// Signal counting never looks up a diagnostic path.
+#define FILL_SIGNAL_REGION(NAME) _counters.at(NAME).add_event(event)
 
 /// Commit values for the signal region: predictions, observed and backgrounds
 #define COMMIT_SIGNAL_REGION(NAME, OBS, BKG_CENTRAL, BKG_ERR)                     \
@@ -444,10 +397,6 @@
 /// Commit a covariance matrix
 #define COMMIT_COVARIANCE_MATRIX(COV)                                             \
   set_covariance(COV);
-
-/// Commit cutflows
-#define COMMIT_CUTFLOWS                                                           \
-  add_cutflows(_cutflows);
 
 /// Commit histograms
 #define COMMIT_HISTOGRAMS                                                         \

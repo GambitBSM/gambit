@@ -91,29 +91,31 @@ namespace Gambit {
         set_analysis_name("CMS_SUS_16_048");
         set_luminosity(35.9);
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow(CUTFLOW_NAME, {
-            "All events",
-            "2 mu's with 5 < pT < 30 GeV",
-            "mu's oppositely charged",
-            "pT(mumu) > 3 GeV",
-            "M(mumu) in [4,50] GeV",
-            "M(mumu) veto [9,10.5] GeV",
-            "125 < MET < 200 GeV",
-            "Trigger (0.65 efficiency)",
-            "ISR jet",
-            "HT > 100 GeV",
-            "0.6 < MET/HT < 1.4",
-            "b-tag veto",
-            "M(tautau) veto",
-            "MT(mu_x, MET), x=1,2 < 70 GeV"
-          });
-        #endif
+
       }
 
 
-      void run(const HEPUtils::Event* event) {
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {
+          "All events",
+          "2 mu's with 5 < pT < 30 GeV",
+          "mu's oppositely charged",
+          "pT(mumu) > 3 GeV",
+          "M(mumu) in [4,50] GeV",
+          "M(mumu) veto [9,10.5] GeV",
+          "125 < MET < 200 GeV",
+          "Trigger (0.65 efficiency)",
+          "ISR jet",
+          "HT > 100 GeV",
+          "0.6 < MET/HT < 1.4",
+          "b-tag veto",
+          "M(tautau) veto",
+          "MT(mu_x, MET), x=1,2 < 70 GeV"
+        });
+      }
 
+      void run(const HEPUtils::Event* event) {
         double met = event->met();
 
         // Signal objects
@@ -292,27 +294,27 @@ namespace Gambit {
           if (leadpT>20. && leadpT<30.) _counters.at("SRST9").add_event(event);
         }
 
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          const bool cf0 = true;
-          const bool cf1 = (nSignalMuons == 2);
-          const bool cf2 = (cf1 && OS);
-          const bool cf3 = (cf2 && pT_ll > 3.);
-          const bool cf4 = (cf3 && m_ll > 4. && m_ll < 50.);
-          const bool cf5 = (cf4 && (m_ll < 9. || m_ll > 10.5));
-          const bool cf6 = (cf5 && met > 125. && metcorr > 125. && met < 200.);
-          const bool cf7 = cf6; // trigger step, scaled by 0.65 below
-          const bool cf8 = (cf7 && nSignalJets > 0);
-          const bool cf9 = (cf8 && hT > 100.);
-          const bool cf10 = (cf9 && met/hT < 1.4 && met/hT > 0.6);
-          const bool cf11 = (cf10 && nSignalBJets == 0);
-          const bool cf12 = (cf11 && (mTauTau < 0. || mTauTau > 160.));
-          const bool cf13 = (cf12 && mT.at(0) < 70. && mT.at(1) < 70.);
+          if (cutflow_enabled())
+          {
+            const double w = event->weight();
+            const bool cf0 = true;
+            const bool cf1 = (nSignalMuons == 2);
+            const bool cf2 = (cf1 && OS);
+            const bool cf3 = (cf2 && pT_ll > 3.);
+            const bool cf4 = (cf3 && m_ll > 4. && m_ll < 50.);
+            const bool cf5 = (cf4 && (m_ll < 9. || m_ll > 10.5));
+            const bool cf6 = (cf5 && met > 125. && metcorr > 125. && met < 200.);
+            const bool cf7 = cf6; // trigger step, scaled by 0.65 below
+            const bool cf8 = (cf7 && nSignalJets > 0);
+            const bool cf9 = (cf8 && hT > 100.);
+            const bool cf10 = (cf9 && met/hT < 1.4 && met/hT > 0.6);
+            const bool cf11 = (cf10 && nSignalBJets == 0);
+            const bool cf12 = (cf11 && (mTauTau < 0. || mTauTau > 160.));
+            const bool cf13 = (cf12 && mT.at(0) < 70. && mT.at(1) < 70.);
 
-          _cutflows[CUTFLOW_NAME].fillinit(w);
-          _cutflows[CUTFLOW_NAME].fillnext({cf0, cf1, cf2, cf3, cf4, cf5, cf6}, w);
-          _cutflows[CUTFLOW_NAME].fillnext({cf7, cf8, cf9, cf10, cf11, cf12, cf13}, 0.65*w);
-        #endif
+            record_cuts(CUTFLOW_NAME, 1, {cf0, cf1, cf2, cf3, cf4, cf5, cf6}, w);
+            record_cuts(CUTFLOW_NAME, 8, {cf7, cf8, cf9, cf10, cf11, cf12, cf13}, 0.65*w);
+          }
       }
 
 
@@ -351,7 +353,6 @@ namespace Gambit {
 
         set_covariance(BKGCOV);
 
-        COMMIT_CUTFLOWS
       }
 
 
@@ -403,14 +404,12 @@ namespace Gambit {
 
         set_covariance(BKGCOV);
 
-        COMMIT_CUTFLOWS
       }
 
     };
 
     // Factory fn
     DEFINE_ANALYSIS_FACTORY(CMS_SUS_16_048_stop)
-
 
 
     //
@@ -438,7 +437,6 @@ namespace Gambit {
         add_result(SignalRegionData(_counters.at("SREW11"), 2.,  {1.5, 0.8}));
         add_result(SignalRegionData(_counters.at("SREW12"), 0.,  {1.2, 0.6}));
 
-        COMMIT_CUTFLOWS
       }
 
     };
@@ -469,7 +467,6 @@ namespace Gambit {
         add_result(SignalRegionData(_counters.at("SRST8"),  11., {10.0,1.9}));
         add_result(SignalRegionData(_counters.at("SRST9"),  9.,  {10.0,2.5}));
 
-        COMMIT_CUTFLOWS
       }
 
     };

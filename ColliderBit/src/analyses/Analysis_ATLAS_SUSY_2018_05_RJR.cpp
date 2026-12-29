@@ -13,7 +13,6 @@
 #include "gambit/cmake/restframes_variables.hpp"
 #ifndef EXCLUDE_ROOT
 #ifndef EXCLUDE_RESTFRAMES
-//#define CHECK_CUTFLOW
 
 #include <vector>
 #include <cmath>
@@ -31,7 +30,6 @@
 #include "RestFrames/RestFrames.hh"
 #include "TLorentzVector.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -154,10 +152,6 @@ namespace Gambit
 
         set_analysis_name("ATLAS_SUSY_2018_05_RJR");
         set_luminosity(139);
-
-        _cutflows.addCutflow("SR2L_low", {"Trigger and 2 signal leptons", "Preselection", "0.35 < HPP11/HPP41 < 0.60", "pTlabPP/(pTlabPP+HTPP11) < 0.05", "min(dPhi(j1/j2,ptmiss))<2.4", "HPP41 > 400 GeV",});
-
-        _cutflows.addCutflow("SR2L_ISR", {"Pre-selection", "80 GeV < mZ < 100 GeV", "50 GeV < mJ < 110 GeV", "dPhiCMISR > 2.8", "0.4 < RISR < 0.75", "pTCMISR > 180 GeV","pTCM_I > 100 GeV","pTCM < 30 GeV"});
 
 
         // Recursive jigsaw setup
@@ -344,12 +338,17 @@ namespace Gambit
 
 
         }
+      }
 
+      void book_diagnostics() override
+      {
+        define_cutflow("SR2L_low", {"Trigger and 2 signal leptons", "Preselection", "0.35 < HPP11/HPP41 < 0.60", "pTlabPP/(pTlabPP+HTPP11) < 0.05", "min(dPhi(j1/j2,ptmiss))>2.4", "HPP41 > 400 GeV",});
+
+        define_cutflow("SR2L_ISR", {"Pre-selection", "80 GeV < mZ < 100 GeV", "50 GeV < mJ < 110 GeV", "dPhiCMISR > 2.8", "0.4 < RISR < 0.75", "pTCMISR > 180 GeV","pTCM_I > 100 GeV","pTCM < 30 GeV"});
       }
 
       void run(const HEPUtils::Event* event)
       {
-
         // Clear
         LAB_2L2J->ClearEvent();
         LAB_comb->ClearEvent();
@@ -657,21 +656,19 @@ namespace Gambit
 
             // Now fill the low mass cutflow
             // Note: pre-selection is already applied so first cut won't match
-            #ifdef CHECK_CUTFLOW
-              const double w = event->weight();
-              _cutflows.fillinit(w);
+              if (cutflow_enabled())
+              {
 
-              vector<str> SR2L_low = {"Trigger and 2 signal leptons", "Preselection", "0.35 < HPP11/HPP41 < 0.60", "pTlabPP/(pTlabPP+HTPP11) < 0.05", "min(dPhi(j1/j2,ptmiss))>2.4", "HPP41 > 400 GeV"};
 
-              bool cut_presel = cut_2lep && cut_2jets && m_foundSFOS && nbjets==0 && signalJets[0]->pT()>30. && signalJets[1]->pT()>30. && Zmass>80. && Zmass<100.  && mjj>70. && mjj<90.;
+                bool cut_presel = cut_2lep && cut_2jets && m_foundSFOS && nbjets==0 && signalJets[0]->pT()>30. && signalJets[1]->pT()>30. && Zmass>80. && Zmass<100.  && mjj>70. && mjj<90.;
 
-              _cutflows["SR2L_low"].fillnext({cut_2lep,
-                                              cut_presel,
-                                              R_H2PP_H5PP>0.35 && R_H2PP_H5PP<0.6,
-                                              RPT_HT5PP<0.05,
-                                              mindphi>2.4,
-                                              H5PP>400.}, w);
-            #endif
+                record_cuts("SR2L_low", 1, {cut_2lep,
+                                                cut_presel,
+                                                R_H2PP_H5PP>0.35 && R_H2PP_H5PP<0.6,
+                                                RPT_HT5PP<0.05,
+                                                mindphi>2.4,
+                                                H5PP>400.}, event->weight());
+              }
 
             // Intermediate
             //Not used in paper, despite being in ATLAS code snippet!
@@ -807,16 +804,17 @@ namespace Gambit
               // Note the cutflow table has a mistake in the last cut
               // (< 30 GeV instead of < 20 GeV)
 
-              #ifdef CHECK_CUTFLOW
-                _cutflows["SR2L_ISR"].fillnext({cut_preselISR,
-                                                MZ>80. && MZ<100.,
-                                                MJ>50. && MJ<110.,
-                                                dphiISRI>2.8,
-                                                RISR>0.4 && RISR<0.75,
-                                                PTISR>180.,
-                                                PTI>100.,
-                                                PTCM<20.}, w);
-              #endif
+                if (cutflow_enabled())
+                {
+                  record_cuts("SR2L_ISR", 1, {cut_preselISR,
+                                                  MZ>80. && MZ<100.,
+                                                  MJ>50. && MJ<110.,
+                                                  dphiISRI>2.8,
+                                                  RISR>0.4 && RISR<0.75,
+                                                  PTISR>180.,
+                                                  PTI>100.,
+                                                  PTCM<20.}, event->weight());
+                }
 
             }
 
@@ -833,7 +831,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR2L_Low"), 39., {42., 9}));
         add_result(SignalRegionData(_counters.at("SR2L_ISR"), 30., {31., 9}));
 
-        COMMIT_CUTFLOWS
       }
 
 

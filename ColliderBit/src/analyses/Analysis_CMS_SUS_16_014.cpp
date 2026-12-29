@@ -29,9 +29,7 @@ namespace Gambit
 
       Analysis_CMS_SUS_16_014()
       {
-        #ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CUTFLOW_NAME, {"Njet >= 3", "HT > 300", "HTmiss > 300", "Nmuon = 0", "Nelectron = 0", "Nhadron = 0 (no-op)", "Dphi_htmiss_j1", "Dphi_htmiss_j2", "Dphi_htmiss_j3", "Dphi_htmiss_j4"});
-        #endif
+
 
         // Numbers passing cuts
         _counters["SR1"] = EventCounter("SR1");
@@ -53,12 +51,13 @@ namespace Gambit
       }
 
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {"Njet >= 3", "HT > 300", "HTmiss > 300", "Nmuon = 0", "Nelectron = 0", "Nhadron = 0 (no-op)", "Dphi_htmiss_j1", "Dphi_htmiss_j2", "Dphi_htmiss_j3", "Dphi_htmiss_j4"});
+      }
+
       void run(const Event* event)
       {
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fillinit();
-        #endif
-
         // FinalState isofs(Cuts::abseta < 3.0 && Cuts::abspid != PID::ELECTRON && Cuts::abspid != PID::MUON);
         // FinalState cfs(Cuts::abseta < 2.5 && Cuts::abscharge != 0);
 
@@ -71,27 +70,21 @@ namespace Gambit
           if (jet->abseta() < 5.0) jets50.push_back(jet);
         }
         if (jets24.size() < 3) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(1);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
         // HT cut
         double sumptj = 0;
         for (const Jet* j : jets24) sumptj += j->pT();
         const double ht = sumptj;
         if (ht < 300) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(2);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
         // HTmiss cut, from full set of jets
         P4 htvec;
         for (const Jet* jet : jets50) htvec += jet->mom();
         const double htmiss = htvec.pT();
         if (htmiss < 300) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(3);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
 
         // Get baseline electrons
@@ -144,13 +137,9 @@ namespace Gambit
 
         // Veto the event if there are any remaining baseline leptons
         if (!muons.empty()) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(4);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
         if (!elecs.empty()) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(5);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight());
 
 
         /// @todo Need access to charged hadrons to do this isolation
@@ -174,28 +163,18 @@ namespace Gambit
         //   const double mT = sqrt( t.mass2() + 2*(t.Et()*ptmiss - t->pT()*ptmiss*cos(deltaPhi(t,ptmissvec))) );
         //   if (mT < 100 && t->pT() < ptcut) vetoEvent;
         // }
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(6);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight());
 
 
         // Lead jets isolation from Htmiss
         if (deltaPhi(-htvec, jets24[0]->mom()) < 0.5) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(7);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight());
         if (deltaPhi(-htvec, jets24[1]->mom()) < 0.5) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(8);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 8, event->weight());
         if (deltaPhi(-htvec, jets24[2]->mom()) < 0.3) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(9);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 9, event->weight());
         if (jets24.size() >= 4 && deltaPhi(-htvec, jets24[3]->mom()) < 0.3) return;
-        #ifdef CHECK_CUTFLOW
-          _cutflows[CUTFLOW_NAME].fill(10);
-        #endif
+          if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 10, event->weight());
 
 
         ////////
@@ -279,7 +258,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR11"), 316., {385., 33.0} ));
         add_result(SignalRegionData(_counters.at("SR12"), 17., {15.9, 5.47} ));
 
-        COMMIT_CUTFLOWS;
       }
 
 

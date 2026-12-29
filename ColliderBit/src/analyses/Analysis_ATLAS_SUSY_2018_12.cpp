@@ -14,7 +14,6 @@ using namespace std;
 // Renamed from: 
 //        Analysis_ATLAS_13TeV_0LEPStop_139invfb
 
-// #define CHECK_CUTFLOW
 
 /* The ATLAS 0 lepton direct stop analysis
 
@@ -109,151 +108,149 @@ namespace Gambit
           {"SRD1", EventCounter("SRD1")},
           {"SRD2", EventCounter("SRD2")},
         };
+      }
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows.addCutflow("SRATT",
-            {"MET > 250.",
-             "njets >= 4",
-             "nbjets >=2",
-             "Lepton veto",
-             "pT j4 > 40 GeV",
-             "pT j2 > 80 GeV",
-             "|dPhi(pT1-4, MET)| > 0.4",
-             "Pass MET trigger",
-             "S > 5",
-             "mTbmin > 50 GeV",
-             "tau veto",
-             "mTbmin > 200 GeV",
-             "m1(R=1.2) > 120 GeV",
-             "m2(R=1.2) > 120 GeV",
-             "mT2, chi^2 > 450 GeV",
-             "m1(R=0.8) > 60 GeV",
-             "S > 25",
-             "j1(R=1.2)",
-             "j2(R=1.2)",
-             "deltaR(b1.b2) > 1",});
+      void book_diagnostics() override
+      {
+        define_cutflow("SRATT",
+          {"MET > 250.",
+           "njets >= 4",
+           "nbjets >=2",
+           "Lepton veto",
+           "pT j4 > 40 GeV",
+           "pT j2 > 80 GeV",
+           "|dPhi(pT1-4, MET)| > 0.4",
+           "Pass MET trigger",
+           "S > 5",
+           "mTbmin > 50 GeV",
+           "tau veto",
+           "mTbmin > 200 GeV",
+           "m1(R=1.2) > 120 GeV",
+           "m2(R=1.2) > 120 GeV",
+           "mT2, chi^2 > 450 GeV",
+           "m1(R=0.8) > 60 GeV",
+           "S > 25",
+           "j1(R=1.2)",
+           "j2(R=1.2)",
+           "deltaR(b1.b2) > 1",});
 
-          _cutflows.addCutflow("SRATW",
-            {"MET > 250.",
-             "njets >= 4",
-             "nbjets >=2",
-             "Lepton veto",
-             "pT j4 > 40 GeV",
-             "pT j2 > 80 GeV",
-             "|dPhi(pT1-4, MET)| > 0.4",
-             "Pass MET trigger",
-             "S > 5",
-             "mTbmin > 50 GeV",
-             "tau veto",
-             "mTbmin > 200 GeV",
-             "m1(R=1.2) > 120 GeV",
-             "m2(R=1.2) > 60 GeV",
-             "m2(R=1.2) < 120 GeV",
-             "mT2, chi^2 > 450 GeV",
-             "m1(R=0.8) > 60 GeV",
-             "S > 25",
-             "j1(R=1.2)",});
+        define_cutflow("SRATW",
+          {"MET > 250.",
+           "njets >= 4",
+           "nbjets >=2",
+           "Lepton veto",
+           "pT j4 > 40 GeV",
+           "pT j2 > 80 GeV",
+           "|dPhi(pT1-4, MET)| > 0.4",
+           "Pass MET trigger",
+           "S > 5",
+           "mTbmin > 50 GeV",
+           "tau veto",
+           "mTbmin > 200 GeV",
+           "m1(R=1.2) > 120 GeV",
+           "m2(R=1.2) > 60 GeV",
+           "m2(R=1.2) < 120 GeV",
+           "mT2, chi^2 > 450 GeV",
+           "m1(R=0.8) > 60 GeV",
+           "S > 25",
+           "j1(R=1.2)",});
 
-          _cutflows.addCutflow("SRAT0", 
-            {"MET > 250.",
-             "njets >= 4",
-             "nbjets >=2",
-             "Lepton veto",
-             "pT j4 > 40 GeV",
-             "pT j2 > 80 GeV",
-             "|dPhi(pT1-4, MET)| > 0.4",
-             "Pass MET trigger",
-             "S > 5",
-             "mTbmin > 50 GeV",
-             "tau veto",
-             "mTbmin > 200 GeV",
-             "m1(R=1.2) > 120 GeV",
-             "m2(R=1.2) < 60 GeV",
-             "mT2, chi^2 > 450 GeV",
-             "m1(R=0.8) > 60 GeV",
-             "S > 25",
-             "j1(R=1.2)",});
-        
-          _cutflows.addCutflow("SRB", 
-            {"MET > 250.",
-             "njets >= 4",
-             "nbjets >=2",
-             "Lepton veto",
-             "pT j4 > 40 GeV",
-             "pT j2 > 80 GeV",
-             "|dPhi(pT1-4, MET)| > 0.4",
-             "Pass MET trigger",
-             "S > 5",
-             "mTbmin > 50 GeV",
-             "tau veto",
-             "mTbmin > 200 GeV",
-             "mTbmax > 200 GeV",
-             "deltaR(b1.b2) > 1.4",
-             "m1(R=1.2) > 120 GeV",
-             "mT2, chi^2 < 450 GeV",
-             "S > 14",
-             "m2(R=1.2) > 120 GeV (SRB-TT)",
-             "60 <= m2(R=1.2) <= 120 GeV (SRB-TW)",
-             "m2(R=1.2) <60 GeV (SRB-T0)",});
+        define_cutflow("SRAT0",
+          {"MET > 250.",
+           "njets >= 4",
+           "nbjets >=2",
+           "Lepton veto",
+           "pT j4 > 40 GeV",
+           "pT j2 > 80 GeV",
+           "|dPhi(pT1-4, MET)| > 0.4",
+           "Pass MET trigger",
+           "S > 5",
+           "mTbmin > 50 GeV",
+           "tau veto",
+           "mTbmin > 200 GeV",
+           "m1(R=1.2) > 120 GeV",
+           "m2(R=1.2) < 60 GeV",
+           "mT2, chi^2 > 450 GeV",
+           "m1(R=0.8) > 60 GeV",
+           "S > 25",
+           "j1(R=1.2)",});
 
-          _cutflows.addCutflow("SRD0", 
-            {"Leading jet tight cleaning",
-             "Pass MET trigger",
-             "MET > 250.",
-             "Lepton veto",
-             "pT jISR >= 250 GeV",
-             "|dPhi(pTjISR, MET)| > 2.4",
-             "|dPhi(MET,pTmissTrack)| < Pi/3",
-             "ETmissTrack > 30 GeV", 
-             "MET/Sqrt(HT) >= 26 Sqrt(GeV)", 
-             "Nbtrack > 0", 
-             "Nb == 0",
-             "|dPhi(pT1btrack, pT2btrack)| < 2.5", 
-             "pT1btrack < 50", 
-             "|dPhi(pT1,1-4, pTjISR)| < 1.2", 
-             "|dPhimin(pT1-4, MET)| > 0.4",
-             "max|dPhi(pTjISR, pTbtrack)| > 2.2", 
-             "No track jet and jet overlap",});
+        define_cutflow("SRB",
+          {"MET > 250.",
+           "njets >= 4",
+           "nbjets >=2",
+           "Lepton veto",
+           "pT j4 > 40 GeV",
+           "pT j2 > 80 GeV",
+           "|dPhi(pT1-4, MET)| > 0.4",
+           "Pass MET trigger",
+           "S > 5",
+           "mTbmin > 50 GeV",
+           "tau veto",
+           "mTbmin > 200 GeV",
+           "mTbmax > 200 GeV",
+           "deltaR(b1.b2) > 1.4",
+           "m1(R=1.2) > 120 GeV",
+           "mT2, chi^2 < 450 GeV",
+           "S > 14",
+           "m2(R=1.2) > 120 GeV (SRB-TT)",
+           "60 <= m2(R=1.2) <= 120 GeV (SRB-TW)",
+           "m2(R=1.2) <60 GeV (SRB-T0)",});
 
-          _cutflows.addCutflow("SRD1", 
-            {"Leading jet tight cleaning",
-             "Pass MET trigger",
-             "MET > 250.",
-             "Lepton veto",
-             "pT jISR >= 250 GeV",
-             "|dPhi(pTjISR, MET)| > 2.4",
-             "|dPhi(MET,pTmissTrack)| < Pi/3",
-             "ETmissTrack > 30 GeV", 
-             "pT1btrack > 10",
-             "MET/Sqrt(HT) >= 22 Sqrt(GeV)", 
-             "Nbtrack > 0", 
-             "Nb == 1",
-             "pT1btrack < 40", 
-             "|dPhi(pTjISR, pT1b)| > 2.2", 
-             "|eta1b| < 1.6",
-             "|dPhi(pT1,1-4, pTjISR)| > 1.2",
-             "No track jet and jet overlap",});
+        define_cutflow("SRD0",
+          {"Leading jet tight cleaning",
+           "Pass MET trigger",
+           "MET > 250.",
+           "Lepton veto",
+           "pT jISR >= 250 GeV",
+           "|dPhi(pTjISR, MET)| > 2.4",
+           "|dPhi(MET,pTmissTrack)| < Pi/3",
+           "ETmissTrack > 30 GeV",
+           "MET/Sqrt(HT) >= 26 Sqrt(GeV)",
+           "Nbtrack > 0",
+           "Nb == 0",
+           "|dPhi(pT1btrack, pT2btrack)| < 2.5",
+           "pT1btrack < 50",
+           "|dPhi(pT1,1-4, pTjISR)| < 1.2",
+           "|dPhimin(pT1-4, MET)| > 0.4",
+           "max|dPhi(pTjISR, pTbtrack)| > 2.2",
+           "No track jet and jet overlap",});
 
-          _cutflows.addCutflow("SRD2", 
-            {"Leading jet tight cleaning",
-             "Pass MET trigger",
-             "MET > 250.",
-             "Lepton veto",
-             "pT jISR >= 250 GeV",
-             "|dPhi(pTjISR, MET)| > 2.4",
-             "|dPhi(MET,pTmissTrack)| < Pi/3",
-             "ETmissTrack > 30 GeV", 
-             "MET/Sqrt(HT) >= 22 Sqrt(GeV)", 
-             "Nb >= 2",
-             "|dPhi(pTjISR, pT1btrack)| > 2.2", 
-             "|dPhi(pTjISR, pT2btrack)| > 1.6", 
-             "pT1b < 175", 
-             "pT1b > 0", 
-             "|eta2b| < 1.2", });
-        
-        #endif
+        define_cutflow("SRD1",
+          {"Leading jet tight cleaning",
+           "Pass MET trigger",
+           "MET > 250.",
+           "Lepton veto",
+           "pT jISR >= 250 GeV",
+           "|dPhi(pTjISR, MET)| > 2.4",
+           "|dPhi(MET,pTmissTrack)| < Pi/3",
+           "ETmissTrack > 30 GeV",
+           "pT1btrack > 10",
+           "MET/Sqrt(HT) >= 22 Sqrt(GeV)",
+           "Nbtrack > 0",
+           "Nb == 1",
+           "pT1btrack < 40",
+           "|dPhi(pTjISR, pT1b)| > 2.2",
+           "|eta1b| < 1.6",
+           "|dPhi(pT1,1-4, pTjISR)| > 1.2",
+           "No track jet and jet overlap",});
 
-
+        define_cutflow("SRD2",
+          {"Leading jet tight cleaning",
+           "Pass MET trigger",
+           "MET > 250.",
+           "Lepton veto",
+           "pT jISR >= 250 GeV",
+           "|dPhi(pTjISR, MET)| > 2.4",
+           "|dPhi(MET,pTmissTrack)| < Pi/3",
+           "ETmissTrack > 30 GeV",
+           "MET/Sqrt(HT) >= 22 Sqrt(GeV)",
+           "Nb >= 2",
+           "|dPhi(pTjISR, pT1btrack)| > 2.2",
+           "|dPhi(pTjISR, pT2btrack)| > 1.6",
+           "pT1b < 175",
+           "pT1b > 0",
+           "|eta2b| < 1.2", });
       }
 
       void run(const HEPUtils::Event* event)
@@ -532,7 +529,6 @@ namespace Gambit
         }
 
 
-
         //Chi2 method (Same as stop0L2015.cxx)
         float realWMass = 80.385;
         float realTopMass = 173.210;
@@ -729,156 +725,156 @@ namespace Gambit
         if ( SRD1 ) _counters.at("SRD1").add_event(event);
         if ( SRD2 ) _counters.at("SRD2").add_event(event);
 
-        #ifdef CHECK_CUTFLOW
-          // Now fill the cutflows
-          const double w = event->weight();
-
-          _cutflows.fillinit(w);
-
-          _cutflows["SRATT"].fillnext({
-            Met > 250.,
-            nSignalJets >=4,
-            nBJets >=2 && accbtag_SRA,
-            nLep == 0,
-            nSignalJets >=4 && signalJets[3]->pT() > 40,
-            nSignalJets >=2 && signalJets[1]->pT() > 80,
-            dPhiJetMetMin4>0.4,
-            true,
-            MetSig > 5,
-            MtBMin > 50.,
-            !hasTaus,
-            MtBMin > 200.,
-            AntiKt12M_0>120.,
-            AntiKt12M_1>120,
-            MT2Chi2 > 450,
-            AntiKt8M_0 > 60.,
-            MetSig > 25.,
-            NCloseByBJets12Leading >= 1,
-            NCloseByBJets12Subleading >= 1,
-            DRBB > 1.}, w);
-
-          _cutflows["SRATW"].fillnext({
-            Met > 250.,
-            nSignalJets >=4,
-            nBJets >=2 && accbtag_SRA,
-            nLep == 0,
-            nSignalJets >=4 && signalJets[3]->pT() > 40,
-            nSignalJets >=2 && signalJets[1]->pT() > 80,
-            dPhiJetMetMin4>0.4,
-            true,
-            MetSig > 5,
-            MtBMin > 50.,
-            !hasTaus,
-            MtBMin > 200.,
-            AntiKt12M_0>120.,
-            AntiKt12M_1>60.,
-            AntiKt12M_1<120.,
-            MT2Chi2 > 450.,
-            AntiKt8M_0 > 60.,
-            MetSig > 25.,
-            NCloseByBJets12Leading >= 1},w);
-
-          _cutflows["SRAT0"].fillnext({
-            Met > 250.,
-            nSignalJets >=4,
-            nBJets >=2 && accbtag_SRA,
-            nLep == 0,
-            nSignalJets >=4 && signalJets[3]->pT() > 40,
-            nSignalJets >=2 && signalJets[1]->pT() > 80,
-            dPhiJetMetMin4>0.4,
-            true,
-            MetSig > 5,
-            MtBMin > 50.,
-            !hasTaus,
-            MtBMin > 200.,
-            AntiKt12M_0>120.,
-            AntiKt12M_1<60,
-            MT2Chi2 > 450,
-            AntiKt8M_0 > 60.,
-            MetSig > 25.,
-            NCloseByBJets12Leading >= 1,}, w);
-
-          _cutflows["SRB"].fillnext({
-            Met > 250.,
-            nSignalJets >=4,
-            nBJets >=2,
-            nLep == 0,
-            nSignalJets >=4 && signalJets[3]->pT() > 40,
-            nSignalJets >=2 && signalJets[1]->pT() > 80,
-            dPhiJetMetMin4>0.4,
-            true,
-            MetSig > 5,
-            MtBMin > 50.,
-            !hasTaus,
-            MtBMin > 200.,
-            MtBMax > 200.,
-            DRBB > 1.4,
-            AntiKt12M_0>120.,
-            MT2Chi2 < 450,
-            MetSig > 14.,}, w);
-            if (SRB)
-            {
-              if (AntiKt12M_1 > 120.) _cutflows["SRB"].fill(18, true, w);
-              if (AntiKt12M_1 > 60. && AntiKt12M_1 <= 120.) _cutflows["SRB"].fill(19, true, w);
-              if (AntiKt12M_1 <= 60.) _cutflows["SRB"].fill(20, true, w);
-            }
-
-          _cutflows["SRD0"].fillnext({
-            nonBJets.size() > 0,
-            true,
-            Met > 250.,
-            nLep == 0,
-            nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
-            nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
-            true,
-            true,
-            HtSig > 26.,
-            true,
-            nBJets == 0,
-            true,
-            true,
-            true,
-            dPhiJetMetMin4 > 0.4,
-            true,
-            true,}, w);
+          if (cutflow_enabled())
+          {
+            // Now fill the cutflows
+            const double w = event->weight();
 
 
-          _cutflows["SRD1"].fillnext({
-            nonBJets.size() > 0,
-            true,
-            Met > 250.,
-            nLep == 0,
-            nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
-            nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
-            true,
-            true,
-            true,
-            HtSig >= 22.,
-            true,
-            signalBJets.size() == 1,
-            true,
-            signalBJets.size() == 1 && nonBJets.size() > 0 && signalBJets[0]->mom().deltaPhi(nonBJets[0]->mom()) > 2.2,
-            signalBJets.size() == 1 && fabs(signalBJets[0]->eta())<1.6,
-            true,
-            true}, w);
+            record_cuts("SRATT", 1, {
+              Met > 250.,
+              nSignalJets >=4,
+              nBJets >=2 && accbtag_SRA,
+              nLep == 0,
+              nSignalJets >=4 && signalJets[3]->pT() > 40,
+              nSignalJets >=2 && signalJets[1]->pT() > 80,
+              dPhiJetMetMin4>0.4,
+              true,
+              MetSig > 5,
+              MtBMin > 50.,
+              !hasTaus,
+              MtBMin > 200.,
+              AntiKt12M_0>120.,
+              AntiKt12M_1>120,
+              MT2Chi2 > 450,
+              AntiKt8M_0 > 60.,
+              MetSig > 25.,
+              NCloseByBJets12Leading >= 1,
+              NCloseByBJets12Subleading >= 1,
+              DRBB > 1.}, w);
 
-          _cutflows["SRD2"].fillnext({
-            nonBJets.size() > 0,
-            true,
-            Met > 250.,
-            nLep == 0,
-            nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
-            nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
-            true,
-            true,
-            HtSig >= 22.,
-            signalBJets.size() >=2,
-            signalBJets.size() >=2 && nonBJets.size() > 0 && signalBJets[0]->mom().deltaPhi(nonBJets[0]->mom())>2.2,
-            signalBJets.size() >=2 && nonBJets.size() > 0 && signalBJets[1]->mom().deltaPhi(nonBJets[0]->mom())>1.6,
-            signalBJets.size() >=2 && signalBJets[0]->pT()<175.,
-            signalBJets.size() >=2 && signalBJets[0]->pT() > 0.,
-            signalBJets.size() >=2 && fabs(signalBJets[1]->eta())<1.2,}, w); 
-        #endif
+            record_cuts("SRATW", 1, {
+              Met > 250.,
+              nSignalJets >=4,
+              nBJets >=2 && accbtag_SRA,
+              nLep == 0,
+              nSignalJets >=4 && signalJets[3]->pT() > 40,
+              nSignalJets >=2 && signalJets[1]->pT() > 80,
+              dPhiJetMetMin4>0.4,
+              true,
+              MetSig > 5,
+              MtBMin > 50.,
+              !hasTaus,
+              MtBMin > 200.,
+              AntiKt12M_0>120.,
+              AntiKt12M_1>60.,
+              AntiKt12M_1<120.,
+              MT2Chi2 > 450.,
+              AntiKt8M_0 > 60.,
+              MetSig > 25.,
+              NCloseByBJets12Leading >= 1}, w);
+
+            record_cuts("SRAT0", 1, {
+              Met > 250.,
+              nSignalJets >=4,
+              nBJets >=2 && accbtag_SRA,
+              nLep == 0,
+              nSignalJets >=4 && signalJets[3]->pT() > 40,
+              nSignalJets >=2 && signalJets[1]->pT() > 80,
+              dPhiJetMetMin4>0.4,
+              true,
+              MetSig > 5,
+              MtBMin > 50.,
+              !hasTaus,
+              MtBMin > 200.,
+              AntiKt12M_0>120.,
+              AntiKt12M_1<60,
+              MT2Chi2 > 450,
+              AntiKt8M_0 > 60.,
+              MetSig > 25.,
+              NCloseByBJets12Leading >= 1,}, w);
+
+            record_cuts("SRB", 1, {
+              Met > 250.,
+              nSignalJets >=4,
+              nBJets >=2,
+              nLep == 0,
+              nSignalJets >=4 && signalJets[3]->pT() > 40,
+              nSignalJets >=2 && signalJets[1]->pT() > 80,
+              dPhiJetMetMin4>0.4,
+              true,
+              MetSig > 5,
+              MtBMin > 50.,
+              !hasTaus,
+              MtBMin > 200.,
+              MtBMax > 200.,
+              DRBB > 1.4,
+              AntiKt12M_0>120.,
+              MT2Chi2 < 450,
+              MetSig > 14.,}, w);
+              if (SRB)
+              {
+                if (AntiKt12M_1 > 120.) record_cut("SRB", 18, w);
+                if (AntiKt12M_1 > 60. && AntiKt12M_1 <= 120.) record_cut("SRB", 19, w);
+                if (AntiKt12M_1 <= 60.) record_cut("SRB", 20, w);
+              }
+
+            record_cuts("SRD0", 1, {
+              nonBJets.size() > 0,
+              true,
+              Met > 250.,
+              nLep == 0,
+              nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
+              nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
+              true,
+              true,
+              HtSig > 26.,
+              true,
+              nBJets == 0,
+              true,
+              true,
+              true,
+              dPhiJetMetMin4 > 0.4,
+              true,
+              true,}, w);
+
+
+            record_cuts("SRD1", 1, {
+              nonBJets.size() > 0,
+              true,
+              Met > 250.,
+              nLep == 0,
+              nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
+              nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
+              true,
+              true,
+              true,
+              HtSig >= 22.,
+              true,
+              signalBJets.size() == 1,
+              true,
+              signalBJets.size() == 1 && nonBJets.size() > 0 && signalBJets[0]->mom().deltaPhi(nonBJets[0]->mom()) > 2.2,
+              signalBJets.size() == 1 && fabs(signalBJets[0]->eta())<1.6,
+              true,
+              true}, w);
+
+            record_cuts("SRD2", 1, {
+              nonBJets.size() > 0,
+              true,
+              Met > 250.,
+              nLep == 0,
+              nonBJets.size() > 0 && nonBJets[0]->pT()>250.,
+              nonBJets.size() > 0 && nonBJets[0]->mom().deltaR_eta(metVec) > 2.4,
+              true,
+              true,
+              HtSig >= 22.,
+              signalBJets.size() >=2,
+              signalBJets.size() >=2 && nonBJets.size() > 0 && signalBJets[0]->mom().deltaPhi(nonBJets[0]->mom())>2.2,
+              signalBJets.size() >=2 && nonBJets.size() > 0 && signalBJets[1]->mom().deltaPhi(nonBJets[0]->mom())>1.6,
+              signalBJets.size() >=2 && signalBJets[0]->pT()<175.,
+              signalBJets.size() >=2 && signalBJets[0]->pT() > 0.,
+              signalBJets.size() >=2 && fabs(signalBJets[1]->eta())<1.2,}, w);
+          }
 
         return;
       }
@@ -895,7 +891,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SRD1"), 4., { 3.1, 1.0}));
         add_result(SignalRegionData(_counters.at("SRD2"), 10., { 12.2, 1.5}));
         
-        COMMIT_CUTFLOWS;
         return;
       }
 

@@ -138,61 +138,45 @@ namespace Gambit
           terms.push_back(term);
         }
 
-        /// Serialise raw cut counts and cumulative/incremental acceptances.
-        /// Use JSON null when an acceptance has no positive denominator.
-        nlohmann::json build_cutflows_json(const Cutflows& cutflows)
+        /// Raw weighted moments and read-only display columns share one row definition.
+        nlohmann::json build_cutflows_json(const AnalysisData& analysis, const CutflowReferences& refs)
         {
-          nlohmann::json cutflows_json = nlohmann::json::array();
-          if (!Cutflow::check_cutflow()) return cutflows_json;
-
-          for (const Cutflow& cutflow : cutflows.cfs)
+          auto result = nlohmann::json::array();
+          if (!analysis.cutflows) return result;
+          const double factor = analysis.cutflows->yield_factor;
+          for (const auto& cf : analysis.cutflows->cfs)
           {
-            nlohmann::json cutflow_json;
-            cutflow_json["name"] = cutflow.name;
-            nlohmann::json cuts_json = nlohmann::json::array();
-            const double initial_count =
-              (cutflow.counts.empty() ? 0.0 : cutflow.counts.front());
-
-            for (std::size_t i = 0; i < cutflow.counts.size(); ++i)
+            const auto* ref = cutflow_reference(refs, analysis.analysis_name, cf.name);
+            const auto rows = cutflow_rows(cf, factor, ref);
+            nlohmann::json path = {{"name", cf.name}, {"yield_factor", factor}};
+            if (ref) path["reference"] = {{"cut", ref->first}, {"target", ref->second}};
+            auto& cuts = path["cuts"] = nlohmann::json::array();
+            for (size_t i = 0; i < rows.size(); ++i)
             {
-              nlohmann::json cut_json;
-              cut_json["cut_index"] = i;
-              cut_json["cut_name"] =
-                (i == 0)
-                  ? "initial"
-                  : ((i - 1 < cutflow.cuts.size()) ? cutflow.cuts.at(i - 1) : "unknown_cut");
-              cut_json["count"] = cutflow.counts.at(i);
-
-              if (initial_count > 0.0)
+              const auto& c = cf.counts[i];
+              const auto& row = rows[i];
+              nlohmann::json cut = {{"cut_index", i}, {"cut_name", row.label},
+                                    {"parent", cf.parents[i]}, {"n", c.n}, {"count", c.sumW},
+                                    {"sumW", c.sumW}, {"sumW2", c.sumW2},
+                                    {"yield", row.yield}, {"mc_stat", row.mc_error}};
+              const auto put = [&](const std::string& key, double value, const char* reason)
               {
-                cut_json["acceptance_cumulative"] = cutflow.counts.at(i) / initial_count;
-              }
-              else
-              {
-                cut_json["acceptance_cumulative"] = nullptr;
-              }
-
-              if (i == 0)
-              {
-                cut_json["acceptance_incremental"] = nullptr;
-              }
-              else if (cutflow.counts.at(i - 1) > 0.0)
-              {
-                cut_json["acceptance_incremental"] = cutflow.counts.at(i) / cutflow.counts.at(i - 1);
-              }
-              else
-              {
-                cut_json["acceptance_incremental"] = nullptr;
-              }
-
-              cuts_json.push_back(cut_json);
+                if (std::isfinite(value)) cut[key] = value;
+                else
+                {
+                  cut[key] = nullptr;
+                  cut[key + "_reason"] = reason;
+                }
+              };
+              put("acceptance_cumulative", row.cumulative, "invalid initial denominator");
+              put("acceptance_incremental", row.incremental,
+                  cf.parents[i] < 0 ? "no parent" : "invalid parent denominator");
+              if (ref) put("reference_yield", row.reference, "invalid reference denominator");
+              cuts.push_back(std::move(cut));
             }
-
-            cutflow_json["cuts"] = cuts_json;
-            cutflows_json.push_back(cutflow_json);
+            result.push_back(std::move(path));
           }
-
-          return cutflows_json;
+          return result;
         }
 
         /// Serialise 1D/2D binning, counts, errors and sumw2 for plots and batch merging.
@@ -743,99 +727,6 @@ namespace Gambit
               print_screen_cell(output, loglike_column[index], loglike_width, true);
               output << '\n';
             }
-          }
-        }
-
-        std::string format_screen_count(double value)
-        {
-          std::ostringstream formatted;
-          formatted << std::fixed << std::setprecision(1) << value;
-          return formatted.str();
-        }
-
-        std::string format_screen_acceptance(double numerator, double denominator)
-        {
-          if (denominator == 0.0) return "-";
-
-          std::ostringstream formatted;
-          formatted << std::fixed << std::setprecision(1)
-                    << (100.0 * numerator / denominator) << '%';
-          return formatted.str();
-        }
-
-        void print_cutflow_table(std::ostream& output, const Cutflow& cutflow)
-        {
-          std::size_t cut_width = 40;
-          std::size_t count_width = 12;
-          std::size_t cumulative_width = 10;
-          std::size_t incremental_width = 10;
-          for (const auto& cut : cutflow.cuts)
-            cut_width = std::max(cut_width, cut.size() + 5); // "Pass " prefix
-          for (std::size_t index = 0; index < cutflow.counts.size(); ++index)
-          {
-            count_width = std::max(count_width, format_screen_count(cutflow.counts[index]).size());
-            cumulative_width = std::max(cumulative_width, format_screen_acceptance(
-              cutflow.counts[index], cutflow.counts.front()).size());
-            if (index > 0)
-              incremental_width = std::max(incremental_width, format_screen_acceptance(
-                cutflow.counts[index], cutflow.counts[index - 1]).size());
-          }
-
-          output << "  Cutflow: " << cutflow.name << '\n' << "  ";
-          print_screen_cell(output, "Cut", cut_width);
-          output << std::string(screen_column_gap, ' ');
-          print_screen_cell(output, "Count", count_width, true);
-          output << std::string(screen_column_gap, ' ');
-          print_screen_cell(output, "A_cumu", cumulative_width, true);
-          output << std::string(screen_column_gap, ' ');
-          print_screen_cell(output, "A_incr", incremental_width, true);
-          output << '\n'
-                 << "  " << std::string(cut_width, '-')
-                 << std::string(screen_column_gap, ' ') << std::string(count_width, '-')
-                 << std::string(screen_column_gap, ' ') << std::string(cumulative_width, '-')
-                 << std::string(screen_column_gap, ' ') << std::string(incremental_width, '-')
-                 << '\n';
-
-          for (std::size_t cut_index = 0; cut_index <= cutflow.ncuts; ++cut_index)
-          {
-            const std::string cut_name =
-              (cut_index == 0)
-                ? "initial"
-                : ((cut_index - 1 < cutflow.cuts.size())
-                    ? "Pass " + cutflow.cuts.at(cut_index - 1)
-                    : "Pass (unknown)");
-            const double count =
-              (cut_index < cutflow.counts.size()) ? cutflow.counts.at(cut_index) : 0.0;
-            const double previous_count =
-              (cut_index > 0 && cut_index - 1 < cutflow.counts.size())
-                ? cutflow.counts.at(cut_index - 1) : 0.0;
-
-            output << "  ";
-            print_screen_cell(output, cut_name, cut_width);
-            output << std::string(screen_column_gap, ' ');
-            print_screen_cell(output, format_screen_count(count), count_width, true);
-            output << std::string(screen_column_gap, ' ');
-            print_screen_cell(
-              output, format_screen_acceptance(count, cutflow.counts.empty() ? 0.0 : cutflow.counts.front()),
-              cumulative_width, true);
-            output << std::string(screen_column_gap, ' ');
-            print_screen_cell(
-              output, cut_index == 0 ? "-" : format_screen_acceptance(count, previous_count),
-              incremental_width, true);
-            output << '\n';
-          }
-        }
-
-        void print_cutflow_summary(std::ostream& output, const AnalysisData& analysis)
-        {
-          if (!Cutflow::check_cutflow() || analysis.cutflows.cfs.empty()) return;
-
-          output << "\n  Cutflow diagnostics\n"
-                 << "  " << std::string(screen_rule_width, '-') << '\n';
-          for (std::size_t index = 0; index < analysis.cutflows.cfs.size(); ++index)
-          {
-            if (index != 0) output << '\n';
-            print_cutflow_table(output, analysis.cutflows.cfs.at(index));
           }
         }
 
@@ -1453,7 +1344,8 @@ namespace Gambit
           const std::map<std::string, double>& contur_pool_loglikes,
           const std::map<std::string, std::string>& contur_pool_info,
           const std::vector<SamplingAdviceEntry>& sampling_advice,
-          ScreenReport screen_report
+          ScreenReport screen_report,
+          const CutflowReferences& references
         )
         {
           if (screen_report == ScreenReport::summary)
@@ -1496,7 +1388,8 @@ namespace Gambit
                       << "\n\n";
             print_signal_region_table(std::cout, analysis, loglikes);
             print_alternative_loglikes(std::cout, analysis, loglikes);
-            print_cutflow_summary(std::cout, analysis);
+            if (analysis.cutflows)
+              print_cutflows(std::cout, *analysis.cutflows, analysis.analysis_name, references, true);
           }
 
           if (with_contur)
@@ -1595,6 +1488,7 @@ namespace Gambit
         const std::vector<std::string>& rivet_analyses
       )
       {
+        validate_cutflow_references(config.references, analyses);
         if (config.screen_output)
         {
           print_screen_summary(
@@ -1606,7 +1500,8 @@ namespace Gambit
             contur_pool_loglikes,
             contur_pool_info,
             sampling_advice,
-            config.screen_report
+            config.screen_report,
+            config.references
           );
           print_input_normalization(std::cout, input_files);
           print_run_summary(
@@ -1626,7 +1521,7 @@ namespace Gambit
         root["run"] = {
           {"n_events", n_events},
           {"with_contur", with_contur},
-          {"check_cutflow", Cutflow::check_cutflow()}
+          {"check_cutflow", config.check_cutflow}
         };
 
         if (!config.csv_checksums.empty()) root["run"]["csv_checksums"] = config.csv_checksums;
@@ -1747,7 +1642,7 @@ namespace Gambit
             enabled_variants.insert(alt_pair.first);
           }
           analysis_obj["combination"] = combination;
-          analysis_obj["cutflows"] = build_cutflows_json(analysis.cutflows);
+          analysis_obj["cutflows"] = build_cutflows_json(analysis, config.references);
           analysis_obj["histograms"] = build_histograms_json(analysis.histograms);
 
           nlohmann::json signal_regions = nlohmann::json::object();

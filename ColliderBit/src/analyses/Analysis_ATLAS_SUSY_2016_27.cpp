@@ -8,7 +8,6 @@
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 // Renamed from: 
 //      Analysis_ATLAS_13TeV_PhotonGGM_36invfb
@@ -49,11 +48,7 @@ namespace Gambit
 
 
         // Cut Flow
-        #ifdef CHECK_CUTFLOW
-          vector<double> legacyCutATLAS;
-          vector<string> legacyCutNames;
-          int NCUTS;
-        #endif
+          static constexpr int NCUTS = 51;
 
 
         // Overlap removal -- discard from first list if deltaR < deltaR1 and
@@ -129,96 +124,94 @@ namespace Gambit
           // cutflow, since the shared run() looks it up by analysis_name().
           set_analysis_name(name);
           set_luminosity(36.1);
+        }
 
-          #ifdef CHECK_CUTFLOW
-            NCUTS= 51;
-            for(int i=0;i<NCUTS;i++)
-            {
-                legacyCutATLAS.push_back(-1.0);
-                legacyCutNames.push_back("");
-            }
+        void book_diagnostics() override
+        {
+          vector<string> legacyCutNames(NCUTS);
 
-            /*                                                       */
-            /*********************************************************/
-            legacyCutNames[0] = "Total ";
-            /*---------------------------------------*/
-            legacyCutNames[1] = "SBL: trigger && 2 photons";
-            legacyCutNames[2] = "SBL: PhotonsPt";
-            legacyCutNames[3] = "SBL: MET";
-            legacyCutNames[4] = "SBL: HT";
-            legacyCutNames[5] = "SBL: dPhiMin(jet,met)";
-            legacyCutNames[6] = "SBL: dPhiMin(gamma,met)";
+          /*                                                       */
+          /*********************************************************/
+          legacyCutNames[0] = "Total ";
+          /*---------------------------------------*/
+          legacyCutNames[1] = "SBL: trigger && 2 photons";
+          legacyCutNames[2] = "SBL: PhotonsPt";
+          legacyCutNames[3] = "SBL: MET";
+          legacyCutNames[4] = "SBL: HT";
+          legacyCutNames[5] = "SBL: dPhiMin(jet,met)";
+          legacyCutNames[6] = "SBL: dPhiMin(gamma,met)";
 
-            legacyCutNames[7] = "SBH: trigger && 2 photons";
-            legacyCutNames[8] = "SBH: PhotonsPt";
-            legacyCutNames[9] = "SBH: MET";
-            legacyCutNames[10] = "SBH: HT";
-            legacyCutNames[11] = "SBH: dPhiMin(jet,met)";
-            legacyCutNames[12] = "SBH: dPhiMin(gamma,met)";
+          legacyCutNames[7] = "SBH: trigger && 2 photons";
+          legacyCutNames[8] = "SBH: PhotonsPt";
+          legacyCutNames[9] = "SBH: MET";
+          legacyCutNames[10] = "SBH: HT";
+          legacyCutNames[11] = "SBH: dPhiMin(jet,met)";
+          legacyCutNames[12] = "SBH: dPhiMin(gamma,met)";
 
-            legacyCutNames[13] = "WBL: trigger && 2 photons";
-            legacyCutATLAS[13] = 26.6;
-            legacyCutNames[14] = "WBL: PhotonsPt";
-            legacyCutATLAS[14] = 21.3;
-            legacyCutNames[15] = "WBL: MET";
-            legacyCutATLAS[15] = 16.9;
-            legacyCutNames[16] = "WBL: HT";
-            legacyCutATLAS[16] = 14.7;
-            legacyCutNames[17] = "WBL: dPhiMin(jet,met)";
-            legacyCutATLAS[17] = 11.0;
-            legacyCutNames[18] = "WBL: dPhiMin(gamma,met)";
-            legacyCutATLAS[18] = 11.0;
+          legacyCutNames[13] = "WBL: trigger && 2 photons";
+          // legacyCutATLAS[13] = 26.6;
+          legacyCutNames[14] = "WBL: PhotonsPt";
+          // legacyCutATLAS[14] = 21.3;
+          legacyCutNames[15] = "WBL: MET";
+          // legacyCutATLAS[15] = 16.9;
+          legacyCutNames[16] = "WBL: HT";
+          // legacyCutATLAS[16] = 14.7;
+          legacyCutNames[17] = "WBL: dPhiMin(jet,met)";
+          // legacyCutATLAS[17] = 11.0;
+          legacyCutNames[18] = "WBL: dPhiMin(gamma,met)";
+          // legacyCutATLAS[18] = 11.0;
 
-            legacyCutNames[19] = "WBH: trigger && 2 photons";
-            legacyCutATLAS[19] = 19.6;
-            legacyCutNames[20] = "WBH: PhotonsPt";
-            legacyCutATLAS[20] = 19.2;
-            legacyCutNames[21] = "WBH: MET";
-            legacyCutATLAS[21] = 15.6;
-            legacyCutNames[22] = "WBH: HT";
-            legacyCutATLAS[22] = 15.6;
-            legacyCutNames[23] = "WBH: dPhiMin(jet,met)";
-            legacyCutATLAS[23] = 14.8;
-            legacyCutNames[24] = "WBH: dPhiMin(gamma,met)";
-            legacyCutATLAS[24] = 14.6;
+          legacyCutNames[19] = "WBH: trigger && 2 photons";
+          // legacyCutATLAS[19] = 19.6;
+          legacyCutNames[20] = "WBH: PhotonsPt";
+          // legacyCutATLAS[20] = 19.2;
+          legacyCutNames[21] = "WBH: MET";
+          // legacyCutATLAS[21] = 15.6;
+          legacyCutNames[22] = "WBH: HT";
+          // legacyCutATLAS[22] = 15.6;
+          legacyCutNames[23] = "WBH: dPhiMin(jet,met)";
+          // legacyCutATLAS[23] = 14.8;
+          legacyCutNames[24] = "WBH: dPhiMin(gamma,met)";
+          // legacyCutATLAS[24] = 14.6;
 
-            legacyCutNames[25] = "SRL: trigger && 1 photon";
-            legacyCutNames[26] = "SRL: lepton veto";
-            legacyCutNames[27] = "SRL: pT_gamma";
-            legacyCutNames[28] = "SRL: met";
-            legacyCutNames[29] = "SRL: Njets";
-            legacyCutNames[30] = "SRL: dphimin(jet,met)";
-            legacyCutNames[31] = "SRL: dphimin(gamma,met)";
-            legacyCutNames[32] = "SRL: meff";
-            legacyCutNames[33] = "SRL: RT4";
+          legacyCutNames[25] = "SRL: trigger && 1 photon";
+          legacyCutNames[26] = "SRL: lepton veto";
+          legacyCutNames[27] = "SRL: pT_gamma";
+          legacyCutNames[28] = "SRL: met";
+          legacyCutNames[29] = "SRL: Njets";
+          legacyCutNames[30] = "SRL: dphimin(jet,met)";
+          legacyCutNames[31] = "SRL: dphimin(gamma,met)";
+          legacyCutNames[32] = "SRL: meff";
+          legacyCutNames[33] = "SRL: RT4";
 
-            legacyCutNames[34] = "SRL200: trigger && 1 photon";
-            legacyCutNames[35] = "SRL200: lepton veto";
-            legacyCutNames[36] = "SRL200: pT_gamma";
-            legacyCutNames[37] = "SRL200: met";
-            legacyCutNames[38] = "SRL200: Njets";
-            legacyCutNames[39] = "SRL200: dphimin(jet,met)";
-            legacyCutNames[40] = "SRL200: dphimin(gamma,met)";
-            legacyCutNames[41] = "SRL200: meff";
-            legacyCutNames[42] = "SRL200: RT4";
+          legacyCutNames[34] = "SRL200: trigger && 1 photon";
+          legacyCutNames[35] = "SRL200: lepton veto";
+          legacyCutNames[36] = "SRL200: pT_gamma";
+          legacyCutNames[37] = "SRL200: met";
+          legacyCutNames[38] = "SRL200: Njets";
+          legacyCutNames[39] = "SRL200: dphimin(jet,met)";
+          legacyCutNames[40] = "SRL200: dphimin(gamma,met)";
+          legacyCutNames[41] = "SRL200: meff";
+          legacyCutNames[42] = "SRL200: RT4";
 
-            legacyCutNames[43] = "SRH: trigger && 1 photon";
-            legacyCutNames[44] = "SRH: lepton veto";
-            legacyCutNames[45] = "SRH: pT_gamma";
-            legacyCutNames[46] = "SRH: met";
-            legacyCutNames[47] = "SRH: Njets";
-            legacyCutNames[48] = "SRH: dphimin(jet,met)";
-            legacyCutNames[49] = "SRH: dphimin(gamma,met)";
-            legacyCutNames[50] = "SRH: meff";
+          legacyCutNames[43] = "SRH: trigger && 1 photon";
+          legacyCutNames[44] = "SRH: lepton veto";
+          legacyCutNames[45] = "SRH: pT_gamma";
+          legacyCutNames[46] = "SRH: met";
+          legacyCutNames[47] = "SRH: Njets";
+          legacyCutNames[48] = "SRH: dphimin(jet,met)";
+          legacyCutNames[49] = "SRH: dphimin(gamma,met)";
+          legacyCutNames[50] = "SRH: meff";
 
-            _cutflows.addCutflow(analysis_name(), legacyCutNames);
-          #endif
-
+          // Each photon selection starts from the common total.
+           vector<int> parents = {-1, 0};
+           for (int j = 1; j < NCUTS; ++j) parents.push_back(j);
+           for (int first : {7, 13, 19, 25, 34, 43}) parents[first + 1] = 1;
+           define_cutflow(analysis_name(), legacyCutNames, parents);
         }
 
         void run(const HEPUtils::Event* event)
         {
-
           // Missing energy w/ smearing
           double ht = 0;
           for (const HEPUtils::Particle* p : event->visible_particles()) ht += p->pT();
@@ -442,93 +435,85 @@ namespace Gambit
           if(preSelectionSRHaj && nJets25 >=3 && nLep == 0 && met > 400. && meff > 2400. && dphimin_j25met > 0.5 && dphimin_amet > 0.5) _counters.at("SRaj_H").add_event(event);
 
 
-          #ifdef CHECK_CUTFLOW
-
-            if (Cutflow::check_cutflow())
+          if (cutflow_enabled())
+          {
+            for(int j = 0; j < NCUTS; j++)
             {
-              _cutflows[analysis_name()].fillinit(event->weight());
+              if(
+                (j==0) ||
 
-              for(int j = 0; j < NCUTS; j++)
+                (j==1 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
+                (j==2 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
+                (j==3 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150.) ||
+                (j==4 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750.) ||
+                (j==5 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750. && dphimin_j28met > 0.5) ||
+                (j==6 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750. && dphimin_j28met > 0.5) || // No extra cut in this case
+
+                (j==7 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
+                (j==8 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
+                (j==9 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250.) ||
+                (j==10 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000.) ||
+                (j==11 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000. && dphimin_j28met > 0.5) ||
+                (j==12 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000. && dphimin_j28met > 0.5 && dphimin_amet > 0.5) ||
+
+                (j==13 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
+                (j==14 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
+                (j==15 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150.) ||
+                (j==16 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500.) ||
+                (j==17 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500. && dphimin_j28met > 0.5) ||
+                (j==18 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500. && dphimin_j28met > 0.5) || // no additional cut in this case
+
+                (j==19 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
+                (j==20 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
+                (j==21 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250.) ||
+                (j==22 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000.) ||
+                (j==23 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000. && dphimin_j28met > 0.5) ||
+                (j==24 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000. && dphimin_j28met > 0.5 && dphimin_amet > 0.5) || // no additional cut in this case
+
+    // --------
+
+                (j==25 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
+                (j==26 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
+                (j==27 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145.) ||
+                (j==28 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300.) ||
+                (j==29 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5) ||
+                (j==30 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4) ||
+                (j==31 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
+                (j==32 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000.) ||
+                (j==33 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000. && RT4 < 0.90) ||
+
+                (j==34 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
+                (j==35 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
+                (j==36 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145.) ||
+                (j==37 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200.) ||
+                (j==38 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5) ||
+                (j==39 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4) ||
+                (j==40 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
+                (j==41 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000.) ||
+                (j==42 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000. && RT4 < 0.90) ||
+
+                (j==43 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
+                (j==44 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
+                (j==45 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400.) ||
+                (j==46 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400.) ||
+                (j==47 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3) ||
+                (j==48 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4) ||
+                (j==49 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
+                (j==50 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2400.)
+                )
               {
-                if(
-                  (j==0) ||
-
-                  (j==1 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
-                  (j==2 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
-                  (j==3 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150.) ||
-                  (j==4 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750.) ||
-                  (j==5 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750. && dphimin_j28met > 0.5) ||
-                  (j==6 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 2750. && dphimin_j28met > 0.5) || // No extra cut in this case
-
-                  (j==7 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
-                  (j==8 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
-                  (j==9 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250.) ||
-                  (j==10 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000.) ||
-                  (j==11 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000. && dphimin_j28met > 0.5) ||
-                  (j==12 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 2000. && dphimin_j28met > 0.5 && dphimin_amet > 0.5) ||
-
-                  (j==13 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
-                  (j==14 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
-                  (j==15 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150.) ||
-                  (j==16 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500.) ||
-                  (j==17 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500. && dphimin_j28met > 0.5) ||
-                  (j==18 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 150. && HT > 1500. && dphimin_j28met > 0.5) || // no additional cut in this case
-
-                  (j==19 && nPhotons==2 && baselinePhotons[0]->pT() > 35. && baselinePhotons[1]->pT() > 25.) ||
-                  (j==20 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75.) ||
-                  (j==21 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250.) ||
-                  (j==22 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000.) ||
-                  (j==23 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000. && dphimin_j28met > 0.5) ||
-                  (j==24 && nPhotons==2 && baselinePhotons[0]->pT() > 75. && baselinePhotons[1]->pT() > 75. && met > 250. && HT > 1000. && dphimin_j28met > 0.5 && dphimin_amet > 0.5) || // no additional cut in this case
-
-      // --------
-
-                  (j==25 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==26 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==27 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145.) ||
-                  (j==28 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300.) ||
-                  (j==29 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5) ||
-                  (j==30 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4) ||
-                  (j==31 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
-                  (j==32 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000.) ||
-                  (j==33 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 300. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000. && RT4 < 0.90) ||
-
-                  (j==34 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==35 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==36 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145.) ||
-                  (j==37 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200.) ||
-                  (j==38 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5) ||
-                  (j==39 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4) ||
-                  (j==40 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
-                  (j==41 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000.) ||
-                  (j==42 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 145. && met > 200. && nJets25 >= 5 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2000. && RT4 < 0.90) ||
-
-                  (j==43 && nPhotons==1 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==44 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 140.) ||
-                  (j==45 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400.) ||
-                  (j==46 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400.) ||
-                  (j==47 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3) ||
-                  (j==48 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4) ||
-                  (j==49 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4 && dphimin_amet > 0.4) ||
-                  (j==50 && nPhotons==1 && nLep==0 && baselinePhotons[0]->pT() > 400. && met > 400. && nJets25 >= 3 && dphimin_j25met > 0.4 && dphimin_amet > 0.4 && meff > 2400.)
-                  )
-                {
-                  _cutflows[analysis_name()].fill(j+1, true, event->weight());
-                }
+                record_cut(analysis_name(), j+1, event->weight());
               }
             }
-
-          #endif // end #ifdef CHECK_CUTFLOW
+          }
           
           return;
         }
 
 
-
         virtual void collect_results()
         {
 
-            COMMIT_CUTFLOWS;
 
             add_result(SignalRegionData(_counters.at("SRaa_SL"), 0., { 0.50, 0.30}));
             add_result(SignalRegionData(_counters.at("SRaa_SH"), 0., { 0.48, 0.30}));
@@ -548,8 +533,7 @@ namespace Gambit
 
           for (auto& pair : _counters) { pair.second.reset(); }
 
-          #ifdef CHECK_CUTFLOW
-          #endif
+
         }
 
     };
@@ -572,7 +556,6 @@ namespace Gambit
         virtual void collect_results()
         {
 
-          COMMIT_CUTFLOWS;
 
           add_result(SignalRegionData(_counters.at("SRaj_L"), 4., { 1.33, 0.54}));
           add_result(SignalRegionData(_counters.at("SRaj_L200"), 8., { 2.68, 0.64}));
@@ -600,7 +583,6 @@ namespace Gambit
         virtual void collect_results()
         {
 
-          COMMIT_CUTFLOWS;
 
           add_result(SignalRegionData(_counters.at("SRaa_SL"), 0., { 0.50, 0.30}));
           add_result(SignalRegionData(_counters.at("SRaa_SH"), 0., { 0.48, 0.30}));

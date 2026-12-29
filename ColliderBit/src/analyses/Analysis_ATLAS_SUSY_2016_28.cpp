@@ -50,8 +50,7 @@ namespace Gambit
       private:
 
         // Variables that hold the number of events passing signal region cuts
-        vector<string> legacyCutNames;
-        int NCUTS;
+        static constexpr int NCUTS = 61;
 
       public:
 
@@ -76,80 +75,6 @@ namespace Gambit
           set_analysis_name("ATLAS_SUSY_2016_28");
           set_luminosity(36.1);
 
-          #ifdef CHECK_CUTFLOW
-            NCUTS=70;
-
-            for(int i = 0; i < NCUTS; i++)
-            {
-              legacyCutNames.push_back("");
-            }
-
-            // Increment legacyCutCounts elements
-            legacyCutNames[0]  = "No cuts ";
-            legacyCutNames[1]  = "b0L-SRA: MET > 250 GeV";
-            legacyCutNames[2]  = "b0L-SRA: dPhiMin4 > 0.4";
-            legacyCutNames[3]  = "b0L-SRA: MET/meff > 0.25 ";
-            legacyCutNames[4]  = "b0L-SRA: 2-4 jets (pT > 25 GeV)";
-            legacyCutNames[5]  = "b0L-SRA: pT j0 > 130 GeV";
-            legacyCutNames[6]  = "b0L-SRA: pT j1 > 50 GeV";
-            legacyCutNames[7]  = "b0L-SRA: pT j3 < 50 GeV";
-            legacyCutNames[8]  = "b0L-SRA: 0 leptons";
-            legacyCutNames[9]  = "b0L-SRA: 2 b jets ";
-            legacyCutNames[10] = "b0L-SRA: 2 leading b jets ";
-            legacyCutNames[11] = "b0L-SRA: mbb > 200 GeV ";
-            legacyCutNames[12] = "b0L-SRA: mCT > 350 GeV ";
-            legacyCutNames[13] = "b0L-SRA: mCT > 450 GeV ";
-            legacyCutNames[14] = "b0L-SRA: mCT > 550 GeV ";
-
-            legacyCutNames[15] = "b0L-SRB: pT j1 > 50 GeV ";
-            legacyCutNames[16] = "b0L-SRB: 0 leptons ";
-            legacyCutNames[17] = "b0L-SRB: 2 bjets ";
-            legacyCutNames[18] = "b0L-SRB: dphi(b1,met) < 2.0 ";
-            legacyCutNames[19] = "b0L-SRB: dphi(b2,met) < 2.5 ";
-            legacyCutNames[20] = "b0L-SRB: mTmin(j1-4,met)>250 GeV ";
-            legacyCutNames[21] = "b0L-SRC: Zero leptons ";
-            legacyCutNames[22] = "b0L-SRC: 2-5 jets (pT > 20 GeV) ";
-            legacyCutNames[23] = "b0L-SRC: Leading light jet ";
-            legacyCutNames[24] = "b0L-SRC: dPhi(j1,met) > 2.5";
-            legacyCutNames[25] = "b0L-SRC: dPhi(j2,met) > 0.2";
-            legacyCutNames[26] = "b0L-SRC: Subleading jet b-tagged ";
-            legacyCutNames[27] = "b0L-SRC: 2 b jets ";
-            legacyCutNames[28] = "b0L-SRC: HT4 < 70 ";
-            legacyCutNames[29] = "b0L-SRC: met > 500 GeV ";
-            legacyCutNames[30] = "b0L-SRC: pT(j1) > 500 GeV ";
-            legacyCutNames[31] = "b0L-SRC: meff > 1300 GeV ";
-            legacyCutNames[32] = "b0L-SRC: A > 0.8 ";
-            legacyCutNames[33] = "b0L-SRC: mjj > 200 GeV ";
-            legacyCutNames[34] = "b1L-SRA: 1 lepton ";
-            legacyCutNames[35] = "b1L-SRA: pT(l1) > 27 GeV ";
-            legacyCutNames[36] = "b1L-SRA: >= 2 jets (pT > 35 GeV) ";
-            legacyCutNames[37] = "b1L-SRA: dphi j min > 0.4 ";
-            legacyCutNames[38] = "b1L-SRA: 2 b jets ";
-            legacyCutNames[39] = "b1L-SRA: met > 200 GeV ";
-            legacyCutNames[40] = "b1L-SRA: met/sqrt(HT) ";
-            legacyCutNames[41] = "b1L-SRA: mT > 140 GeV ";
-            legacyCutNames[42] = "b1L-SRA: mblmin < 170 GeV ";
-            legacyCutNames[43] = "b1L-SRA: amT2 > 250 GeV ";
-            legacyCutNames[44] = "b1L-SRA: mbb > 200 GeV ";
-            legacyCutNames[45] = "b1L-SRA: meff > 450 GeV ";
-            legacyCutNames[46] = "b1L-SRA: meff > 600 GeV ";
-            legacyCutNames[47] = "b1L-SRA: meff > 750 GeV ";
-            legacyCutNames[48] = "b1L-SRA300-2j: met/sqrt(HT) ";
-            legacyCutNames[49] = "b1L-SRA300-2j: mT  > 140 GeV ";
-            legacyCutNames[50] = "b1L-SRA300-2j: mblmin < 170 GeV ";
-            legacyCutNames[51] = "b1L-SRA300-2j: amt2 > 250 GeV ";
-            legacyCutNames[52] = "b1L-SRA300-2j: mbb > 200 GeV ";
-            legacyCutNames[53] = "b1L-SRA300-2j: meff > 300 GeV ";
-            legacyCutNames[54] = "b1L-SRA300-2j: < 3 jets (pT > 35 GeV) ";
-            legacyCutNames[55] = "b1L-SRB: mT > 120 GeV ";
-            legacyCutNames[56] = "b1L-SRB: mblmin < 170 GeV ";
-            legacyCutNames[57] = "b1L-SRB: amt2 > 200 GeV ";
-            legacyCutNames[58] = "b1L-SRB: mbb < 200 GeV ";
-            legacyCutNames[59] = "b1L-SRB: dphi(b1,met) > 2.0 ";
-            legacyCutNames[60] = "b1L-SRB: mTmin(b1-2,met) > 200 GeV ";
-
-            _cutflows.addCutflow(analysis_name(), legacyCutNames);
-          #endif
 
         }
 
@@ -375,9 +300,78 @@ namespace Gambit
         }
 
 
+        void book_diagnostics() override
+        {
+          vector<string> legacyCutNames(NCUTS);
+
+          legacyCutNames[0]  = "No cuts ";
+          legacyCutNames[1]  = "b0L-SRA: MET > 250 GeV";
+          legacyCutNames[2]  = "b0L-SRA: dPhiMin4 > 0.4";
+          legacyCutNames[3]  = "b0L-SRA: MET/meff > 0.25 ";
+          legacyCutNames[4]  = "b0L-SRA: 2-4 jets (pT > 25 GeV)";
+          legacyCutNames[5]  = "b0L-SRA: pT j0 > 130 GeV";
+          legacyCutNames[6]  = "b0L-SRA: pT j1 > 50 GeV";
+          legacyCutNames[7]  = "b0L-SRA: pT j3 < 50 GeV";
+          legacyCutNames[8]  = "b0L-SRA: 0 leptons";
+          legacyCutNames[9]  = "b0L-SRA: 2 b jets ";
+          legacyCutNames[10] = "b0L-SRA: 2 leading b jets ";
+          legacyCutNames[11] = "b0L-SRA: mbb > 200 GeV ";
+          legacyCutNames[12] = "b0L-SRA: mCT > 350 GeV ";
+          legacyCutNames[13] = "b0L-SRA: mCT > 450 GeV ";
+          legacyCutNames[14] = "b0L-SRA: mCT > 550 GeV ";
+
+          legacyCutNames[15] = "b0L-SRB: pT j1 > 50 GeV ";
+          legacyCutNames[16] = "b0L-SRB: 0 leptons ";
+          legacyCutNames[17] = "b0L-SRB: 2 bjets ";
+          legacyCutNames[18] = "b0L-SRB: dphi(b1,met) < 2.0 ";
+          legacyCutNames[19] = "b0L-SRB: dphi(b2,met) < 2.5 ";
+          legacyCutNames[20] = "b0L-SRB: mTmin(j1-4,met)>250 GeV ";
+          legacyCutNames[21] = "b0L-SRC: Zero leptons ";
+          legacyCutNames[22] = "b0L-SRC: 2-5 jets (pT > 20 GeV) ";
+          legacyCutNames[23] = "b0L-SRC: Leading light jet ";
+          legacyCutNames[24] = "b0L-SRC: dPhi(j1,met) > 2.5";
+          legacyCutNames[25] = "b0L-SRC: dPhi(j2,met) > 0.2";
+          legacyCutNames[26] = "b0L-SRC: Subleading jet b-tagged ";
+          legacyCutNames[27] = "b0L-SRC: 2 b jets ";
+          legacyCutNames[28] = "b0L-SRC: HT4 < 70 ";
+          legacyCutNames[29] = "b0L-SRC: met > 500 GeV ";
+          legacyCutNames[30] = "b0L-SRC: pT(j1) > 500 GeV ";
+          legacyCutNames[31] = "b0L-SRC: meff > 1300 GeV ";
+          legacyCutNames[32] = "b0L-SRC: A > 0.8 ";
+          legacyCutNames[33] = "b0L-SRC: mjj > 200 GeV ";
+          legacyCutNames[34] = "b1L-SRA: 1 lepton ";
+          legacyCutNames[35] = "b1L-SRA: pT(l1) > 27 GeV ";
+          legacyCutNames[36] = "b1L-SRA: >= 2 jets (pT > 35 GeV) ";
+          legacyCutNames[37] = "b1L-SRA: dphi j min > 0.4 ";
+          legacyCutNames[38] = "b1L-SRA: 2 b jets ";
+          legacyCutNames[39] = "b1L-SRA: met > 200 GeV ";
+          legacyCutNames[40] = "b1L-SRA: met/sqrt(HT) ";
+          legacyCutNames[41] = "b1L-SRA: mT > 140 GeV ";
+          legacyCutNames[42] = "b1L-SRA: mblmin < 170 GeV ";
+          legacyCutNames[43] = "b1L-SRA: amT2 > 250 GeV ";
+          legacyCutNames[44] = "b1L-SRA: mbb > 200 GeV ";
+          legacyCutNames[45] = "b1L-SRA: meff > 450 GeV ";
+          legacyCutNames[46] = "b1L-SRA: meff > 600 GeV ";
+          legacyCutNames[47] = "b1L-SRA: meff > 750 GeV ";
+          legacyCutNames[48] = "b1L-SRA300-2j: met/sqrt(HT) ";
+          legacyCutNames[49] = "b1L-SRA300-2j: mT  > 140 GeV ";
+          legacyCutNames[50] = "b1L-SRA300-2j: mblmin < 170 GeV ";
+          legacyCutNames[51] = "b1L-SRA300-2j: amt2 > 250 GeV ";
+          legacyCutNames[52] = "b1L-SRA300-2j: mbb > 200 GeV ";
+          legacyCutNames[53] = "b1L-SRA300-2j: meff > 300 GeV ";
+          legacyCutNames[54] = "b1L-SRA300-2j: < 3 jets (pT > 35 GeV) ";
+          legacyCutNames[55] = "b1L-SRB: mT > 120 GeV ";
+          legacyCutNames[56] = "b1L-SRB: mblmin < 170 GeV ";
+          legacyCutNames[57] = "b1L-SRB: amt2 > 200 GeV ";
+          legacyCutNames[58] = "b1L-SRB: mbb < 200 GeV ";
+          legacyCutNames[59] = "b1L-SRB: dphi(b1,met) > 2.0 ";
+          legacyCutNames[60] = "b1L-SRB: mTmin(b1-2,met) > 200 GeV ";
+
+          define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+        }
+
         void run(const HEPUtils::Event* event)
         {
-
           // Get the missing energy and momentum in the event
           HEPUtils::P4 metVec = event->missingmom();
           double met = event->met();
@@ -620,7 +614,6 @@ namespace Gambit
           }
 
 
-
           double amt2 = 0; //need to identify the two bjets here
           // double mbb  = 0;
 
@@ -725,7 +718,6 @@ namespace Gambit
           }
 
 
-
           // Define variables using 20 GeV jets
           double ht4 = 0;
           double meff4j = met;
@@ -771,9 +763,8 @@ namespace Gambit
 
           // Apply cuts to each signal region
 
-          #ifdef CHECK_CUTFLOW
-            _cutflows[analysis_name()].fillinit(event->weight());
-
+          if (cutflow_enabled())
+          {
             for(int j = 0; j < NCUTS; j++)
             {
               if(
@@ -850,10 +841,10 @@ namespace Gambit
                 (j==60 && oneLep && signalLeptons[0]->pT() > 27. &&  nJets35>=2 && dphiMin4 > 0.4 && nBjets35==2 && met > 200. && met/sqrt(ht) > 8 && mt > 120. && mblmin < 170. && amt2 > 200. && mbb_35 < 200. && fabs(signalBJets35[0]->mom().deltaPhi(metVec)) > 2.0 && mtminb > 200.)
                 )
               {
-                _cutflows[analysis_name()].fill(j+1, true, event->weight());
+                record_cut(analysis_name(), j+1, event->weight());
               }
             }
-          #endif
+          }
 
 
           // Now increment signal region variables
@@ -886,7 +877,6 @@ namespace Gambit
         void collect_results()
         {
 
-          COMMIT_CUTFLOWS;
 
           // double scale_by=1.;
 
@@ -923,7 +913,6 @@ namespace Gambit
         {
           for (auto& pair : _counters) { pair.second.reset(); }
         }
-
 
 
     };

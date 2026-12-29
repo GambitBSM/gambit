@@ -45,11 +45,7 @@ namespace Gambit
 
       Analysis_CMS_B2G_14_004()
       {
-        defineSignalRegion("SR",
-                             "MET > 320 GeV",
-                             "MT > 160 GeV",
-                             "MT2W > 300 GeV",
-                             "dPhiMin12 > 1.2");
+        defineSignalRegion("SR");
 
         set_analysis_name("CMS_B2G_14_004");
         set_luminosity(19.7);
@@ -65,6 +61,11 @@ namespace Gambit
         //  dphi3 = std::acos(std::cos(jets[2]->phi() - phi_met));
         double min1 = std::min(dphi1, dphi2);
         return min1;
+      }
+
+      void book_diagnostics() override
+      {
+        define_cutflow("SR", {"Preselection", "MET > 320 GeV", "MT > 160 GeV", "MT2W > 300 GeV", "dPhiMin12 > 1.2", "Final"});
       }
 
       void run(const HEPUtils::Event* event)
@@ -185,18 +186,16 @@ namespace Gambit
         const bool passDPhiMin12 = dPhiMin12 > 1.2;
         const bool passSR = passPresel && passMet && passMT && passMT2W && passDPhiMin12;
 
-        #ifdef CHECK_CUTFLOW
-          const double w = event->weight();
-          _cutflows["SR"].fillinit(w);
-          _cutflows["SR"].fillnext(std::vector<bool>{passPresel, passMet, passMT, passMT2W, passDPhiMin12}, w);
-        #endif
+          if (cutflow_enabled())
+          {
+            const double w = event->weight();
+            record_cuts("SR", 1, std::vector<bool>{passPresel, passMet, passMT, passMT2W, passDPhiMin12}, w);
+          }
 
         //We're now ready to apply the cuts for each signal region
 
         if (passSR)
-        {
-          FILL_SIGNAL_REGION("SR");
-        }
+        { FILL_SIGNAL_REGION("SR"); RECORD_FINAL("SR", event->weight()); }
 
         return;
       }
@@ -204,7 +203,6 @@ namespace Gambit
       void collect_results()
       {
         COMMIT_SIGNAL_REGION("SR", 18., 16.4, 3.48)
-        COMMIT_CUTFLOWS
         return;
       }
 

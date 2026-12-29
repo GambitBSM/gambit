@@ -20,7 +20,6 @@
 
 using namespace std;
 
-// #define CHECK_CUTFLOW
 
 namespace Gambit
 {
@@ -36,27 +35,28 @@ namespace Gambit
 
                 set_analysis_name("ATLAS_EXOT_2016_017");
                 set_luminosity(36.1);
+            }
 
-                #ifdef CHECK_CUTFLOW
-                    _cutflows.addCutflow("ATLAS-EXOT-2016-017", {
-                        "No Cut", 
-                        "Preselection",
-                        "Leading Jet is b-tagged",
-                        "Leading Jet pT > 350 GeV",
-                        "Veto event with jet with dR(jet, b-tagged jet) < 1.2 or > 2.7",
-                        "dPhi(l, b-tagged jet) > 2.5",
-                        "Forward jets > 0",
-                        "dR(l, jets) > 2.0"
-                    });
-                #endif
+            void book_diagnostics() override
+            {
+              define_cutflow("ATLAS-EXOT-2016-017", {
+                  "No Cut",
+                  "Preselection",
+                  "Leading Jet is b-tagged",
+                  "Leading Jet pT > 350 GeV",
+                  "Veto event with jet with dR(jet, b-tagged jet) < 1.2 or > 2.7",
+                  "dPhi(l, b-tagged jet) > 2.5",
+                  "Forward jets > 0",
+                  "dR(l, jets) > 2.0"
+              });
             }
 
             void run(const HEPUtils::Event *event)
             {
-                #ifdef CHECK_CUTFLOW
-                    _cutflows["ATLAS-EXOT-2016-017"].fillinit(event->weight());
-                    _cutflows["ATLAS-EXOT-2016-017"].fill(1, true, event->weight()); 
-                #endif
+                    if (cutflow_enabled())
+                    {
+                      record_cut("ATLAS-EXOT-2016-017", 1, event->weight());
+                    }
 
                 double met = event->met();
                 BASELINE_PARTICLES(event->electrons(), baselineEl1, 25, 0, DBL_MAX, 1.37);
@@ -116,9 +116,7 @@ namespace Gambit
                     bool leadbjet02 = (nctrBJet > 0 && nctrJet > 0) ? (signalctrBJets.at(0)->pT() > signalctrJets.at(0)->pT()) : false;
                     bool leadbjet = leadbjet01 || leadbjet02; 
 
-                    #ifdef CHECK_CUTFLOW
-                        _cutflows["ATLAS-EXOT-2016-017"].fill(2, true, event->weight());
-                    #endif
+                        if (cutflow_enabled()) record_cut("ATLAS-EXOT-2016-017", 2, event->weight());
                     bool Jetincone = false;
                     if (leadbjet)
                     {
@@ -147,16 +145,17 @@ namespace Gambit
                         }
                         const size_t nfwdJet = basefwdJets.size();
 
-                        #ifdef CHECK_CUTFLOW
-                            _cutflows["ATLAS-EXOT-2016-017"].fillnext({
-                                leadbjet,
-                                signalctrBJets.at(0)->pT() > 350., 
-                                !Jetincone, 
-                                dPhiLepBjet0 > 2.5, 
-                                nfwdJet >= 1, 
-                                dRLepj > 2.0
-                            }, event->weight());
-                        #endif
+                            if (cutflow_enabled())
+                            {
+                              record_cuts("ATLAS-EXOT-2016-017", 3, {
+                                  leadbjet,
+                                  signalctrBJets.at(0)->pT() > 350.,
+                                  !Jetincone,
+                                  dPhiLepBjet0 > 2.5,
+                                  nfwdJet >= 1,
+                                  dRLepj > 2.0
+                              }, event->weight());
+                            }
                         if (signalctrBJets.at(0)->pT() > 350. && !Jetincone && dPhiLepBjet0 > 2.5  && dRLepj >= 2.0 && nfwdJet >= 1)                    
                         {
                             _counters.at("SR").add_event(event);
@@ -170,9 +169,7 @@ namespace Gambit
             {
                 add_result(SignalRegionData(_counters.at("SR"), 497, {500, 30}));
 
-                #ifdef CHECK_CUTFLOW
-                    COMMIT_CUTFLOWS;
-                #endif
+
                 return;
             }
 

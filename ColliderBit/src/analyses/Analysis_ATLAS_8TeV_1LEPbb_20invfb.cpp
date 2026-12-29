@@ -58,16 +58,7 @@ namespace Gambit {
 
         _counters["SRA"] = EventCounter("SRA");
         _counters["SRB"] = EventCounter("SRB");
-#ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(analysis_name(),
-                             {"Lepton + 2 b-jets",
-                              "$E_{T}^{miss} > 100 GeV$",
-                              "$m_{CT} > 160 GeV$",
-                              "$m_{T} > 100 GeV$",
-                              "$45 GeV < m_{bb} < 195 GeV$",
-                              "SRA",
-                              "SRB"});
-#endif
+
 
         // vector<const char*> variablesNames = {"met","mct","mbb","mt","j0pt","lpt","nbj","j1pt","j0eta","j1eta","jjdeltaR"};
         // plots_2bjets = new Perf_Plot(analysis_name()+"_2bjets", &variablesNames);
@@ -80,8 +71,19 @@ namespace Gambit {
       }
 
 
-      void run(const HEPUtils::Event* event) {
+      void book_diagnostics() override
+      {
+        define_cutflow(analysis_name(),
+                             {"Lepton + 2 b-jets",
+                              "$E_{T}^{miss} > 100 GeV$",
+                              "$m_{CT} > 160 GeV$",
+                              "$m_{T} > 100 GeV$",
+                              "$45 GeV < m_{bb} < 195 GeV$",
+                              "SRA",
+                              "SRB"}, {-1, 0, 1, 2, 3, 4, 5, 5});
+      }
 
+      void run(const HEPUtils::Event* event) {
         double met = event->met();
 
         // Baseline objects
@@ -258,22 +260,22 @@ namespace Gambit {
  //          if (met>100. && mCT>160. && mT>100. && mbb>105. && mbb<135.)plots_HEPnbj->fill(&variables);
         // }
 
-#ifdef CHECK_CUTFLOW
-        const double weight = event->weight();
-        _cutflows[analysis_name()].fillinit(weight);
-        if (preselection && nSignalBJets==2)
-          _cutflows[analysis_name()].fill(1, true, weight);
-        if (preselection && nSignalBJets==2 && met>100.)
-          _cutflows[analysis_name()].fill(2, true, weight);
-        if (preselection && nSignalBJets==2 && met>100. && mCT>160.)
-          _cutflows[analysis_name()].fill(3, true, weight);
-        if (preselection && nSignalBJets==2 && met>100. && mCT>160. && mT>100.)
-          _cutflows[analysis_name()].fill(4, true, weight);
-        if (preselection && nSignalBJets==2 && met>100. && mCT>160. && mT>100. && mbb>45. && mbb<195.)
-          _cutflows[analysis_name()].fill(5, true, weight);
-        if (SRA) _cutflows[analysis_name()].fill(6, true, weight);
-        if (SRB) _cutflows[analysis_name()].fill(7, true, weight);
-#endif
+        if (cutflow_enabled())
+        {
+          const double weight = event->weight();
+          if (preselection && nSignalBJets==2)
+            record_cut(analysis_name(), 1, weight);
+          if (preselection && nSignalBJets==2 && met>100.)
+            record_cut(analysis_name(), 2, weight);
+          if (preselection && nSignalBJets==2 && met>100. && mCT>160.)
+            record_cut(analysis_name(), 3, weight);
+          if (preselection && nSignalBJets==2 && met>100. && mCT>160. && mT>100.)
+            record_cut(analysis_name(), 4, weight);
+          if (preselection && nSignalBJets==2 && met>100. && mCT>160. && mT>100. && mbb>45. && mbb<195.)
+            record_cut(analysis_name(), 5, weight);
+          if (SRA) record_cut(analysis_name(), 6, weight);
+          if (SRB) record_cut(analysis_name(), 7, weight);
+        }
       }
 
 
@@ -282,7 +284,6 @@ namespace Gambit {
 
         add_result(SignalRegionData(_counters["SRA"], 4., {5.69, 1.10}));
         add_result(SignalRegionData(_counters["SRB"], 3., {2.67, 0.69}));
-COMMIT_CUTFLOWS
       }
 
       bool isLeadingBJets(vector<const HEPUtils::Jet*> jets, vector<const HEPUtils::Jet*> bjets) {

@@ -38,7 +38,6 @@
 #include "gambit/ColliderBit/ATLASEfficiencies.hpp"
 #include "gambit/ColliderBit/mt2_bisect.h"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -69,9 +68,7 @@ namespace Gambit
 
       Analysis_ATLAS_CONF_2019_008()
       {
-        #ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CUTFLOW_NAME, {"Two_OS_leptons", "mll_25", "b_jet_veto", "MET_110", "MET_significance_10", "n_j<=1", "m_ll_m_Z"});
-        #endif
+
 
         // Counters for the number of accepted events for each signal region
 
@@ -193,12 +190,13 @@ namespace Gambit
       } comparePt;
 
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {"Two_OS_leptons", "mll_25", "b_jet_veto", "MET_110", "MET_significance_10", "n_j<=1", "m_ll_m_Z"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fillinit();
-        #endif
-
         // Baseline objects
         double met = event->met();
 
@@ -281,53 +279,39 @@ namespace Gambit
         // Tow exactly opposite-sign lepton
         if (signalLeptons.size() != 2) return;
         if (signalLeptons[0]->pid()*signalLeptons[1]->pid()>0) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(1);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
 
         // m_{ll} > 100 GeV
         double mll=(signalLeptons[0]->mom()+signalLeptons[1]->mom()).m();
         if (mll<100) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(2);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
         // b-jet veto
         if (bJets.size()>0) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(3);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
         // MET>110 GeV
         if (met<110) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(4);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
 
         // The missing transverse momentum significance >10
         // TODO Use event-based MET significance instead of object-based significance
         // https://cds.cern.ch/record/2630948/files/ATLAS-CONF-2018-038.pdf
         double met_sig=met/sqrt(met);
         if (met_sig<10) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(5);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight());
 
         // n_non_b_tagged_jets <= 1
         if (nonbJets.size()>1) return;
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(6);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight());
 
         // Same flavour
         bool flag_SF = signalLeptons[0]->pid() + signalLeptons[1]->pid() == 0;
         if (flag_SF) {
             if (mll<121.2) return ;
         }
-        #ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(7);
-        #endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight());
 
         // Mt2
         double pLep1[3] = {signalLeptons[0]->mass(), signalLeptons[0]->mom().px(), signalLeptons[0]->mom().py()};
@@ -430,7 +414,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR-DF-1J-100-120_inclusive"), 38., {39., 6.}));
         add_result(SignalRegionData(_counters.at("SR-DF-1J-120-160_inclusive"), 22., {21.3, 2.8 }));
 
-        COMMIT_CUTFLOWS;
       }
 
 
@@ -477,7 +460,6 @@ namespace Gambit
         add_result(SignalRegionData(_counters.at("SR-DF-1J-100-120_inclusive"), 38., {39., 6.}));
         add_result(SignalRegionData(_counters.at("SR-DF-1J-120-160_inclusive"), 22., {21.3, 2.8 }));
 
-COMMIT_CUTFLOWS;
       }
 
     };
@@ -533,7 +515,6 @@ COMMIT_CUTFLOWS;
         add_result(SignalRegionData(_counters.at("SR-SF-1J-220-260"), 5. , { 6.488174 , 1.576985 }));
         add_result(SignalRegionData(_counters.at("SR-SF-1J-260"), 5. , { 7.986618 , 2.808563 }));
 
-COMMIT_CUTFLOWS;
       }
 
     };

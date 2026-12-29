@@ -23,7 +23,6 @@
 #include "gambit/ColliderBit/analyses/AnalysisMacros.hpp"
 #include "gambit/ColliderBit/CMSEfficiencies.hpp"
 
-// #define CHECK_CUTFLOW
 
 using namespace std;
 
@@ -45,9 +44,7 @@ namespace Gambit
 
       Analysis_CMS_SUS_21_002()
       {
-#ifdef CHECK_CUTFLOW
-        _cutflows.addCutflow(CUTFLOW_NAME, {"Electron veto", "Muon veto", "MET>300 GeV", "HT > 300 GeV", "Njets > 2", "Photon veto", "NAK8 > 0", "Delta phi", "NAK8 > 1", "b-veto", "WH SR", "W SR", "H SR"});
-#endif
+
         set_analysis_name("CMS_SUS_21_002");
         set_luminosity(137.0);
 
@@ -92,9 +89,13 @@ namespace Gambit
         defineSignalRegion("1H-MET-800-1200");
       }
 
+      void book_diagnostics() override
+      {
+        define_cutflow(CUTFLOW_NAME, {"Electron veto", "Muon veto", "MET>300 GeV", "HT > 300 GeV", "Njets > 2", "Photon veto", "NAK8 > 0", "Delta phi", "NAK8 > 1", "b-veto", "WH SR", "W SR", "H SR"}, {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9});
+      }
+
       void run(const HEPUtils::Event *event)
       {
-
         double met = event->met();
 
         // Baseline objects
@@ -187,43 +188,26 @@ namespace Gambit
         sortByPt(baselineAK8Jets);
 
         // Initial events
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fillinit();
-#endif
         if ( nElectrons > 0 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(1);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 1, event->weight());
 
         if ( nMuons > 0 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(2);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 2, event->weight());
 
         if ( met <= 200. ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(3);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 3, event->weight());
 
         if ( HT <= 300. ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(4);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 4, event->weight());
 
         if ( nJets < 2 || nJets > 6 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(5);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 5, event->weight());
 
         if ( nPhotons > 0 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(6);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 6, event->weight());
 
         if ( nAK8Jets == 0 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(7);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 7, event->weight());
 
         // Now deltaphi cuts
         // CMS require deltaphi(pmiss, j1) > 1.5, deltaphi(pmiss, j2) > 0.5, deltaphi(pmiss, j3, j4) > 3
@@ -247,14 +231,10 @@ namespace Gambit
         }
 
         if ( !deltaphi_cuts ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(8);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 8, event->weight());
 
         if ( nAK8Jets < 2 ) return;
-#ifdef CHECK_CUTFLOW
-        _cutflows[CUTFLOW_NAME].fill(9);
-#endif
+        if (cutflow_enabled()) record_cut(CUTFLOW_NAME, 9, event->weight());
 
 
         // Defining the signal regions
@@ -383,13 +363,13 @@ namespace Gambit
         //           << std::endl;
 
 
-
-#ifdef CHECK_CUTFLOW
-        if (ZeroB_SR) _cutflows[CUTFLOW_NAME].fill(10);
-        if (WH_SR)    _cutflows[CUTFLOW_NAME].fill(11);
-        if (W_SR)     _cutflows[CUTFLOW_NAME].fill(12);
-        if (H_SR)     _cutflows[CUTFLOW_NAME].fill(13);
-#endif
+        if (cutflow_enabled())
+        {
+          if (ZeroB_SR) record_cut(CUTFLOW_NAME, 10, event->weight());
+          if (WH_SR)    record_cut(CUTFLOW_NAME, 11, event->weight());
+          if (W_SR)     record_cut(CUTFLOW_NAME, 12, event->weight());
+          if (H_SR)     record_cut(CUTFLOW_NAME, 13, event->weight());
+        }
 
         if ( ZeroB_SR ) {
           if  ( met > 200. && met <= 250. )   _counters.at("0b-MET-200-250").add_event(event);
@@ -522,7 +502,6 @@ namespace Gambit
         };
 
         set_covariance(BKGCOV);
-        COMMIT_CUTFLOWS;
       }
 
     protected:

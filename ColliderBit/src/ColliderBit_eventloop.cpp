@@ -197,6 +197,12 @@ namespace Gambit
       static std::map<str,bool> fixed_nEvents;
       if (first)
       {
+        const auto& legacy = Pipes::CollectAnalyses::runOptions;
+        const bool legacy_cutflows = !legacy.isNull() && cutflow_requested(*legacy);
+        result.check_cutflow = cutflow_requested(*runOptions, legacy_cutflows);
+        if (!result.check_cutflow && legacy_cutflows)
+          throw std::invalid_argument("Conflicting cutflow options in RunMC and CollectAnalyses");
+
         // Should we silence stdout during the loop?
         silenceLoop = runOptions->getValueOrDef<bool>(true, "silenceLoop");
 
@@ -511,6 +517,7 @@ namespace Gambit
       static bool first = true;
       static bool print_cutflows;
       static bool normalized_cutflows;
+      static CutflowReferences references;
 
       // Start with an empty vector
       result.clear();
@@ -529,18 +536,16 @@ namespace Gambit
       // When first called, check that all analyses contain at least one signal region.
       if (first)
       {
-        // Print cutflows at the end of the run.  An explicit print_cutflows
-        // option controls presentation; otherwise retain the historical
-        // check_cutflow fallback for ordinary GAMBIT input files.
-        if (runOptions->hasKey("print_cutflows"))
-        {
-          print_cutflows = runOptions->getValue<bool>("print_cutflows");
-        }
-        else
-        {
-          print_cutflows = runOptions->getValueOrDef<bool>(false, "check_cutflow");
-        }
-        normalized_cutflows = runOptions->getValueOrDef<bool>(false, "normalized_cutflows");
+        const auto& loop = Pipes::operateLHCLoop::runOptions;
+        const bool requested = !loop.isNull() && cutflow_requested(*loop);
+        const bool display = !loop.isNull() && loop->getValueOrDef<bool>(requested, "print_cutflows");
+        print_cutflows = runOptions->getValueOrDef<bool>(
+          runOptions->getValueOrDef<bool>(display, "check_cutflow"), "print_cutflows");
+        normalized_cutflows = runOptions->getValueOrDef<bool>(
+          !loop.isNull() && loop->getValueOrDef<bool>(requested, "normalized_cutflows"), "normalized_cutflows");
+        if (print_cutflows)
+          references = cutflow_references(runOptions->hasKey("cutflow_references") || loop.isNull()
+                                          ? *runOptions : *loop);
 
         // Loop over all AnalysisData pointers
         for (auto& adp : result)
@@ -558,18 +563,16 @@ namespace Gambit
       // Print cutflows of analyses
       if(print_cutflows)
       {
+        validate_cutflow_references(references, result);
         std::cout << "Cutflows" << std::endl;
         std::cout << "========" << std::endl;
         for(auto& adp : result)
         {
+          if (!adp->cutflows) continue;
           std::cout << adp->analysis_name << std::endl;
           std::cout << "-----------------" << std::endl;
 
-          if(normalized_cutflows)
-          {
-            adp->cutflows.normalize(Dep::TotalCrossSection->xsec() * adp->luminosity);
-          }
-          std::cout << adp->cutflows << std::endl;
+          ColliderBit::print_cutflows(std::cout, *adp->cutflows, adp->analysis_name, references, normalized_cutflows);
         }
       }
 

@@ -135,6 +135,10 @@ def prepare(directory, source, count, template):
         settings.update(nominal_weight_name="Weight", trace_input_events=True,
                         seed=12345, screen_output=False, hepmc_progress=False,
                         output=str(directory / (name + ".json")))
+        if name == "cutflow_off":
+            settings["check_cutflow"] = False
+            settings.pop("print_cutflows", None)
+            settings.pop("cutflow_references", None)
         if name == "split":
             settings["drop_accepted_events_file"] = True
         if batch_size is not None:
@@ -150,6 +154,8 @@ def prepare(directory, source, count, template):
                           measurements=measurements, threads=threads))
 
     add("whole", [whole]); add("split", split); add("plain", [plain])
+    if template["settings"].get("check_cutflow"):
+        add("cutflow_off", [whole])
     add("split_parallel", split, batch_size=5, threads=4)
     add("reordered", [reordered]); add("split_reordered", [split[0], reordered_part, split[2]])
     add("scaled", [scaled]); add("legacy", [whole], legacy=True)
@@ -210,6 +216,37 @@ def close(a, b, message):
         raise AssertionError(f"{message}: {a} != {b}")
 
 
+def check_cutflows(analysis, weights, factor):
+    for path in analysis["cutflows"]:
+        rows = path["cuts"]
+        initial = rows[0]
+        if initial["cut_name"] != "initial" or initial["n"] != len(weights):
+            raise AssertionError("A cutflow dropped or duplicated input events")
+        close(initial["sumW"], sum(weights), "initial cutflow sumW")
+        close(initial["sumW2"], sum(w*w for w in weights), "initial cutflow sumW2")
+        close(path["yield_factor"], factor, "cutflow cross-section normalization")
+        ref = path.get("reference")
+        if ref:
+            anchor, = [row for row in rows if row["cut_name"] == ref["cut"]]
+        for i, row in enumerate(rows):
+            parent = row["parent"]
+            if row["cut_index"] != i or not -1 <= parent < i:
+                raise AssertionError("Invalid cutflow parent or index")
+            w = row["sumW"]
+            close(row["count"], w, "legacy cutflow count")
+            close(row["yield"], factor * w, "physical cutflow yield")
+            close(row["mc_stat"], abs(factor) * math.sqrt(row["sumW2"]), "cutflow MC error")
+            ratios = [("acceptance_cumulative", w, initial["sumW"]),
+                      ("acceptance_incremental", w, rows[parent]["sumW"] if parent >= 0 else 0)]
+            if ref:
+                ratios.append(("reference_yield", ref["target"] * w, anchor["sumW"]))
+            for key, numerator, denominator in ratios:
+                if denominator:
+                    close(row[key], numerator / denominator, key)
+                elif row[key] is not None or not row.get(key + "_reason"):
+                    raise AssertionError(f"Missing reason for undefined {key}")
+
+
 def check_oracle(result, card):
     inputs = {f["file"]: f for f in result["run"]["input_files"]}
     sources = result["run"]["event_sources"]
@@ -251,10 +288,33 @@ def check_oracle(result, card):
         file = inputs[event["file"]]
         logical_weights[event["iteration"]] = file_weights[event["file"]][event["file_event_index"]-1] * file["weight_scale"]
     close(sum(logical_weights.values()), len(sources), "normalized collider sumW")
+    enabled = card["settings"].get("check_cutflow", card["settings"].get("print_cutflows", False))
+    if result["run"]["check_cutflow"] != enabled:
+        raise AssertionError("Unexpected cutflow configuration")
+    if enabled and not any(a["cutflows"] for a in result["analyses"].values()):
+        raise AssertionError("Select a template analysis with cutflow paths")
     nonzero = 0
-    for analysis in result["analyses"].values():
+    for analysis_name, analysis in result["analyses"].items():
         collider = next(c for c in result["run"]["colliders"] if c["name"] == analysis["collider"])
         factor = analysis["luminosity"] * collider["cross_section_fb"] / collider["n_events"]
+        if enabled:
+            check_cutflows(analysis, logical_weights.values(), factor)
+            # This fixture has one complete path per SR. Benchmark cutflows
+            # in other analyses need not correspond to any physical region.
+            if analysis_name == "ATLAS_SUSY_2018_22":
+                regions = analysis["signal_regions"]
+                if len(regions) != 10 or len(analysis["cutflows"]) != 10:
+                    raise AssertionError("Expected ten jet selections")
+                for path in analysis["cutflows"]:
+                    last = path["cuts"][-1]
+                    sr = regions[path["name"]]
+                    if last["n"] != len(sr["accepted_event_ids"]):
+                        raise AssertionError("Cutflow and SR counts differ")
+                    close(last["sumW"], sr["n_sig_MC"], "final cutflow sumW")
+                    close(last["sumW2"], sr["n_sig_MC_sumw2"], "final cutflow sumW2")
+                    close(last["yield"], sr["n_sig_scaled"], "final cutflow yield")
+        elif analysis["cutflows"]:
+            raise AssertionError("Disabled cutflows were published")
         for sr in analysis["signal_regions"].values():
             selected = [logical_weights[i] for i in sr["accepted_event_ids"]]
             close(sum(selected), sr["n_sig_MC"], "SR sumW")
@@ -417,10 +477,19 @@ def execute(directory, manifest, executable, measurements):
                 if name in ("split_reordered", "joint_split") or (
                         name == "split" and card["settings"].get("drop_accepted_events_file")):
                     check_checkpoint_recovery(executable, case, working, environment, checkpoint, results[name])
+                    if results[name]["run"]["check_cutflow"]:
+                        check_oracle(json.loads(output.read_text()), card)
                 base = "joint_whole" if name.startswith("joint_") else "whole"
                 # A different thread count can change stochastic detector decisions.
                 if threads == 1 and name not in ("whole", "joint_whole", "two_processes", "joint_two_processes"):
                     compare_predictions(results[base], results[name])
+                if name == "cutflow_off":
+                    for label, analysis in results["whole"]["analyses"].items():
+                        other = results[name]["analyses"][label]
+                        if analysis["signal_regions"] != other["signal_regions"]:
+                            raise AssertionError(f"Cutflow changed signal regions in {label}")
+                        if analysis["combination"] != other["combination"]:
+                            raise AssertionError(f"Cutflow changed the likelihood in {label}")
             except (AssertionError, KeyError, ValueError, OSError) as exc:
                 passed = False; error = str(exc)
         report["cases"].append(dict(name=name, passed=passed, exit_code=completed.returncode, error=error))

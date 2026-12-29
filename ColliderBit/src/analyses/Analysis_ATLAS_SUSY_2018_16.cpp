@@ -82,112 +82,31 @@ namespace Gambit
       {
         set_analysis_name("ATLAS_SUSY_2018_16");
 
-        defineSignalRegions("SR-E-low-ee-", 6, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV",
-			                       "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0",
-					       "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2",
-					       "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV",
-					       "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV",
-					       "met/HTlep < 10", "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV");
-        defineSignalRegions("SR-E-low-mumu-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                         "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						 "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-						 "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-						 "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep < 10",
-						 "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV");
-        defineSignalRegions("SR-E-low-combined-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                             "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						     "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-						     "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-						     "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep < 10",
-						     "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV");
+        defineSignalRegions("SR-E-low-ee-", 6);
+        defineSignalRegions("SR-E-low-mumu-", 8);
+        defineSignalRegions("SR-E-low-combined-", 8);
 
 
-        defineSignalRegions("SR-E-med-ee-", 4, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                       "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-					       "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-					       "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-					       "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV");
-        defineSignalRegions("SR-E-med-mumu-", 6, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                         "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						 "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-						 "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-						 "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV");
-        defineSignalRegions("SR-E-med-combined-", 6, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                             "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching",
-						     "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2",
-						     "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV",
-						     "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						     "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV");
+        defineSignalRegions("SR-E-med-ee-", 4);
+        defineSignalRegions("SR-E-med-mumu-", 6);
+        defineSignalRegions("SR-E-med-combined-", 6);
 
-        defineSignalRegions("SR-E-high-ee-", 6, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                        "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						"DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-						"number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-						"mtautau < 0 or > 160 GeV", "ee or mumu", "mTl1 < 60 GeV", "met > 200 GeV",
-						"max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)");
-        defineSignalRegions("SR-E-high-mumu-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-		                                  "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						  "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV",
-						  "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0",
-						  "mtautau < 0 or > 160 GeV", "ee or mumu", "mTl1 < 60 GeV", "met > 200 GeV",
-						  "max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)");
-        defineSignalRegions("SR-E-high-combined-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                              "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching",
-						      "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2",
-						      "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV",
-						      "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						      "mTl1 < 60 GeV", "met > 200 GeV", "max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)");
+        defineSignalRegions("SR-E-high-ee-", 6);
+        defineSignalRegions("SR-E-high-mumu-", 8);
+        defineSignalRegions("SR-E-high-combined-", 8);
 
-        defineSignalRegions("SR-E-1l1T-", 6, "njets > 0", "MET trigger", "1 lepton and >=1 track", "veto 3 GeV < mll < 3.2 GeV",
-			                     "lepton author 16 veto", "MET > 200GeV", "min(DeltaPhi(any jet,MET) > 0.4", "Delta(j1) > 2.0",
-					     "0.5 < mltrack < 5GeV", "DeltaRltrack > 0.05", "number of jets >= 1", "leading jet pT > 100 GeV",
-					     "MET/HTlep > 30", "Deltaltrack < 1.5", "Lepton pT < 10 GeV", "Track pT < 5 GeV",
-					     "DeltaPhi(l,MET) < 1.0", "SF lepton-track pair", "OS lepton-track pair");
+        defineSignalRegions("SR-E-1l1T-", 6);
 
-        defineSignalRegions("SR-VBF-low-", 7, "pTl1 > 5", "2 baseline leptons", "2 signal leptons", "MET trigger", "lepton author 16 veto",
-			                      "min(DeltaPhi(any jet)) > 0.4", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "SF", "OS",
-					      "1 < mll < 60 GeV", "veto 3 GeV < mll < 3.2 GeV", "mtautau < 0 or > 160 GeV", "number of b-tagged jets = 0",
-					      "leading jet pT > 100 GeV", "pT(j2) > 40 GeV", "met > 200 GeV", "met/HTlep > 2.0",
-					      "subleading lepton pT > min(10,2+mll/3)", "mTl1 < 60 GeV", "RVBF < 1.0", "RVBF > max(0.6,0.92-mll/2 GeV)",
-					      "etaj1*etaj2 < 0", "mjj > 400 GeV", "Deltaetajj > 2");
-        defineSignalRegions("SR-VBF-high-", 7, "pTl1 > 5", "2 baseline leptons", "2 signal leptons", "MET trigger", "lepton author 16 veto",
-			                       "min(DeltaPhi(any jet)) > 0.4", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "SF", "OS",
-					       "1 < mll < 60 GeV", "veto 3 GeV < mll < 3.2 GeV", "mtautau < 0 or > 160 GeV", "number of b-tagged jets = 0",
-					       "leading jet pT > 100 GeV", "pT(j2) > 40 GeV", "met > 200 GeV", "met/HTlep > 2.0",
-					       "subleading lepton pT > min(10,2+mll/3)", "mTl1 < 60 GeV", "RVBF < 1.0",
-					       "RVBF > max(0.6,0.92-mll/2 GeV)", "etaj1*etaj2 < 0", "mjj > 400 GeV", "Deltaetajj > 2");
+        defineSignalRegions("SR-VBF-low-", 7);
+        defineSignalRegions("SR-VBF-high-", 7);
 
-        defineSignalRegions("SR-S-low-ee-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                       "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-					       "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-					       "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-					       "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))");
-        defineSignalRegions("SR-S-low-mumu-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                         "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						 "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-						 "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						 "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))");
-        defineSignalRegions("SR-S-low-combined-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto",
-			                             "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						     "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-						     "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						     "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))");
+        defineSignalRegions("SR-S-low-ee-", 8);
+        defineSignalRegions("SR-S-low-mumu-", 8);
+        defineSignalRegions("SR-S-low-combined-", 8);
 
-        defineSignalRegions("SR-S-high-ee-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto",
-			                        "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						"DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-						"leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						"met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))");
-        defineSignalRegions("SR-S-high-mumu-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto",
-			                          "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						  "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-						  "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						  "met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))");
-        defineSignalRegions("SR-S-high-combined-", 8, "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto",
-			                              "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV",
-						      "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1",
-						      "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu",
-						      "met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))");
+        defineSignalRegions("SR-S-high-ee-", 8);
+        defineSignalRegions("SR-S-high-mumu-", 8);
+        defineSignalRegions("SR-S-high-combined-", 8);
 
         set_luminosity(139);
 
@@ -250,9 +169,48 @@ namespace Gambit
         }
       }
 
+      void book_diagnostics() override
+      {
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("SR-E-low-ee-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep < 10", "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-E-low-mumu-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep < 10", "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-E-low-combined-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep < 10", "0.8 < RISR < 1.0", "subleading lepton pT > 5+mll/4", "10 < mTl1 < 60 GeV", "Final"});
+        for (int i = 1; i <= 4; ++i)
+          define_cutflow("SR-E-med-ee-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("SR-E-med-mumu-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("SR-E-med-combined-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "120 < met < 200 GeV", "met/HTlep > 10", "MTS < 50 GeV", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("SR-E-high-ee-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "mTl1 < 60 GeV", "met > 200 GeV", "max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-E-high-mumu-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "mTl1 < 60 GeV", "met > 200 GeV", "max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-E-high-combined-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "mTl1 < 60 GeV", "met > 200 GeV", "max(0.85, 0.98-0.02xmll) < RISR < 1.0", "subleading lepton pT > min(10,2+mll/3)", "Final"});
+        for (int i = 1; i <= 6; ++i)
+          define_cutflow("SR-E-1l1T-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "1 lepton and >=1 track", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "MET > 200GeV", "min(DeltaPhi(any jet,MET) > 0.4", "Delta(j1) > 2.0", "0.5 < mltrack < 5GeV", "DeltaRltrack > 0.05", "number of jets >= 1", "leading jet pT > 100 GeV", "MET/HTlep > 30", "Deltaltrack < 1.5", "Lepton pT < 10 GeV", "Track pT < 5 GeV", "DeltaPhi(l,MET) < 1.0", "SF lepton-track pair", "OS lepton-track pair", "Final"});
+        for (int i = 1; i <= 7; ++i)
+          define_cutflow("SR-VBF-low-" + std::to_string(i), {"Preselection", "pTl1 > 5", "2 baseline leptons", "2 signal leptons", "MET trigger", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "SF", "OS", "1 < mll < 60 GeV", "veto 3 GeV < mll < 3.2 GeV", "mtautau < 0 or > 160 GeV", "number of b-tagged jets = 0", "leading jet pT > 100 GeV", "pT(j2) > 40 GeV", "met > 200 GeV", "met/HTlep > 2.0", "subleading lepton pT > min(10,2+mll/3)", "mTl1 < 60 GeV", "RVBF < 1.0", "RVBF > max(0.6,0.92-mll/2 GeV)", "etaj1*etaj2 < 0", "mjj > 400 GeV", "Deltaetajj > 2", "Final"});
+        for (int i = 1; i <= 7; ++i)
+          define_cutflow("SR-VBF-high-" + std::to_string(i), {"Preselection", "pTl1 > 5", "2 baseline leptons", "2 signal leptons", "MET trigger", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "SF", "OS", "1 < mll < 60 GeV", "veto 3 GeV < mll < 3.2 GeV", "mtautau < 0 or > 160 GeV", "number of b-tagged jets = 0", "leading jet pT > 100 GeV", "pT(j2) > 40 GeV", "met > 200 GeV", "met/HTlep > 2.0", "subleading lepton pT > min(10,2+mll/3)", "mTl1 < 60 GeV", "RVBF < 1.0", "RVBF > max(0.6,0.92-mll/2 GeV)", "etaj1*etaj2 < 0", "mjj > 400 GeV", "Deltaetajj > 2", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-low-ee-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-low-mumu-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-low-combined-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3 GeV < mll < 3.2 GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "150 < met < 200 GeV", "0.8 < RISR < 1.0", "subleading lepton pT > min(15,7.5+0.75*(mT2100-100))", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-high-ee-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-high-mumu-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))", "Final"});
+        for (int i = 1; i <= 8; ++i)
+          define_cutflow("SR-S-high-combined-" + std::to_string(i), {"Preselection", "njets > 0", "MET trigger", "2 leptons", "veto 3GeV < mll < 3.2GeV", "lepton author 16 veto", "min(DeltaPhi(any jet)) > 0.4", "DeltaPhi(j1) > 2.0", "lepton truth matching", "1<mll < 60 GeV", "DeltaRee > 0.3, DeltaRmumu > 0.05, DeltaRemu > 0.2", "leading lepton pT > 5GeV", "number of jets > 1", "leading jet pT > 100GeV", "number of b-tagged jets = 0", "mtautau < 0 or > 160 GeV", "ee or mumu", "met > 200 GeV", "max(0.85,0.98-0.02*mT2100) < RISR < 1.0", "subleading lepton pT > min(20,2.5+2.5*(mT2100-100))", "Final"});
+      }
+
       void run(const HEPUtils::Event* event)
       {
-
         // Missing momentum and energy
         double met = event->met();
         HEPUtils::P4 ptot = event->missingmom();
@@ -548,9 +506,8 @@ namespace Gambit
 
 
         // Initialize cutflow counters
-        BEGIN_PRESELECTION
         // There is no particular preseletion cut
-        END_PRESELECTION
+        RECORD_ALL(1, event->weight());
 
         // Preselection cuts for 2l regions
         std::vector<bool> preselection_2l = {(Filter_N_jets > 0 ),
@@ -572,21 +529,21 @@ namespace Gambit
                                            };
 
 
-        LOG_CUTS_N(preselection_2l, "SR-E-low-ee-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-E-low-mumu-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-E-low-combined-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-E-med-ee-", 4)
-        LOG_CUTS_N(preselection_2l, "SR-E-med-mumu-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-E-med-combined-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-E-high-ee-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-E-high-mumu-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-E-high-combined-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-S-low-ee-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-S-low-mumu-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-S-low-combined-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-S-high-ee-", 6)
-        LOG_CUTS_N(preselection_2l, "SR-S-high-mumu-", 8)
-        LOG_CUTS_N(preselection_2l, "SR-S-high-combined-", 8)
+        RECORD_SERIES("SR-E-low-ee-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-low-mumu-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-low-combined-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-med-ee-", 4, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-med-mumu-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-med-combined-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-high-ee-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-high-mumu-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-E-high-combined-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-low-ee-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-low-mumu-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-low-combined-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-high-ee-", 6, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-high-mumu-", 8, 2, preselection_2l, event->weight());
+        RECORD_SERIES("SR-S-high-combined-", 8, 2, preselection_2l, event->weight());
 
         // Preselection cuts for 2l VBF regions
         std::vector<bool> preselection_2l_VBF = { (nSignalLeptons > 0 && signalLeptons.at(0)->pT() > 5.),
@@ -604,8 +561,8 @@ namespace Gambit
                                                   (nSignalBJets == 0),
                                                   (nSignalVBFJets >= 1 && signalVBFJets.at(0)->pT() >= 100.)
                                                 };
-        LOG_CUTS_N(preselection_2l_VBF, "SR-VBF-low-", 7)
-        LOG_CUTS_N(preselection_2l_VBF, "SR-VBF-high-", 7)
+        RECORD_SERIES("SR-VBF-low-", 7, 2, preselection_2l_VBF, event->weight());
+        RECORD_SERIES("SR-VBF-high-", 7, 2, preselection_2l_VBF, event->weight());
 
         // Preselecton cuts for 1l1T region
         std::vector<bool> preselection_1l1T = { (Filter_N_jets > 0 ),
@@ -624,7 +581,7 @@ namespace Gambit
                                                 (deltaR < 1.5),
                                                 (nSignalLeptons > 0 && signalLeptons.at(0)->pT() < 10.)
                                               };
-        LOG_CUTS_N(preselection_1l1T, "SR-E-1l1T-", 6)
+        RECORD_SERIES("SR-E-1l1T-", 6, 2, preselection_1l1T, event->weight());
 
         // EWino Signal regions
         // Variable                   SR-E-low          SR-E-med                SR-E-high                        SR-E-1l1T
@@ -707,41 +664,41 @@ namespace Gambit
                                           };
         if (Utils::all_of(preselection_2l))
         {
-          LOG_CUTS_N(cuts_2l_e_low, "SR-E-low-ee-", 6)
-          LOG_CUTS_N(cuts_2l_e_low, "SR-E-low-mumu-", 8)
-          LOG_CUTS_N(cuts_2l_e_low, "SR-E-low-combined-", 8)
+          RECORD_SERIES("SR-E-low-ee-", 6, 18, cuts_2l_e_low, event->weight());
+          RECORD_SERIES("SR-E-low-mumu-", 8, 18, cuts_2l_e_low, event->weight());
+          RECORD_SERIES("SR-E-low-combined-", 8, 18, cuts_2l_e_low, event->weight());
         }
         if (Utils::all_of(preselection_2l) && Utils::all_of(cuts_2l_e_low))
         {
           if (electron_pair)
           {
-            if (mll > 3.2 && mll <= 5)      { FILL_SIGNAL_REGION("SR-E-low-ee-1"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-ee-2"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-ee-3"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-ee-4"); }
-            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-ee-5"); }
-            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-ee-6"); }
+            if (mll > 3.2 && mll <= 5)      { FILL_SIGNAL_REGION("SR-E-low-ee-1"); RECORD_FINAL("SR-E-low-ee-1", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-ee-2"); RECORD_FINAL("SR-E-low-ee-2", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-ee-3"); RECORD_FINAL("SR-E-low-ee-3", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-ee-4"); RECORD_FINAL("SR-E-low-ee-4", event->weight()); }
+            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-ee-5"); RECORD_FINAL("SR-E-low-ee-5", event->weight()); }
+            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-ee-6"); RECORD_FINAL("SR-E-low-ee-6", event->weight()); }
           }
           else if (muon_pair)
           {
-            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-low-mumu-1"); }
-            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-low-mumu-2"); }
-            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-low-mumu-3"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-mumu-4"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-mumu-5"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-mumu-6"); }
-            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-mumu-7"); }
-            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-mumu-8"); }
+            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-low-mumu-1"); RECORD_FINAL("SR-E-low-mumu-1", event->weight()); }
+            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-low-mumu-2"); RECORD_FINAL("SR-E-low-mumu-2", event->weight()); }
+            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-low-mumu-3"); RECORD_FINAL("SR-E-low-mumu-3", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-mumu-4"); RECORD_FINAL("SR-E-low-mumu-4", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-mumu-5"); RECORD_FINAL("SR-E-low-mumu-5", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-mumu-6"); RECORD_FINAL("SR-E-low-mumu-6", event->weight()); }
+            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-mumu-7"); RECORD_FINAL("SR-E-low-mumu-7", event->weight()); }
+            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-mumu-8"); RECORD_FINAL("SR-E-low-mumu-8", event->weight()); }
           }
           
-          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-low-combined-1"); }
-          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-low-combined-2"); }
-          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-low-combined-3"); }
-          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-combined-4"); }
-          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-combined-5"); }
-          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-combined-6"); }
-          else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-combined-7"); }
-          else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-combined-8"); }
+          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-low-combined-1"); RECORD_FINAL("SR-E-low-combined-1", event->weight()); }
+          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-low-combined-2"); RECORD_FINAL("SR-E-low-combined-2", event->weight()); }
+          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-low-combined-3"); RECORD_FINAL("SR-E-low-combined-3", event->weight()); }
+          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-low-combined-4"); RECORD_FINAL("SR-E-low-combined-4", event->weight()); }
+          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-low-combined-5"); RECORD_FINAL("SR-E-low-combined-5", event->weight()); }
+          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-low-combined-6"); RECORD_FINAL("SR-E-low-combined-6", event->weight()); }
+          else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-low-combined-7"); RECORD_FINAL("SR-E-low-combined-7", event->weight()); }
+          else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-low-combined-8"); RECORD_FINAL("SR-E-low-combined-8", event->weight()); }
         }
 
         // SR-E-med
@@ -751,34 +708,34 @@ namespace Gambit
                                           };
         if (Utils::all_of(preselection_2l))
         {
-          LOG_CUTS_N(cuts_2l_e_med, "SR-E-med-ee-", 4)
-          LOG_CUTS_N(cuts_2l_e_med, "SR-E-med-mumu-", 6)
-          LOG_CUTS_N(cuts_2l_e_med, "SR-E-med-combined-", 6)
+          RECORD_SERIES("SR-E-med-ee-", 4, 18, cuts_2l_e_med, event->weight());
+          RECORD_SERIES("SR-E-med-mumu-", 6, 18, cuts_2l_e_med, event->weight());
+          RECORD_SERIES("SR-E-med-combined-", 6, 18, cuts_2l_e_med, event->weight());
         }
         if (Utils::all_of(preselection_2l) && Utils::all_of(cuts_2l_e_med))
         {
           if (electron_pair)
           {
-            if (mll > 3.2 && mll <= 5)      { FILL_SIGNAL_REGION("SR-E-med-ee-1"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-ee-2"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-ee-3"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-ee-4"); }
+            if (mll > 3.2 && mll <= 5)      { FILL_SIGNAL_REGION("SR-E-med-ee-1"); RECORD_FINAL("SR-E-med-ee-1", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-ee-2"); RECORD_FINAL("SR-E-med-ee-2", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-ee-3"); RECORD_FINAL("SR-E-med-ee-3", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-ee-4"); RECORD_FINAL("SR-E-med-ee-4", event->weight()); }
           }
           else if (muon_pair)
           {
-            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-med-mumu-1"); }
-            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-med-mumu-2"); }
-            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-med-mumu-3"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-mumu-4"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-mumu-5"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-mumu-6"); }
+            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-med-mumu-1"); RECORD_FINAL("SR-E-med-mumu-1", event->weight()); }
+            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-med-mumu-2"); RECORD_FINAL("SR-E-med-mumu-2", event->weight()); }
+            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-med-mumu-3"); RECORD_FINAL("SR-E-med-mumu-3", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-mumu-4"); RECORD_FINAL("SR-E-med-mumu-4", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-mumu-5"); RECORD_FINAL("SR-E-med-mumu-5", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-mumu-6"); RECORD_FINAL("SR-E-med-mumu-6", event->weight()); }
           }
-          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-med-combined-1"); }
-          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-med-combined-2"); }
-          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-med-combined-3"); }
-          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-combined-4"); }
-          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-combined-5"); }
-          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-combined-6"); }
+          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-med-combined-1"); RECORD_FINAL("SR-E-med-combined-1", event->weight()); }
+          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-med-combined-2"); RECORD_FINAL("SR-E-med-combined-2", event->weight()); }
+          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-med-combined-3"); RECORD_FINAL("SR-E-med-combined-3", event->weight()); }
+          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-med-combined-4"); RECORD_FINAL("SR-E-med-combined-4", event->weight()); }
+          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-med-combined-5"); RECORD_FINAL("SR-E-med-combined-5", event->weight()); }
+          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-med-combined-6"); RECORD_FINAL("SR-E-med-combined-6", event->weight()); }
         }
 
         // SR-E-high
@@ -789,40 +746,40 @@ namespace Gambit
                                            };
         if (Utils::all_of(preselection_2l))
         {
-          LOG_CUTS_N(cuts_2l_e_high, "SR-E-high-ee-", 6)
-          LOG_CUTS_N(cuts_2l_e_high, "SR-E-high-mumu-", 8)
-          LOG_CUTS_N(cuts_2l_e_high, "SR-E-high-combined-", 8)
+          RECORD_SERIES("SR-E-high-ee-", 6, 18, cuts_2l_e_high, event->weight());
+          RECORD_SERIES("SR-E-high-mumu-", 8, 18, cuts_2l_e_high, event->weight());
+          RECORD_SERIES("SR-E-high-combined-", 8, 18, cuts_2l_e_high, event->weight());
         }
         if (Utils::all_of(preselection_2l) && Utils::all_of(cuts_2l_e_high))
         {
           if (electron_pair)
           {
-            if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-ee-1"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-ee-2"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-ee-3"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-ee-4"); }
-            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-ee-5"); }
-            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-ee-6"); }
+            if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-ee-1"); RECORD_FINAL("SR-E-high-ee-1", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-ee-2"); RECORD_FINAL("SR-E-high-ee-2", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-ee-3"); RECORD_FINAL("SR-E-high-ee-3", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-ee-4"); RECORD_FINAL("SR-E-high-ee-4", event->weight()); }
+            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-ee-5"); RECORD_FINAL("SR-E-high-ee-5", event->weight()); }
+            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-ee-6"); RECORD_FINAL("SR-E-high-ee-6", event->weight()); }
           }
           else if (muon_pair)
           {
-            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-high-mumu-1"); }
-            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-high-mumu-2"); }
-            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-mumu-3"); }
-            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-mumu-4"); }
-            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-mumu-5"); }
-            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-mumu-6"); }
-            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-mumu-7"); }
-            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-mumu-8"); }
+            if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-high-mumu-1"); RECORD_FINAL("SR-E-high-mumu-1", event->weight()); }
+            else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-high-mumu-2"); RECORD_FINAL("SR-E-high-mumu-2", event->weight()); }
+            else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-mumu-3"); RECORD_FINAL("SR-E-high-mumu-3", event->weight()); }
+            else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-mumu-4"); RECORD_FINAL("SR-E-high-mumu-4", event->weight()); }
+            else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-mumu-5"); RECORD_FINAL("SR-E-high-mumu-5", event->weight()); }
+            else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-mumu-6"); RECORD_FINAL("SR-E-high-mumu-6", event->weight()); }
+            else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-mumu-7"); RECORD_FINAL("SR-E-high-mumu-7", event->weight()); }
+            else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-mumu-8"); RECORD_FINAL("SR-E-high-mumu-8", event->weight()); }
           }
-          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-high-combined-1"); }
-          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-high-combined-2"); }
-          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-combined-3"); }
-          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-combined-4"); }
-          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-combined-5"); }
-          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-combined-6"); }
-          else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-combined-7"); }
-          else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-combined-8"); }
+          if(mll >= 1 && mll <= 2)        { FILL_SIGNAL_REGION("SR-E-high-combined-1"); RECORD_FINAL("SR-E-high-combined-1", event->weight()); }
+          else if (mll > 2 && mll <= 3)   { FILL_SIGNAL_REGION("SR-E-high-combined-2"); RECORD_FINAL("SR-E-high-combined-2", event->weight()); }
+          else if (mll > 3.2 && mll <= 5) { FILL_SIGNAL_REGION("SR-E-high-combined-3"); RECORD_FINAL("SR-E-high-combined-3", event->weight()); }
+          else if (mll > 5 && mll <= 10)  { FILL_SIGNAL_REGION("SR-E-high-combined-4"); RECORD_FINAL("SR-E-high-combined-4", event->weight()); }
+          else if (mll > 10 && mll <= 20) { FILL_SIGNAL_REGION("SR-E-high-combined-5"); RECORD_FINAL("SR-E-high-combined-5", event->weight()); }
+          else if (mll > 20 && mll <= 30) { FILL_SIGNAL_REGION("SR-E-high-combined-6"); RECORD_FINAL("SR-E-high-combined-6", event->weight()); }
+          else if (mll > 30 && mll <= 40) { FILL_SIGNAL_REGION("SR-E-high-combined-7"); RECORD_FINAL("SR-E-high-combined-7", event->weight()); }
+          else if (mll > 40 && mll <= 60) { FILL_SIGNAL_REGION("SR-E-high-combined-8"); RECORD_FINAL("SR-E-high-combined-8", event->weight()); }
         }
 
         // SR-E-1l1T
@@ -831,15 +788,15 @@ namespace Gambit
                                         SF,
                                         OS
                                       };
-        if (Utils::all_of(preselection_1l1T)) { LOG_CUTS_N(cuts_1l1T, "SR-E-1l1T-", 6) }
+        if (Utils::all_of(preselection_1l1T)) { RECORD_SERIES("SR-E-1l1T-", 6, 17, cuts_1l1T, event->weight()); }
         if (Utils::all_of(preselection_1l1T) && Utils::all_of(cuts_1l1T))
         {
-           if(mll >= 0.5 && mll <= 1.0)        { FILL_SIGNAL_REGION("SR-E-1l1T-1"); }
-           else if (mll > 1.0 && mll <= 1.5)   { FILL_SIGNAL_REGION("SR-E-1l1T-2"); }
-           else if (mll > 1.5 && mll <= 2.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-3"); }
-           else if (mll > 2.0 && mll <= 3.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-4"); }
-           else if (mll > 3.2 && mll <= 4.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-5"); }
-           else if (mll > 4.0 && mll <= 5.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-6"); }
+           if(mll >= 0.5 && mll <= 1.0)        { FILL_SIGNAL_REGION("SR-E-1l1T-1"); RECORD_FINAL("SR-E-1l1T-1", event->weight()); }
+           else if (mll > 1.0 && mll <= 1.5)   { FILL_SIGNAL_REGION("SR-E-1l1T-2"); RECORD_FINAL("SR-E-1l1T-2", event->weight()); }
+           else if (mll > 1.5 && mll <= 2.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-3"); RECORD_FINAL("SR-E-1l1T-3", event->weight()); }
+           else if (mll > 2.0 && mll <= 3.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-4"); RECORD_FINAL("SR-E-1l1T-4", event->weight()); }
+           else if (mll > 3.2 && mll <= 4.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-5"); RECORD_FINAL("SR-E-1l1T-5", event->weight()); }
+           else if (mll > 4.0 && mll <= 5.0)   { FILL_SIGNAL_REGION("SR-E-1l1T-6"); RECORD_FINAL("SR-E-1l1T-6", event->weight()); }
         }
 
         // VBF Signal regions
@@ -885,29 +842,29 @@ namespace Gambit
                                           (mjj > 400),
                                           (Deltaetajj >= 2.)
                                         };
-        if (Utils::all_of(preselection_2l_VBF)) { LOG_CUTS_N(cuts_2l_VBF, "SR-VBF-low-", 7) }
+        if (Utils::all_of(preselection_2l_VBF)) { RECORD_SERIES("SR-VBF-low-", 7, 16, cuts_2l_VBF, event->weight()); }
         if (Utils::all_of(preselection_2l_VBF) && Utils::all_of(cuts_2l_VBF) && mll < 40. && Deltaetajj <= 4)
          {
-           if(mll >= 1 && mll <= 2)         { FILL_SIGNAL_REGION("SR-VBF-low-1"); }
-           else if(mll >= 2 && mll <= 3)    { FILL_SIGNAL_REGION("SR-VBF-low-2"); }
-           else if(mll >= 3.2 && mll <= 5)  { FILL_SIGNAL_REGION("SR-VBF-low-3"); }
-           else if(mll >= 5 && mll <= 10)   { FILL_SIGNAL_REGION("SR-VBF-low-4"); }
-           else if(mll >= 10 && mll <= 20)  { FILL_SIGNAL_REGION("SR-VBF-low-5"); }
-           else if(mll >= 20 && mll <= 30)  { FILL_SIGNAL_REGION("SR-VBF-low-6"); }
-           else if(mll >= 30 && mll <= 40)  { FILL_SIGNAL_REGION("SR-VBF-low-7"); }
+           if(mll >= 1 && mll <= 2)         { FILL_SIGNAL_REGION("SR-VBF-low-1"); RECORD_FINAL("SR-VBF-low-1", event->weight()); }
+           else if(mll >= 2 && mll <= 3)    { FILL_SIGNAL_REGION("SR-VBF-low-2"); RECORD_FINAL("SR-VBF-low-2", event->weight()); }
+           else if(mll >= 3.2 && mll <= 5)  { FILL_SIGNAL_REGION("SR-VBF-low-3"); RECORD_FINAL("SR-VBF-low-3", event->weight()); }
+           else if(mll >= 5 && mll <= 10)   { FILL_SIGNAL_REGION("SR-VBF-low-4"); RECORD_FINAL("SR-VBF-low-4", event->weight()); }
+           else if(mll >= 10 && mll <= 20)  { FILL_SIGNAL_REGION("SR-VBF-low-5"); RECORD_FINAL("SR-VBF-low-5", event->weight()); }
+           else if(mll >= 20 && mll <= 30)  { FILL_SIGNAL_REGION("SR-VBF-low-6"); RECORD_FINAL("SR-VBF-low-6", event->weight()); }
+           else if(mll >= 30 && mll <= 40)  { FILL_SIGNAL_REGION("SR-VBF-low-7"); RECORD_FINAL("SR-VBF-low-7", event->weight()); }
          }
 
         // SR-VBF-high
-        if (Utils::all_of(preselection_2l_VBF)) { LOG_CUTS_N(cuts_2l_VBF, "SR-VBF-high-", 7) }
+        if (Utils::all_of(preselection_2l_VBF)) { RECORD_SERIES("SR-VBF-high-", 7, 16, cuts_2l_VBF, event->weight()); }
         if (Utils::all_of(preselection_2l_VBF) && Utils::all_of(cuts_2l_VBF) && mll < 40. && Deltaetajj > 4.)
          {
-           if(mll >= 1 && mll <= 2)         { FILL_SIGNAL_REGION("SR-VBF-high-1"); }
-           else if(mll >= 2 && mll <= 3)    { FILL_SIGNAL_REGION("SR-VBF-high-2"); }
-           else if(mll >= 3.2 && mll <= 5)  { FILL_SIGNAL_REGION("SR-VBF-high-3"); }
-           else if(mll >= 5 && mll <= 10)   { FILL_SIGNAL_REGION("SR-VBF-high-4"); }
-           else if(mll >= 10 && mll <= 20)  { FILL_SIGNAL_REGION("SR-VBF-high-5"); }
-           else if(mll >= 20 && mll <= 30)  { FILL_SIGNAL_REGION("SR-VBF-high-6"); }
-           else if(mll >= 30 && mll <= 40)  { FILL_SIGNAL_REGION("SR-VBF-high-7"); }
+           if(mll >= 1 && mll <= 2)         { FILL_SIGNAL_REGION("SR-VBF-high-1"); RECORD_FINAL("SR-VBF-high-1", event->weight()); }
+           else if(mll >= 2 && mll <= 3)    { FILL_SIGNAL_REGION("SR-VBF-high-2"); RECORD_FINAL("SR-VBF-high-2", event->weight()); }
+           else if(mll >= 3.2 && mll <= 5)  { FILL_SIGNAL_REGION("SR-VBF-high-3"); RECORD_FINAL("SR-VBF-high-3", event->weight()); }
+           else if(mll >= 5 && mll <= 10)   { FILL_SIGNAL_REGION("SR-VBF-high-4"); RECORD_FINAL("SR-VBF-high-4", event->weight()); }
+           else if(mll >= 10 && mll <= 20)  { FILL_SIGNAL_REGION("SR-VBF-high-5"); RECORD_FINAL("SR-VBF-high-5", event->weight()); }
+           else if(mll >= 20 && mll <= 30)  { FILL_SIGNAL_REGION("SR-VBF-high-6"); RECORD_FINAL("SR-VBF-high-6", event->weight()); }
+           else if(mll >= 30 && mll <= 40)  { FILL_SIGNAL_REGION("SR-VBF-high-7"); RECORD_FINAL("SR-VBF-high-7", event->weight()); }
          }
 
 
@@ -942,43 +899,43 @@ namespace Gambit
                                           };
         if (Utils::all_of(preselection_2l))
         {
-          LOG_CUTS_N(cuts_2l_s_low, "SR-S-low-ee-", 8)
-          LOG_CUTS_N(cuts_2l_s_low, "SR-S-low-mumu-", 8)
-          LOG_CUTS_N(cuts_2l_s_low, "SR-S-low-combined-", 8)
+          RECORD_SERIES("SR-S-low-ee-", 8, 18, cuts_2l_s_low, event->weight());
+          RECORD_SERIES("SR-S-low-mumu-", 8, 18, cuts_2l_s_low, event->weight());
+          RECORD_SERIES("SR-S-low-combined-", 8, 18, cuts_2l_s_low, event->weight());
         }
         if (Utils::all_of(preselection_2l) && Utils::all_of(cuts_2l_s_low))
         {
           if (electron_pair)
           {
-            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-ee-1"); }
-            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-ee-2"); }
-            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-ee-3"); }
-            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-ee-4"); }
-            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-ee-5"); }
-            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-ee-6"); }
-            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-ee-7"); }
-            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-ee-8"); }
+            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-ee-1"); RECORD_FINAL("SR-S-low-ee-1", event->weight()); }
+            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-ee-2"); RECORD_FINAL("SR-S-low-ee-2", event->weight()); }
+            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-ee-3"); RECORD_FINAL("SR-S-low-ee-3", event->weight()); }
+            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-ee-4"); RECORD_FINAL("SR-S-low-ee-4", event->weight()); }
+            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-ee-5"); RECORD_FINAL("SR-S-low-ee-5", event->weight()); }
+            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-ee-6"); RECORD_FINAL("SR-S-low-ee-6", event->weight()); }
+            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-ee-7"); RECORD_FINAL("SR-S-low-ee-7", event->weight()); }
+            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-ee-8"); RECORD_FINAL("SR-S-low-ee-8", event->weight()); }
           }
           else if (muon_pair)
           {
-            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-mumu-1"); }
-            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-mumu-2"); }
-            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-mumu-3"); }
-            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-mumu-4"); }
-            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-mumu-5"); }
-            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-mumu-6"); }
-            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-mumu-7"); }
-            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-mumu-8"); }
+            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-mumu-1"); RECORD_FINAL("SR-S-low-mumu-1", event->weight()); }
+            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-mumu-2"); RECORD_FINAL("SR-S-low-mumu-2", event->weight()); }
+            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-mumu-3"); RECORD_FINAL("SR-S-low-mumu-3", event->weight()); }
+            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-mumu-4"); RECORD_FINAL("SR-S-low-mumu-4", event->weight()); }
+            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-mumu-5"); RECORD_FINAL("SR-S-low-mumu-5", event->weight()); }
+            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-mumu-6"); RECORD_FINAL("SR-S-low-mumu-6", event->weight()); }
+            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-mumu-7"); RECORD_FINAL("SR-S-low-mumu-7", event->weight()); }
+            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-mumu-8"); RECORD_FINAL("SR-S-low-mumu-8", event->weight()); }
           }
           
-          if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-combined-1"); }
-          else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-combined-2"); }
-          else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-combined-3"); }
-          else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-combined-4"); }
-          else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-combined-5"); }
-          else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-combined-6"); }
-          else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-combined-7"); }
-          else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-combined-8"); }
+          if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-low-combined-1"); RECORD_FINAL("SR-S-low-combined-1", event->weight()); }
+          else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-low-combined-2"); RECORD_FINAL("SR-S-low-combined-2", event->weight()); }
+          else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-low-combined-3"); RECORD_FINAL("SR-S-low-combined-3", event->weight()); }
+          else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-low-combined-4"); RECORD_FINAL("SR-S-low-combined-4", event->weight()); }
+          else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-low-combined-5"); RECORD_FINAL("SR-S-low-combined-5", event->weight()); }
+          else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-low-combined-6"); RECORD_FINAL("SR-S-low-combined-6", event->weight()); }
+          else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-low-combined-7"); RECORD_FINAL("SR-S-low-combined-7", event->weight()); }
+          else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-low-combined-8"); RECORD_FINAL("SR-S-low-combined-8", event->weight()); }
         }
 
         // SR-S-high
@@ -988,42 +945,42 @@ namespace Gambit
                                            };
         if (Utils::all_of(preselection_2l))
         {
-          LOG_CUTS_N(cuts_2l_s_high, "SR-S-high-ee-", 8)
-          LOG_CUTS_N(cuts_2l_s_high, "SR-S-high-mumu-", 8)
-          LOG_CUTS_N(cuts_2l_s_high, "SR-S-high-combined-", 8)
+          RECORD_SERIES("SR-S-high-ee-", 8, 18, cuts_2l_s_high, event->weight());
+          RECORD_SERIES("SR-S-high-mumu-", 8, 18, cuts_2l_s_high, event->weight());
+          RECORD_SERIES("SR-S-high-combined-", 8, 18, cuts_2l_s_high, event->weight());
         }
         if (Utils::all_of(preselection_2l) && Utils::all_of(cuts_2l_s_high))
         {
           if (electron_pair)
           {
-            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-ee-1"); }
-            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-ee-2"); }
-            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-ee-3"); }
-            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-ee-4"); }
-            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-ee-5"); }
-            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-ee-6"); }
-            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-ee-7"); }
-            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-ee-8"); }
+            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-ee-1"); RECORD_FINAL("SR-S-high-ee-1", event->weight()); }
+            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-ee-2"); RECORD_FINAL("SR-S-high-ee-2", event->weight()); }
+            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-ee-3"); RECORD_FINAL("SR-S-high-ee-3", event->weight()); }
+            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-ee-4"); RECORD_FINAL("SR-S-high-ee-4", event->weight()); }
+            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-ee-5"); RECORD_FINAL("SR-S-high-ee-5", event->weight()); }
+            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-ee-6"); RECORD_FINAL("SR-S-high-ee-6", event->weight()); }
+            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-ee-7"); RECORD_FINAL("SR-S-high-ee-7", event->weight()); }
+            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-ee-8"); RECORD_FINAL("SR-S-high-ee-8", event->weight()); }
           }
           else if (muon_pair)
           {
-            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-mumu-1"); }
-            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-mumu-2"); }
-            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-mumu-3"); }
-            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-mumu-4"); }
-            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-mumu-5"); }
-            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-mumu-6"); }
-            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-mumu-7"); }
-            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-mumu-8"); }
+            if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-mumu-1"); RECORD_FINAL("SR-S-high-mumu-1", event->weight()); }
+            else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-mumu-2"); RECORD_FINAL("SR-S-high-mumu-2", event->weight()); }
+            else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-mumu-3"); RECORD_FINAL("SR-S-high-mumu-3", event->weight()); }
+            else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-mumu-4"); RECORD_FINAL("SR-S-high-mumu-4", event->weight()); }
+            else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-mumu-5"); RECORD_FINAL("SR-S-high-mumu-5", event->weight()); }
+            else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-mumu-6"); RECORD_FINAL("SR-S-high-mumu-6", event->weight()); }
+            else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-mumu-7"); RECORD_FINAL("SR-S-high-mumu-7", event->weight()); }
+            else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-mumu-8"); RECORD_FINAL("SR-S-high-mumu-8", event->weight()); }
           }
-          if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-combined-1"); }
-          else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-combined-2"); }
-          else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-combined-3"); }
-          else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-combined-4"); }
-          else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-combined-5"); }
-          else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-combined-6"); }
-          else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-combined-7"); }
-          else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-combined-8"); }
+          if(mT2100 >= 100 && mT2100 <= 100.5)      { FILL_SIGNAL_REGION("SR-S-high-combined-1"); RECORD_FINAL("SR-S-high-combined-1", event->weight()); }
+          else if(mT2100 >= 100.5 && mT2100 <= 101) { FILL_SIGNAL_REGION("SR-S-high-combined-2"); RECORD_FINAL("SR-S-high-combined-2", event->weight()); }
+          else if(mT2100 >= 101 && mT2100 <= 102)   { FILL_SIGNAL_REGION("SR-S-high-combined-3"); RECORD_FINAL("SR-S-high-combined-3", event->weight()); }
+          else if(mT2100 >= 102 && mT2100 <= 105)   { FILL_SIGNAL_REGION("SR-S-high-combined-4"); RECORD_FINAL("SR-S-high-combined-4", event->weight()); }
+          else if(mT2100 >= 105 && mT2100 <= 110)   { FILL_SIGNAL_REGION("SR-S-high-combined-5"); RECORD_FINAL("SR-S-high-combined-5", event->weight()); }
+          else if(mT2100 >= 110 && mT2100 <= 120)   { FILL_SIGNAL_REGION("SR-S-high-combined-6"); RECORD_FINAL("SR-S-high-combined-6", event->weight()); }
+          else if(mT2100 >= 120 && mT2100 <= 130)   { FILL_SIGNAL_REGION("SR-S-high-combined-7"); RECORD_FINAL("SR-S-high-combined-7", event->weight()); }
+          else if(mT2100 >= 130 && mT2100 <= 140)   { FILL_SIGNAL_REGION("SR-S-high-combined-8"); RECORD_FINAL("SR-S-high-combined-8", event->weight()); }
         }
       }
 
@@ -1186,7 +1143,6 @@ namespace Gambit
         COMMIT_SIGNAL_REGION("SR-S-high-combined-7", 8.+10., 7.0+11.5, sqrt(.2*.2 + 1.5*1.5))
         COMMIT_SIGNAL_REGION("SR-S-high-combined-8", 6.+8., 6.8+7.8, sqrt(1.1*1.1 + 1.4*1.4))
 
-        COMMIT_CUTFLOWS
       }
 
 
@@ -1328,7 +1284,6 @@ namespace Gambit
           COMMIT_SIGNAL_REGION("SR-S-high-mumu-7", 10., 11.5, 1.5)
           COMMIT_SIGNAL_REGION("SR-S-high-mumu-8", 8., 7.8, 1.4)
 
-          COMMIT_CUTFLOWS
         }
 
     };
@@ -1426,7 +1381,6 @@ namespace Gambit
           COMMIT_SIGNAL_REGION("SR-S-high-combined-7", 8.+10., 7.0+11.5, sqrt(.2*.2 + 1.5*1.5))
           COMMIT_SIGNAL_REGION("SR-S-high-combined-8", 6.+8., 6.8+7.8, sqrt(1.1*1.1 + 1.4*1.4))
 
-          COMMIT_CUTFLOWS
         }
 
     };

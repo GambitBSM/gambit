@@ -11,7 +11,6 @@
 
 // Renamed from: Analysis_ATLAS_13TeV_MONOJET_139infb
 
-// #define CHECK_CUTFLOW
 
 namespace Gambit
 {
@@ -55,14 +54,6 @@ namespace Gambit
           set_analysis_name("ATLAS_EXOT_2018_06");
           set_luminosity(139.0);
 
-          #ifdef CHECK_CUTFLOW
-            _cutflows.addCutflow("EM",{"MET>150", //The analysis starts with a trigger of Met > 150GeV
-                                       "Lepton",
-                                       "Njets<4",
-                                       "min DeltaPhi",
-                                       "Lead jet pT and eta",
-                                       "MET>200"});
-          #endif
 
         }
 
@@ -85,13 +76,18 @@ namespace Gambit
         }
 
 
+        void book_diagnostics() override
+        {
+          define_cutflow("EM",{"MET>150", //The analysis starts with a trigger of Met > 150GeV
+                                     "Lepton",
+                                     "Njets<4",
+                                     "min DeltaPhi",
+                                     "Lead jet pT and eta",
+                                     "MET>200"});
+        }
+
         void run(const Event* event)
         {
-
-          #ifdef CHECK_CUTFLOW
-            const double w = event->weight();
-            _cutflows.fillinit(w);
-          #endif
 
           // Require MET above 200 GeV
           const P4 pmiss = event->missingmom();
@@ -264,14 +260,15 @@ namespace Gambit
           }
 
           // Fill cutflow
-          #ifdef CHECK_CUTFLOW
-            if (EM_ETmiss_gt_150) _cutflows["EM"].fillnext(w);
-            if (EM_lep_lt_1) _cutflows["EM"].fillnext(w);
-            if (EM_Njet_leq_4) _cutflows["EM"].fillnext(w);
-            if (EM_min_deltaphi) _cutflows["EM"].fillnext(w);
-            if (EM_lead_jet_ptandeta) _cutflows["EM"].fillnext(w);
-            if (EM_ETmiss_gt_200) _cutflows["EM"].fillnext(w);
-          #endif
+            if (cutflow_enabled())
+            {
+              if (EM_ETmiss_gt_150) record_cut("EM", 1, event->weight());
+              if (EM_lep_lt_1) record_cut("EM", 2, event->weight());
+              if (EM_Njet_leq_4) record_cut("EM", 3, event->weight());
+              if (EM_min_deltaphi) record_cut("EM", 4, event->weight());
+              if (EM_lead_jet_ptandeta) record_cut("EM", 5, event->weight());
+              if (EM_ETmiss_gt_200) record_cut("EM", 6, event->weight());
+            }
 
         }
 
@@ -293,7 +290,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("EM11"), 187, {182., 6.}));
           add_result(SignalRegionData(_counters.at("EM12"), 207, {218., 9.}));
 
-          COMMIT_CUTFLOWS;
 
         }
 

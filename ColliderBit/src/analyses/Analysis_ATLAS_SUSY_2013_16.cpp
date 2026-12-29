@@ -35,8 +35,7 @@ namespace Gambit {
 
     class Analysis_ATLAS_SUSY_2013_16 : public Analysis {
     private:
-      vector<string> legacyCutNames;
-      int NCUTS; //=16;
+      static constexpr int NCUTS = 21;
 
       // Debug histos
 
@@ -110,44 +109,40 @@ namespace Gambit {
         _counters["SRC2"] = EventCounter("SRC2");
         _counters["SRC3"] = EventCounter("SRC3");
 
-        #ifdef CHECK_CUTFLOW
-          NCUTS=23;
-
-          for(int i = 0; i < NCUTS; i++) {
-            legacyCutNames.push_back("");
-          }
-
-          legacyCutNames[0] = "No cuts ";
-          legacyCutNames[1] = "MET > 130 GeV ";
-          legacyCutNames[2] = "Lepton veto ";
-          legacyCutNames[3] = "MET > 150 GeV ";
-          legacyCutNames[4] = "Jet multiplicity and pT ";
-          legacyCutNames[5] = "dPhi(jet,MET) > pi/5 ";
-          legacyCutNames[6] = ">=2 b jets ";
-          legacyCutNames[7] = "tau veto ";
-          legacyCutNames[8] = "mT(b,MET) > 175 ";
-          legacyCutNames[9] = "SRA1 ";
-          legacyCutNames[10] = "SRA2 ";
-          legacyCutNames[11] = "SRA3 ";
-          legacyCutNames[12] = "SRA4 ";
-          legacyCutNames[13] = "SRC: exactly 5 jets ";
-          legacyCutNames[14] = "SRC: dPhi(jet,MET) ";
-          legacyCutNames[15] = "SRC: >=2 b jets ";
-          legacyCutNames[16] = "SRC: tau veto ";
-          legacyCutNames[17] = "SRC: dPhi(b,b) ";
-          legacyCutNames[18] = "SRC1";
-          legacyCutNames[19] = "SRC2";
-          legacyCutNames[20] = "SRC3";
-
-          _cutflows.addCutflow(analysis_name(), legacyCutNames);
-        #endif
 
       }
 
 
+      void book_diagnostics() override
+      {
+        vector<string> legacyCutNames(NCUTS);
+
+        legacyCutNames[0] = "No cuts ";
+        legacyCutNames[1] = "MET > 130 GeV ";
+        legacyCutNames[2] = "Lepton veto ";
+        legacyCutNames[3] = "MET > 150 GeV ";
+        legacyCutNames[4] = "Jet multiplicity and pT ";
+        legacyCutNames[5] = "dPhi(jet,MET) > pi/5 ";
+        legacyCutNames[6] = ">=2 b jets ";
+        legacyCutNames[7] = "tau veto ";
+        legacyCutNames[8] = "mT(b,MET) > 175 ";
+        legacyCutNames[9] = "SRA1 ";
+        legacyCutNames[10] = "SRA2 ";
+        legacyCutNames[11] = "SRA3 ";
+        legacyCutNames[12] = "SRA4 ";
+        legacyCutNames[13] = "SRC: exactly 5 jets ";
+        legacyCutNames[14] = "SRC: dPhi(jet,MET) ";
+        legacyCutNames[15] = "SRC: >=2 b jets ";
+        legacyCutNames[16] = "SRC: tau veto ";
+        legacyCutNames[17] = "SRC: dPhi(b,b) ";
+        legacyCutNames[18] = "SRC1";
+        legacyCutNames[19] = "SRC2";
+        legacyCutNames[20] = "SRC3";
+
+        define_cutflow(analysis_name(), legacyCutNames, std::vector<int>(NCUTS + 1, -1));
+      }
 
       void run(const HEPUtils::Event* event) {
-
         // Missing energy
         HEPUtils::P4 ptot = event->missingmom();
         double met = event->met();
@@ -561,9 +556,8 @@ namespace Gambit {
         }
 
 
-        #ifdef CHECK_CUTFLOW
-          _cutflows[analysis_name()].fillinit(event->weight());
-
+        if (cutflow_enabled())
+        {
           for(int j = 0; j < NCUTS; j++) {
             if(
               (j==0) ||
@@ -591,10 +585,10 @@ namespace Gambit {
               (j==19 && isSRC2) ||
               (j==20 && isSRC3)
             ){
-              _cutflows[analysis_name()].fill(j+1, true, event->weight());
+              record_cut(analysis_name(), j+1, event->weight());
             }
           }
-        #endif
+        }
 
 
         /* #ifdef CHECK_CUTFLOW
@@ -638,7 +632,6 @@ namespace Gambit {
 
       void collect_results() {
 
-        COMMIT_CUTFLOWS;
 
         add_result(SignalRegionData(_counters["SRA1"], 11., {15.8, 1.9}));
         add_result(SignalRegionData(_counters["SRA2"], 4., {4.1, 0.8}));

@@ -6,7 +6,6 @@
 
 #include "Eigen/Eigen"
 
-// #define CHECK_CUTFLOW
 
 // Renamed from: Analysis_ATLAS_13TeV_0LEP_139invfb
 
@@ -59,29 +58,30 @@ namespace Gambit
 
           set_analysis_name("ATLAS_SUSY_2018_22");
           set_luminosity(139.0);
+        }
 
-          // Book cut-flows
+        void book_diagnostics() override
+        {
           const vector<string> cutnames = {"Pre-sel + MET + pT1 + meff",
                                            "Njet >= 2", "Cleaning",
                                            "Njet > x + pT1",
                                            "Dphi(j123,MET)min", "Dphi(j4+,MET)min",
                                            "pTx", "|eta_x|",
                                            "Aplanarity", "MET/sqrt(HT)", "m_eff(incl)",};
-          _cutflows.addCutflow("2j-1600", cutnames);
-          _cutflows.addCutflow("2j-2200", {"Pre-sel + MET + pT1 + meff",
+          define_cutflow("2j-1600", cutnames);
+          define_cutflow("2j-2200", {"Pre-sel + MET + pT1 + meff",
                                            "Njet >= 2", "Cleaning",
                                            "Dphi(j123,MET)min", "Dphi(j4+,MET)min",
                                            "pT1", "|eta_x|",
                                            "MET/sqrt(HT)", "m_eff(incl)",});
-          _cutflows.addCutflow("2j-2800", cutnames);
-          _cutflows.addCutflow("4j-1000", cutnames);
-          _cutflows.addCutflow("4j-2200", cutnames);
-          _cutflows.addCutflow("4j-3400", cutnames);
-          _cutflows.addCutflow("5j-1600", cutnames);
-          _cutflows.addCutflow("6j-1000", cutnames);
-          _cutflows.addCutflow("6j-2200", cutnames);
-          _cutflows.addCutflow("6j-3400", cutnames);
-
+          define_cutflow("2j-2800", cutnames);
+          define_cutflow("4j-1000", cutnames);
+          define_cutflow("4j-2200", cutnames);
+          define_cutflow("4j-3400", cutnames);
+          define_cutflow("5j-1600", cutnames);
+          define_cutflow("6j-1000", cutnames);
+          define_cutflow("6j-2200", cutnames);
+          define_cutflow("6j-3400", cutnames);
         }
 
         void run(const Event* event)
@@ -233,10 +233,6 @@ namespace Gambit
           ////////////////////////////////
           // Fill signal regions and cutflows
 
-          const double w = event->weight();
-          #ifdef CHECK_CUTFLOW
-          _cutflows.fillinit(w);
-          #endif
 
           // Preselection
           if (nElectrons + nMuons != 0) return;
@@ -244,22 +240,16 @@ namespace Gambit
           if (met < 300) return;
           if (meff < 800) return;
           if (dphimin_123 < 0.2) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows.fillnext(w);
-          #endif
+          if (cutflow_enabled()) record_all(1, event->weight());
 
           // Njet >= 2
           if (nJets50 < 2) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows.fillnext(w);
-          #endif
+          if (cutflow_enabled()) record_all(2, event->weight());
 
           // Cleaning emulation
           /// @todo Use weighting instead
           if (random_bool(0.02)) return;
-          #ifdef CHECK_CUTFLOW
-          _cutflows.fillnext(w);
-          #endif
+          if (cutflow_enabled()) record_all(3, event->weight());
 
           // 2 jet regions
           if (nJets50 >= 2)
@@ -269,37 +259,40 @@ namespace Gambit
                                       signalJets[1]->pT() > 250 && etamax_2 < 2.0 &&
                                       met_sqrtHT > 16 && meff > 1600;
             if (pass_2j_1600) _counters.at("2j-1600").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["2j-1600"].fillnext({
-              signalJets[0]->pT() > 250,
-              dphimin_123 > 0.8, dphimin_more > 0.4,
-              signalJets[1]->pT() > 250, etamax_2 < 2.0,
-              true, met_sqrtHT > 16, meff > 1600}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("2j-1600", 4, {
+                signalJets[0]->pT() > 250,
+                dphimin_123 > 0.8, dphimin_more > 0.4,
+                signalJets[1]->pT() > 250, etamax_2 < 2.0,
+                true, met_sqrtHT > 16, meff > 1600}, event->weight());
+            }
 
             const bool pass_2j_2200 = dphimin_123 > 0.4 && dphimin_more > 0.2 &&
                                       signalJets[0]->pT() > 600 && etamax_2 < 2.8 &&
                                       met_sqrtHT > 16 && meff > 2200;
             if (pass_2j_2200) _counters.at("2j-2200").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["2j-2200"].fillnext({
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[0]->pT() > 600, etamax_2 < 2.8,
-              met_sqrtHT > 16, meff > 2200}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("2j-2200", 4, {
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[0]->pT() > 600, etamax_2 < 2.8,
+                met_sqrtHT > 16, meff > 2200}, event->weight());
+            }
 
             const bool pass_2j_2800 = signalJets[0]->pT() > 250 &&
                                       dphimin_123 > 0.8 && dphimin_more > 0.4 &&
                                       signalJets[1]->pT() > 250 && etamax_2 < 1.2 &&
                                       met_sqrtHT > 16 && meff > 2800;
             if (pass_2j_2800) _counters.at("2j-2800").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["2j-2800"].fillnext({
-              signalJets[0]->pT() > 250,
-              dphimin_123 > 0.8, dphimin_more > 0.4,
-              signalJets[1]->pT() > 250, etamax_2 < 1.2,
-              true, met_sqrtHT > 16, meff > 2800}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("2j-2800", 4, {
+                signalJets[0]->pT() > 250,
+                dphimin_123 > 0.8, dphimin_more > 0.4,
+                signalJets[1]->pT() > 250, etamax_2 < 1.2,
+                true, met_sqrtHT > 16, meff > 2800}, event->weight());
+            }
           }
 
           // 4 jet regions
@@ -310,39 +303,42 @@ namespace Gambit
                                       signalJets.at(3)->pT() > 100 && etamax_4 < 2.0 &&
                                       aplanarity > 0.04 && met_sqrtHT > 16 && meff > 1000;
             if (pass_4j_1000) _counters.at("4j-1000").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["4j-1000"].fillnext({
-              signalJets.at(0)->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets.at(3)->pT() > 100, etamax_4 < 2.0,
-              aplanarity > 0.04, met_sqrtHT > 16, meff > 1000}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("4j-1000", 4, {
+                signalJets.at(0)->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets.at(3)->pT() > 100, etamax_4 < 2.0,
+                aplanarity > 0.04, met_sqrtHT > 16, meff > 1000}, event->weight());
+            }
 
             const bool pass_4j_2200 = signalJets[0]->pT() > 200 &&
                                       dphimin_123 > 0.4 && dphimin_more > 0.2 &&
                                       signalJets[3]->pT() > 100 && etamax_4 < 2.0 &&
                                       aplanarity > 0.04 && met_sqrtHT > 16 && meff > 2200;
             if (pass_4j_2200) _counters.at("4j-2200").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["4j-2200"].fillnext({
-              signalJets[0]->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[3]->pT() > 100, etamax_4 < 2.0,
-              aplanarity > 0.04, met_sqrtHT > 16, meff > 2200}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("4j-2200", 4, {
+                signalJets[0]->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[3]->pT() > 100, etamax_4 < 2.0,
+                aplanarity > 0.04, met_sqrtHT > 16, meff > 2200}, event->weight());
+            }
 
             const bool pass_4j_3400 = signalJets[0]->pT() > 200 &&
                                       dphimin_123 > 0.4 && dphimin_more > 0.2 &&
                                       signalJets[3]->pT() > 100 && etamax_4 < 2.0 &&
                                       aplanarity > 0.04 && met_sqrtHT > 10 && meff > 3400;
             if (pass_4j_3400) _counters.at("4j-3400").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["4j-3400"].fillnext({
-              signalJets[0]->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[3]->pT() > 100, etamax_4 < 2.0,
-              aplanarity > 0.04, met_sqrtHT > 10, meff > 3400}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("4j-3400", 4, {
+                signalJets[0]->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[3]->pT() > 100, etamax_4 < 2.0,
+                aplanarity > 0.04, met_sqrtHT > 10, meff > 3400}, event->weight());
+            }
           }
 
           // 5 jet region
@@ -353,13 +349,14 @@ namespace Gambit
                                       signalJets[4]->pT() > 50 && etamax_5 < 2.8 &&
                                       met_sqrtHT > 16 && meff > 1600;
             if (pass_5j_1600) _counters.at("5j-1600").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["5j-1600"].fillnext({
-              signalJets[0]->pT() > 600,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[4]->pT() > 50, etamax_5 < 2.8,
-              true, met_sqrtHT > 16, meff > 1600}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("5j-1600", 4, {
+                signalJets[0]->pT() > 600,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[4]->pT() > 50, etamax_5 < 2.8,
+                true, met_sqrtHT > 16, meff > 1600}, event->weight());
+            }
           }
 
           // 6 jet regions
@@ -370,43 +367,45 @@ namespace Gambit
                                       signalJets[5]->pT() > 75 && etamax_6 < 2.0 &&
                                       aplanarity > 0.08 && met_sqrtHT > 16 && meff > 1000;
             if (pass_6j_1000) _counters.at("6j-1000").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["6j-1000"].fillnext({
-              signalJets[0]->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[5]->pT() > 75, etamax_6 < 2.0,
-              aplanarity > 0.08, met_sqrtHT > 16, meff > 1000}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("6j-1000", 4, {
+                signalJets[0]->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[5]->pT() > 75, etamax_6 < 2.0,
+                aplanarity > 0.08, met_sqrtHT > 16, meff > 1000}, event->weight());
+            }
 
             const bool pass_6j_2200 = signalJets[0]->pT() > 200 &&
                                       dphimin_123 > 0.4 && dphimin_more > 0.2 &&
                                       signalJets[5]->pT() > 75 && etamax_6 < 2.0 &&
                                       aplanarity > 0.08 && met_sqrtHT > 16 && meff > 2200;
             if (pass_6j_2200) _counters.at("6j-2200").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["6j-2200"].fillnext({
-              signalJets[0]->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[5]->pT() > 75, etamax_6 < 2.0,
-              aplanarity > 0.08, met_sqrtHT > 16, meff > 2200}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("6j-2200", 4, {
+                signalJets[0]->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[5]->pT() > 75, etamax_6 < 2.0,
+                aplanarity > 0.08, met_sqrtHT > 16, meff > 2200}, event->weight());
+            }
 
             const bool pass_6j_3400 = signalJets[0]->pT() > 200 &&
                                       dphimin_123 > 0.4 && dphimin_more > 0.2 &&
                                       signalJets[5]->pT() > 75 && etamax_6 < 2.0 &&
                                       aplanarity > 0.08 && met_sqrtHT > 10 && meff > 3400;
             if (pass_6j_3400) _counters.at("6j-3400").add_event(event);
-            #ifdef CHECK_CUTFLOW
-            _cutflows["6j-3400"].fillnext({
-              signalJets[0]->pT() > 200,
-              dphimin_123 > 0.4, dphimin_more > 0.2,
-              signalJets[5]->pT() > 75, etamax_6 < 2.0,
-              aplanarity > 0.08, met_sqrtHT > 10, meff > 3400}, w);
-            #endif
+            if (cutflow_enabled())
+            {
+              record_cuts("6j-3400", 4, {
+                signalJets[0]->pT() > 200,
+                dphimin_123 > 0.4, dphimin_more > 0.2,
+                signalJets[5]->pT() > 75, etamax_6 < 2.0,
+                aplanarity > 0.08, met_sqrtHT > 10, meff > 3400}, event->weight());
+            }
           }
 
         }
-
 
 
         /// Register results objects with the results for each SR; obs & bkg numbers from the CONF note
@@ -424,36 +423,6 @@ namespace Gambit
           add_result(SignalRegionData(_counters.at("6j-3400"),    0, {  0.8,  0.4}));
 
 
-          // const double sf = 139*crossSection()/femtobarn/sumOfWeights();
-
-          // // Confnote cutflows:
-          // _cutflows["2j-1600"].normalize(1763, 1);
-          // _cutflows["2j-2200"].normalize(1763, 1);
-          // _cutflows["2j-2800"].normalize(1763, 1);
-          // _cutflows["4j-1000"].normalize(2562, 1);
-          // _cutflows["4j-2200"].normalize(2562, 1);
-          // _cutflows["4j-3400"].normalize(2562, 1);
-          // _cutflows["5j-1600"].normalize(6101, 1);
-          // _cutflows["6j-1000"].normalize(6101, 1);
-          // _cutflows["6j-2200"].normalize(6101, 1);
-          // _cutflows["6j-3400"].normalize(6101, 1);
-
-          // Paper cutflows:
-          #ifdef CHECK_CUTFLOW
-          _cutflows["2j-1600"].normalize(1423, 1);  // m_sq = 1200, m_N1 = 600, direct decay
-          _cutflows["2j-2200"].normalize(1423, 1);  // m_sq = 1200, m_N1 = 600, direct decay
-          _cutflows["2j-2800"].normalize(1423, 1);  // m_sq = 1200, m_N1 = 600, direct decay
-          _cutflows["4j-1000"].normalize(1787, 1);  // m_g = 1400, m_N1 = 1000, direct decay
-          _cutflows["4j-2200"].normalize(1787, 1);  // m_g = 1400, m_N1 = 1000, direct decay
-          _cutflows["4j-3400"].normalize(1787, 1);  // m_g = 1400, m_N1 = 1000, direct decay
-          _cutflows["5j-1600"].normalize(1787, 1);  // m_g = 1400, m_N1 = 1000, direct decay
-          _cutflows["6j-1000"].normalize(2651, 1);  // m_q = 800, m_C1 = 600, m_N1 = 400, one-step decay
-          _cutflows["6j-2200"].normalize(2651, 1);  // m_q = 800, m_C1 = 600, m_N1 = 400, one-step decay
-          _cutflows["6j-3400"].normalize(2651, 1);  // m_q = 800, m_C1 = 600, m_N1 = 400, one-step decay
-
-
-          COMMIT_CUTFLOWS;
-          #endif
         }
 
 
