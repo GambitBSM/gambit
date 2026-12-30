@@ -9,6 +9,7 @@
 #include <sstream>
 #include <algorithm>
 #include <list>
+#include <set>
 #include <tuple>
 #include "gambit/Utils/output_path.hpp"
 #include "gambit/Utils/util_functions.hpp"
@@ -25,6 +26,13 @@
 #include "gambit/ScannerBit/plugin_factory.hpp"
 #include "gambit/ScannerBit/emulator_utils.hpp"
 #include "gambit/ScannerBit/scanner_util_types.hpp"
+#include "gambit/cmake/cmake_variables.hpp"
+
+#ifdef HAVE_PYBIND11
+  #include "gambit/Utils/begin_ignore_warnings_pybind11.hpp"
+  #include <pybind11/embed.h>
+  #include "gambit/Utils/end_ignore_warnings.hpp"
+#endif
 
 
 // using namespace Gambit;
@@ -57,6 +65,8 @@ struct EggStats
     unsigned long n_forwarded = 0, n_batches = 0, n_batch_points = 0, n_dropped_batches = 0, n_master_calls = 0;
     double t_master = 0;
     unsigned long pending_sends = 0;
+    // shutdown: number of train calls (for their mean duration) and training points discarded at the drain deadline
+    unsigned long n_train_calls = 0, n_discarded = 0;
     // finer time accounting: MPI_Iprobe on passes that found a message, the whole master dispatch (plugin master()
     // call + building and sending the forwarded message + own work), checking finished sends, passes with a message,
     // and the total time of those passes (busy_s). Time outside busy_s is spent spinning in passes that find nothing.
@@ -88,7 +98,7 @@ struct EggStats
             << "--<>--<>--<>--<>--<>--<>--<>--" << std::endl;
     }
 
-    void add_train(double dt) { t_train += dt; ++i_train; i_train_sum += dt; i_train_max = std::max(i_train_max, dt); }
+    void add_train(double dt) { t_train += dt; ++n_train_calls; ++i_train; i_train_sum += dt; i_train_max = std::max(i_train_max, dt); }
     void add_predict(double dt) { t_predict += dt; ++i_predict; i_predict_sum += dt; i_predict_max = std::max(i_predict_max, dt); }
 
     void tick(bool force = false)
@@ -106,7 +116,7 @@ struct EggStats
           << " batches_sent=" << n_batches << " batch_points=" << n_batch_points
           << " dropped_batches=" << n_dropped_batches << " pending_sends=" << pending_sends
           << " probe_busy_s=" << t_probe_busy << " dispatch_s=" << t_dispatch << " sweep_s=" << t_sweep
-          << " busy_passes=" << n_busy_passes << " busy_s=" << t_busy
+          << " busy_passes=" << n_busy_passes << " busy_s=" << t_busy << " discarded_points=" << n_discarded
           << " train_mean_ms=" << (i_train ? 1e3 * i_train_sum / i_train : 0.0) << " train_max_ms=" << 1e3 * i_train_max
           << " predict_mean_ms=" << (i_predict ? 1e3 * i_predict_sum / i_predict : 0.0) << " predict_max_ms=" << 1e3 * i_predict_max;
         write_entry("Info", m.str());
@@ -133,6 +143,23 @@ void egg_bail(int rank)
                      "\n   -h/--help                Display this usage information                 "
                      "\n" << std::endl;
     }
+}
+
+/// Run the functions that Python code (e.g. an emulator plugin) has registered with atexit, such as a last
+/// model save. GAMBIT never shuts the Python interpreter down, so they would otherwise never run.
+void run_python_exit_functions()
+{
+#ifdef HAVE_PYBIND11
+    if (!Py_IsInitialized()) return;
+    try
+    {
+        pybind11::module::import("atexit").attr("_run_exitfuncs")();
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << "egg: a Python exit function failed: " << e.what() << std::endl;
+    }
+#endif
 }
 
 int main(int argc, char *argv[])
@@ -207,11 +234,12 @@ int main(int argc, char *argv[])
     // extact processes with my process color
     // processes with color 1 belong to gambit executable
     int numberOfGambitProcesses = 0;
+    std::set<int> gambitRanks;
     std::vector<int> emuProcesses;
     for (int i = 0; i < world_size; ++i) 
     { 
         if (all_process_colors[i] == my_process_color) {emuProcesses.push_back(i);}
-        if (all_process_colors[i] == 1) {++numberOfGambitProcesses;}
+        if (all_process_colors[i] == 1) {++numberOfGambitProcesses; gambitRanks.insert(i);}
     }
 
     //////// split the communicator
@@ -267,6 +295,11 @@ int main(int argc, char *argv[])
                               std::tuple<int, int, vector<double>, vector<double>, vector<double>> (unsigned short int &, int, map_vector<double>, map_vector<double>, map_vector<double>)> plugin_interface("emulator", capability);
     std::cout << "made plugin " << std::endl;
 
+    // Ignore the signals that gambit treats as a request for a clean shutdown (e.g. Slurm's --signal before the
+    // time limit). Egg must stay alive while gambit winds down; it stops when gambit says it is done. Set after
+    // the plugin is made, as starting Python installs its own SIGINT handler.
+    for (int sig : {SIGTERM, SIGINT, SIGUSR1, SIGUSR2}) std::signal(sig, SIG_IGN);
+
     ///////// Recieve messages from gambit
 
     // performance log: one file per egg rank in the run's output directory
@@ -314,6 +347,28 @@ int main(int argc, char *argv[])
     const int TAG_RESULT = 4;    // egg -> gambit: prediction
     const int TAG_INTERNAL = 5;  // master -> worker (routing: master)
 
+    // Shutdown. Egg keeps serving until every gambit rank has said that it will send no more messages, and then
+    // empties its message queue. It stops training 'shutdown_drain_seconds' after that point (the gambit ranks are
+    // waiting, idle) and discards the training points still queued. Predict requests are always answered.
+    double drain_seconds = emulator_node["emulators"][capability]["shutdown_drain_seconds"].IsDefined()
+                         ? emulator_node["emulators"][capability]["shutdown_drain_seconds"].as<double>() : 60.0;
+    const double DRAIN_QUIET_SECONDS = 1.0;    // the queue counts as empty after this long without a message
+    const double DRAIN_GIVE_UP_SECONDS = 600;  // stop if shutting down and nothing happens for this long
+    std::set<int> gambit_done;                 // gambit ranks that will send no more messages
+    bool shutting_down = false;
+    bool end_from_master = false;              // routing: master, workers only
+    double t_all_done = -1;                    // when the last gambit rank was done
+    double t_last_message = MPI_Wtime();
+
+    // True if a train call started now is expected to end after the drain deadline
+    auto past_deadline = [&]()
+    {
+        if (t_all_done < 0) return false;
+        const double mean_train = stats.n_train_calls ? stats.t_train / stats.n_train_calls : 0.0;
+        return MPI_Wtime() + mean_train >= t_all_done + drain_seconds;
+    };
+    auto n_points = [](Scanner::Emulator::feed_def &msg) { return msg.if_batch() ? (unsigned long)msg.extra() : 1UL; };
+
     // Non-blocking sends from the master to the workers, with their buffers
     struct PendingSend { MPI_Request request; std::vector<unsigned char> buffer; bool batch; };
     std::list<PendingSend> pending;
@@ -340,7 +395,11 @@ int main(int argc, char *argv[])
     auto do_work = [&](Scanner::Emulator::feed_def &msg, int source)
     {
         auto params = msg.params();
-        if (msg.if_train() && msg.if_batch())
+        if (msg.if_train() && past_deadline())
+        {
+            stats.n_discarded += n_points(msg);
+        }
+        else if (msg.if_train() && msg.if_batch())
         {
             auto target = msg.target();
             auto target_uncertainty = msg.target_uncertainty();
@@ -458,6 +517,7 @@ int main(int argc, char *argv[])
 
     // keep going until shutdown
     bool finished = false;
+    bool gave_up = false;
     bool allow_finalize = true;
     try
     {
@@ -498,7 +558,12 @@ int main(int argc, char *argv[])
             stats.t_recv += MPI_Wtime() - t_recv0;
             stats.bytes_recv += receiver_size;
 
-            if (is_worker)
+            if (is_worker && receiver_size == 0)
+            {
+                // the master is done; MPI keeps the order, so everything it forwarded has been received
+                end_from_master = true;
+            }
+            else if (is_worker)
             {
                 // Forwarded by the master. A predict request carries the gambit rank to reply to, a batch its row count.
                 if (!receiver.has_valid_payload() || !receiver.has_extra())
@@ -547,6 +612,10 @@ int main(int argc, char *argv[])
 
                 continue;
             }
+            else if (is_master && receiver.if_train() && past_deadline())
+            {
+                stats.n_discarded += n_points(receiver);
+            }
             else if (is_master)
             {
                 master_dispatch(receiver.flag(), status_recv.MPI_SOURCE, receiver.params(), receiver.target(), receiver.target_uncertainty());
@@ -563,7 +632,7 @@ int main(int argc, char *argv[])
             stats.t_idle += MPI_Wtime() - t_loop;
 
             // let the master plugin flush a training cache that has waited too long
-            if (is_master && master_tick_interval > 0 && MPI_Wtime() - t_last_tick >= master_tick_interval)
+            if (is_master && !past_deadline() && master_tick_interval > 0 && MPI_Wtime() - t_last_tick >= master_tick_interval)
             {
                 double no_data = 0.0;
                 master_dispatch(0, -1, map_vector<double>(&no_data, 0), map_vector<double>(&no_data, 0), map_vector<double>(&no_data, 0));
@@ -573,24 +642,67 @@ int main(int argc, char *argv[])
 
         // whole time of a pass that handled a message (everything from the probe on); the rest of the run is
         // spent in passes that found nothing (spinning in the probe loop)
-        if (flag && status.MPI_TAG == probe_tag) stats.t_busy += MPI_Wtime() - t_loop;
+        if (flag && status.MPI_TAG == probe_tag)
+        {
+            stats.t_busy += MPI_Wtime() - t_loop;
+            t_last_message = MPI_Wtime();
+        }
 
-        // Always listen to messages for shut down 
+        // Always listen to messages for shut down. Egg reads them itself instead of using
+        // signaldata().check_if_shutdown_begun(), because it needs to know which ranks are done.
         double t_now = MPI_Wtime();
         if (shutdown_check_interval <= 0 || t_now - t_last_shutdown_check >= shutdown_check_interval)
         {
-            finished = signaldata().check_if_shutdown_begun();
+            MPI_Status shutdown_status;
+            while (errorComm.Iprobe(MPI_ANY_SOURCE, ERROR_TAG, &shutdown_status))
+            {
+                int code;
+                const int source = shutdown_status.MPI_SOURCE;
+                errorComm.Recv(&code, 1, source, ERROR_TAG);
+                if (code != SignalData::SOFT_SHUTDOWN && code != SignalData::NO_MORE_MESSAGES)
+                {
+                    throw MPIShutdownException("egg received an emergency shutdown message from rank " + std::to_string(source));
+                }
+                shutting_down = true;
+                if (code == SignalData::NO_MORE_MESSAGES && gambitRanks.count(source)) gambit_done.insert(source);
+            }
+            if (t_all_done < 0 && gambit_done.size() == gambitRanks.size()) t_all_done = MPI_Wtime();
             t_last_shutdown_check = MPI_Wtime();
             stats.t_shutdown += t_last_shutdown_check - t_now;
             ++stats.n_shutdown_checks;
         }
+
+        // Stop when there is nothing left to do
+        if (shutting_down)
+        {
+            const double quiet = MPI_Wtime() - t_last_message;
+            if (is_worker) finished = end_from_master;
+            else finished = t_all_done >= 0 && pending.empty() && quiet >= DRAIN_QUIET_SECONDS
+                            && MPI_Wtime() - t_all_done >= DRAIN_QUIET_SECONDS;
+            if (!finished && quiet >= DRAIN_GIVE_UP_SECONDS) finished = gave_up = true;
+        }
     }
 
     ////// Shut down egg
-    // Messages to the workers that were not received will not be: drop them
+    // Only if egg gave up can there be messages to the workers that were not received: drop them
     for (auto &ps : pending) { MPI_Cancel(&ps.request); MPI_Wait(&ps.request, MPI_STATUS_IGNORE); }
     pending.clear();
+    if (is_master)
+    {
+        // tell the workers that nothing more is coming
+        for (size_t i = 1; i < emuProcesses.size(); ++i)
+            MPI_Send(nullptr, 0, MPI_CHAR, emuProcesses[i], TAG_INTERNAL, MPI_COMM_WORLD);
+    }
     stats.tick(true);
+    {
+        std::ostringstream m;
+        m << "shutdown: " << (t_all_done < 0 ? 0.0 : MPI_Wtime() - t_all_done) << " s after the last gambit rank was done, "
+          << stats.n_discarded << " training points discarded at the deadline"
+          << (gave_up ? ", gave up waiting for messages" : "") << ".";
+        stats.write_entry("Info", m.str());
+        std::cout << "egg rank " << local_rank << " " << m.str() << std::endl;
+    }
+    run_python_exit_functions();
     std::cout << "rank " << local_rank <<" got shut down" << std::endl;
     signaldata().broadcast_shutdown_signal(SignalData::NO_MORE_MESSAGES);
     }
@@ -599,6 +711,7 @@ int main(int argc, char *argv[])
         stats.tick(true);
         std::cerr << "egg: shutting down due to an emergency shutdown signal "
                      "from another process: " << e.what() << std::endl;
+        run_python_exit_functions();
         allow_finalize = GMPI::PrepareForFinalizeWithTimeout(use_mpi_abort);
     }
 

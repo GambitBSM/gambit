@@ -176,7 +176,7 @@ The `train` function has to receive the input parameters, the training target (e
 
 The `predict` function has to receive the input parameters only and a flag. If the specified rank does perform the prediction, then the flag has to be set to true in order to trigger a prediction reply in the EGG. The `predict` function has to return a vector of doubles for the prediction results and one vector of doubles for the uncertainty. If the prediction is invalid or NaN, a flag is returned to GAMBIT identifying the invalidity, and that flag can be set inside the plugin, but will automatically be added to the MPI message if the resulting prediction is NaN/inf. 
 
-In both the `train` and `predict` functions, the plugin designer can decide how the MPI processes are utilized. In the example **pygptreeo** plugin, the rank 0 is used for prediction and rank 1 for training, if the emulator is run with 2 processes for the EGG. If the EGG only has one process, then that process will do both training and prediction. Future work includes making an emulator plugin with master-worker patterns, but it should be possible without too much hassle. 
+In both the `train` and `predict` functions, the plugin designer can decide how the MPI processes are utilized. In the example **pygptreeo** plugin, rank 0 is used for prediction and rank 1 for training with 2 EGG processes. With a single EGG process that process does both training and prediction. The **pygptreeo** and **rforest** plugins also support `routing: master`, where rank 0 routes all GAMBIT messages to predictor and trainer ranks (see the master routing section below). 
 
 Examples of a minimal plugin set-up:
 ```py
@@ -214,8 +214,8 @@ __plugins__={"emutest": Test}
 
 An emulator plugin does not have to be written in Python. The `python` plugin used in the examples
 above is itself just a C++ emulator plugin that happens to forward every call on to a Python class;
-a native C++ emulator is written the same way, and implements the same two operations — `train` and
-`predict` — as two overloads of `plugin_main`.
+a native C++ emulator is written the same way, implementing `train`, `predict`, and two additional
+overloads for master routing as four overloads of `plugin_main`.
 
 Writing the emulator in C++ removes the Python layer entirely (no interpreter, no pybind11
 conversions), so it is the right choice for an emulator that is already a C/C++ library, or one
@@ -230,6 +230,10 @@ scans, so a plugin outside it will never be registered.
 
 ### Skeleton
 
+All four `plugin_main` overloads are always required (the egg fails to load a plugin that is missing
+any of them). The batch-train and master overloads are only *called* when `routing: master` is set;
+for legacy-only plugins the stubs below are sufficient.
+
 ```cpp
 #include "gambit/ScannerBit/emulator_plugin.hpp"
 #include "gambit/ScannerBit/emulator_utils.hpp"
@@ -239,6 +243,8 @@ emulator_plugin(mine, version(1, 0, 0))
     // Anything declared here is the plugin's own state, and persists for the
     // lifetime of the egg process.
     MyEmulator emu;
+    int my_rank;    // rank within this capability's egg (0 = master)
+    int n_ranks;    // total egg ranks for this capability
     bool i_predict;
 
     plugin_constructor
@@ -247,28 +253,78 @@ emulator_plugin(mine, version(1, 0, 0))
         double length_scale = get_inifile_value<double>("length_scale", 1.0);
         emu.setup(length_scale);
 
-        // Decide, once, which rank of this egg answers predictions.
-        int rank = 0;
+        // Determine this rank's position within the egg's own communicator.
+        my_rank = 0; n_ranks = 1;
         #ifdef WITH_MPI
-            MPI_Comm_rank(*Gambit::Scanner::Plugins::plugin_info.scanComm().get_boundcomm(), &rank);
+            MPI_Comm *comm = Gambit::Scanner::Plugins::plugin_info.scanComm().get_boundcomm();
+            MPI_Comm_rank(*comm, &my_rank);
+            MPI_Comm_size(*comm, &n_ranks);
         #endif
-        i_predict = (rank == 0);
+        i_predict = (my_rank == 0);
     }
 
-    // ---- training. No reply is ever sent to GAMBIT. ----
+    // ---- training (single point from GAMBIT). No reply is ever sent to GAMBIT. ----
+    // 'source' is the world rank of the GAMBIT process that sent the message.
     void plugin_main(map_vector<double> x, map_vector<double> y, map_vector<double> sigs,
-                     unsigned short int &flag)
+                     unsigned short int &flag, int source)
     {
-        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag);
+        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag, source);
 
         emu.add_training_point(x, y, sigs);
     }
 
-    // ---- prediction. Returns (prediction, uncertainty). ----
-    std::pair<vector<double>, vector<double>> plugin_main(map_vector<double> x,
-                                                          unsigned short int &flag)
+    // ---- batch training (routing: master only): n_rows points packed row-major. ----
+    // Called when the master has collected a batch and forwards it to the trainer.
+    // in_flag.batch() == true and in_flag.n_rows() == n_rows.
+    // For legacy-only plugins this overload is never called but must still be declared.
+    void plugin_main(map_vector<double> x, map_vector<double> y, map_vector<double> sigs,
+                     unsigned short int &flag, int source, int n_rows)
     {
-        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag);
+        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag, source, n_rows, true);
+
+        // Process each row individually. x, y and sigs are flat row-major with n_rows rows.
+        int n_x = x.size() / n_rows, n_y = y.size() / n_rows, n_z = sigs.size() / n_rows;
+        for (int i = 0; i < n_rows; ++i)
+            emu.add_training_point(x.segment(i * n_x, n_x),
+                                   y.segment(i * n_y, n_y),
+                                   sigs.segment(i * n_z, n_z));
+    }
+
+    // ---- master routing (routing: master only). ----
+    // Called on egg rank 0 for every message from GAMBIT and on a timer (master_tick_interval)
+    // with an empty message (flag == 0, source == -1). Returns (destination, n_rows, X, Y, Z):
+    //   destination < 0  : nothing to forward
+    //   n_rows == 0      : forward this predict request to egg rank 'destination'
+    //   n_rows > 0       : send a batch of n_rows training points (row-major) to 'destination'
+    // For legacy-only plugins this overload is never called but must still be declared.
+    std::tuple<int, int, vector<double>, vector<double>, vector<double>>
+    plugin_main(unsigned short int &flag, int source,
+                map_vector<double> x, map_vector<double> y, map_vector<double> sigs)
+    {
+        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag, source);
+        vector<double> empty(0);
+
+        // Predict: forward to a predictor rank (here always rank 0).
+        if (in_flag.predict())
+            return std::make_tuple(0, 0, empty, empty, empty);
+
+        // Train: collect points and send them on as a batch when ready.
+        // This stub just forwards each point immediately as a one-row batch to rank 1.
+        if (in_flag.train() && n_ranks > 1)
+        {
+            vector<double> X(x), Y(y), Z(sigs);
+            return std::make_tuple(1, 1, X, Y, Z);
+        }
+
+        return std::make_tuple(-1, 0, empty, empty, empty);  // timer tick or single-rank run
+    }
+
+    // ---- prediction. Returns (prediction, uncertainty). ----
+    // 'source' is the world rank of the GAMBIT process to reply to.
+    std::pair<vector<double>, vector<double>> plugin_main(map_vector<double> x,
+                                                          unsigned short int &flag, int source)
+    {
+        Gambit::Scanner::Emulator::flag_wrapper in_flag(flag, source);
 
         // Ranks that are not answering return without setting RESULT; whatever
         // they return is discarded.
@@ -292,12 +348,22 @@ emulator_plugin(mine, version(1, 0, 0))
 
 ### The rules
 
-**The two signatures are the ABI.** `emulator_plugin(...)` expands into the same registration
-machinery scanner, prior and objective plugins use, and the egg looks up the two `plugin_main`
-overloads *by signature*. A `plugin_main` declared with anything else will compile happily and then
-fail at load with *"Plugin interface requires the plugin_main function ... to be of the form ..."*.
-There is no name or enum distinguishing train from predict — the four-argument overload is training,
-the two-argument overload is prediction.
+**All four signatures are the ABI.** `emulator_plugin(...)` expands into the same registration
+machinery scanner, prior and objective plugins use, and the egg looks up all four `plugin_main`
+overloads *by signature* at startup. A missing overload causes an immediate fatal error:
+*"Plugin interface requires the plugin_main function ... to be of the form ..."*.
+The signatures are:
+
+| Overload | When called |
+|----------|-------------|
+| `void (map_vector<double> x, y, sigs, unsigned short int &flag, int source)` | Every train message from GAMBIT (legacy) or from master (batch overload below). |
+| `void (map_vector<double> x, y, sigs, unsigned short int &flag, int source, int n_rows)` | Batch of `n_rows` training points forwarded by the master (routing: master only). |
+| `tuple<int,int,vec,vec,vec> (unsigned short int &flag, int source, map_vector<double> x, y, z)` | On the master egg rank for every GAMBIT message and on a timer (routing: master only). |
+| `pair<vec,vec> (map_vector<double> x, unsigned short int &flag, int source)` | Every predict request from GAMBIT or forwarded by the master. |
+
+**`int source` is the world rank of the sender.** For train and predict messages coming directly from
+GAMBIT it is the GAMBIT rank; for a batch forwarded by the master it is the master egg rank. For the
+master overload it is the GAMBIT rank that sent the original message (-1 on a timer tick).
 
 **Exactly one rank per egg may set `RESULT`.** The egg sends a reply to the waiting GAMBIT rank if
 and only if the plugin set the `RESULT` bit, so `in_flag.set_result(true)` is the plugin's
@@ -382,28 +448,31 @@ every message to every egg rank, the plugin ignores what is not its job).
 With `routing: master`:
 * Gambit sends only to the master = egg rank 0 of the capability (the egg rank with the lowest world rank).
   `gambit.cpp` truncates `EmulatorMap::capabilities[cap].ranks` to that rank.
-* The master calls the plugin's `master(x, y, z, flag)` for each message, and on a timer
-  (`master_tick_interval`, default 1 s) with an empty message (neither `flag.train` nor `flag.predict`).
-  It returns `(destination, n_rows, X, Y, Z)`; `destination` is the egg rank (the plugin's `mpi_rank`), -1 = nothing.
+* The master calls the plugin's master `plugin_main` overload for each message, and on a timer
+  (`master_tick_interval`, default 1 s) with an empty message (neither `flag.train` nor `flag.predict`; `source == -1`).
+  It returns `(destination, n_rows, X, Y, Z)`; `destination` is the egg rank (0-based within this capability's egg), -1 = nothing.
   `n_rows == 0`: forward this predict request. `n_rows > 0`: send a batch of training points (row-major).
 * The master forwards with `MPI_Isend` (tag 5) so it never blocks on a slow trainer. If more than
   `max_pending_batches` (default 100) batches are in flight, new batches are dropped (predict requests never are).
-* The pygptreeo plugin keeps its own queue of full batches (`max_queued_batches`, `max_in_flight_batches`,
-  `release_order`) and returns a batch from `master()` only when the trainer has finished enough of the
+* The pygptreeo and rforest plugins keep their own queue of full batches (`max_queued_batches`, `max_in_flight_batches`,
+  `release_order`) and return a batch from the master overload only when the trainer has finished enough of the
   previous ones; the trainer reports each finished batch to the master with a small mpi4py message on the plugin's
   own communicator (`mpi_comm`, tag 77). With that queue, a trainer that is too slow causes the OLDEST waiting
   batches to be dropped by the plugin, and egg's `max_pending_batches` (which drops the newest) never triggers.
   Without mpi4py the plugin falls back to sending every batch at once.
-* A forwarded predict request carries the gambit rank; the egg rank that handles it calls `predict()` with
-  `flag.source` = that gambit rank and replies directly to it (tag 4). The master sees no replies.
-* A batch reaches the trainer's `train(x, y, z, flag)` once, with `flag.batch == True` and `flag.n_rows` rows
-  (x, y, z are flat, row-major). A message from gambit in legacy mode has `flag.n_rows == 1`.
+* A forwarded predict request carries the gambit rank; the egg rank that handles it calls the predict `plugin_main`
+  with `in_flag.source()` = that gambit rank and replies directly to it (tag 4). The master sees no replies.
+* A batch reaches the trainer's train `plugin_main` overload once: for Python plugins `flag.batch == True` and
+  `flag.n_rows == n_rows`; for C++ plugins `in_flag.batch() == true` and `in_flag.n_rows() == n_rows`.
+  x, y, z are flat, row-major. A message from GAMBIT in legacy mode has `in_flag.n_rows() == 1`.
 * Wire format: forwarded messages are normal `feed_def` buffers with a 4th vector holding one number (gambit
   source rank, or row count) and, for batches, the `BATCH` flag (0x0020).
-* Roles of the egg ranks (pygptreeo; decided by the plugin): 1 egg rank does everything; 2 ranks: the master also
+* Roles of the egg ranks (decided by the plugin): 1 egg rank does everything; 2 ranks: the master also
   predicts and rank 1 trains; 3 or more: the master only routes (so a burst of requests never waits for its own
-  prediction), ranks 1..N-2 predict and the last rank trains (`master_predicts` overrides).
-* Not handled: points still in the master's cache at shutdown are lost.
+  prediction), ranks 1..N-2 predict and the last rank trains (`master_predicts` overrides in the Python plugins).
+* C++ plugins: implement the master overload to return routing decisions; implement the batch-train overload to
+  process batches (see the skeleton above). Both must be declared even for legacy-only plugins.
+* Not handled: points still in the master's cache or queue at shutdown are lost (see Shutdown below).
 * Egg log has extra fields: `master_calls master_s forwarded batches_sent batch_points dropped_batches pending_sends`.
 
 Example: `yaml_files/rosenbrock5d_gptreeo_master.yaml`.
@@ -417,3 +486,22 @@ falls between two timers and is in none of the counters: `elapsed_s` is much lar
 measurement overhead, not work (reproduced with a standalone Iprobe/Recv loop). To see the real work, use
 `busy_s` (total time of the passes that handled a message, with its parts `probe_busy_s`, `recv_s`, `dispatch_s`,
 `master_s`, `predict_s`, `reply_s`, `train_s`); the rest of `elapsed_s` is waiting.
+
+## Shutdown
+
+Egg keeps serving until every GAMBIT rank has said that it will send no more messages, and then empties its
+message queue.
+
+| Setting (per capability) | Default | Meaning |
+|---|---|---|
+| `shutdown_drain_seconds` | 60 | How long egg keeps training after the last GAMBIT rank is done. Training points still queued then are discarded and counted in the egg log (`discarded_points`). The GAMBIT ranks wait, idle, during this time. |
+
+* A train call that is already running is not interrupted, and writing the model file comes on top.
+* With `routing: master`, batches already sent to the trainer are drained. Points still in the master's cache
+  and queue are not.
+* Egg ignores `SIGINT`, `SIGTERM`, `SIGUSR1` and `SIGUSR2`, so that a warning signal before a time limit
+  (for Slurm: `#SBATCH --signal=USR1@600`) reaches GAMBIT, which then shuts the job down.
+* When the queue is empty, egg runs the functions that a Python plugin has registered with `atexit` (e.g. a last
+  model save). GAMBIT never shuts the Python interpreter down, so egg calls them itself. They do not run if egg
+  is killed.
+

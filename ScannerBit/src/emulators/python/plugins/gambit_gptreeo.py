@@ -464,13 +464,18 @@ spent in predict (including any reload of the model file).
 
         self.gpt = self._make_tree(kwargs)
 
+        # Predictors load a pre-trained model themselves: they otherwise only see the trainer's copy if the
+        # model file changes after they have started.
+        pre_trained = kwargs.get('pre_trained', False)
+        if pre_trained and (self.is_trainer or self.is_predictor):
+            pre_trained_path = kwargs.get('pre_trained_path', self.tree_filename)
+            if not os.path.exists(pre_trained_path):
+                raise FileNotFoundError(f"pre_trained is true, but there is no model file {pre_trained_path}")
+            print(f"Loading pre-trained model from {pre_trained_path}...", flush=True)
+            self.gpt = self._load_tree(pre_trained_path)
+
         if self.is_trainer:
-            if kwargs.get('pre_trained', False):
-                pre_trained_path = kwargs.get('pre_trained_path', self.tree_filename)
-                print(f"Loading pre-trained model from {pre_trained_path}...")
-                if os.path.exists(pre_trained_path):
-                    self.gpt = self._load_tree(pre_trained_path)
-            else:
+            if not pre_trained:
                 print("Initializing GPTreeO emulator and saving initial model...")
             # State of the adaptive validation controller travels with the tree
             self.gpt.emu_validation_fraction = self.validation_fraction
@@ -1097,15 +1102,16 @@ spent in predict (including any reload of the model file).
         return self.validation_fraction
 
     def predict(self, x, flag):
-        if not self.prediction_enabled:
-            print("Prediction is disabled for this emulator instance.")
-            return (np.array([None]), np.array([None]))
         # with routing: master the master already picked this rank, so only check the role
         if not self.is_predictor or (not self.master_mode and not self._answers_request_from(flag.source)):
             # not our request: leave flag.result unset, so egg sends no reply
             return (np.array([None]), np.array([None]))
 
         flag.result = True
+        if not self.prediction_enabled:
+            # GAMBIT waits for a reply also when prediction is off: answer 'not valid'
+            flag.not_valid = True
+            return (np.zeros(0), np.zeros(0))
         self.n_pred += 1
         t_start = time.time()
         pc0 = time.perf_counter()
